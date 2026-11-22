@@ -1,4 +1,10 @@
 export type DayStatus = "available" | "coming_soon";
+export type PracticeMode =
+  | "concept_only"
+  | "chart_reading"
+  | "order_mechanics"
+  | "risk_math"
+  | "simulated_trade";
 
 export type TeachStep = {
   id: string;
@@ -46,6 +52,33 @@ export type PracticeItem =
         description: string;
         choices: { id: string; text: string; correct: boolean }[];
       }[];
+    }
+  | {
+      id: string;
+      kind: "price_match";
+      prompt: string;
+      scenarios: {
+        id: string;
+        buyerBid: number;
+        sellerAsk: number;
+        question: string;
+        choices: { id: string; text: string; correct: boolean }[];
+        explanation: string;
+      }[];
+    }
+  | {
+      id: string;
+      kind: "chart_identify";
+      prompt: string;
+      points: { label: string; price: number }[];
+      questions: {
+        id: string;
+        prompt: string;
+        /** Correct point label the learner must select on the chart */
+        correctLabel: string;
+        hint: string;
+        explanation: string;
+      }[];
     };
 
 export type QuizQuestion = {
@@ -56,18 +89,33 @@ export type QuizQuestion = {
 };
 
 export type DayLesson = {
+  id: string;
   day: number;
+  dayNumber: number;
+  slug: string;
+  moduleId: string;
   title: string;
   subtitle: string;
+  level: "foundation" | "charts" | "orders" | "risk" | "practice";
   status: DayStatus;
   estimatedMinutes: number;
+  readingTimeMinutes: number;
+  learningObjectives: string[];
+  /** @deprecated prefer learningObjectives */
   learningGoals: string[];
+  prerequisiteDayIds: number[];
   teach: TeachStep[];
   guidedPractice: PracticeItem[];
   quiz: QuizQuestion[];
   quizPassScore: number;
+  reflectionPrompts: string[];
   evidencePrompt: string;
+  practiceMode: PracticeMode;
+  completionCriteria: string[];
+  version: string;
+  publicationStatus: "published" | "draft";
   requiresJournalOnComplete?: boolean;
+  unlocksLab?: "line_chart" | "ohlc" | null;
 };
 
 export type DayPlaceholder = {
@@ -75,6 +123,7 @@ export type DayPlaceholder = {
   title: string;
   status: "coming_soon";
   monthHint: string;
+  publicationStatus: "draft";
 };
 
 export type CurriculumEntry = DayLesson | DayPlaceholder;

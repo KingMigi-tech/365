@@ -1,0 +1,137 @@
+"use client";
+
+import { useState } from "react";
+import { exportStoreJson } from "@/lib/progress/local-store";
+import { updateProfile } from "@/lib/progress/service";
+import { useMiguelStore } from "@/lib/progress/use-store";
+
+export function SettingsClient() {
+  const store = useMiguelStore();
+  const [overrides, setOverrides] = useState<{
+    displayName?: string;
+    challengeStartDate?: string;
+    timezone?: string;
+  }>({});
+  const [message, setMessage] = useState<string | null>(null);
+
+  const name = overrides.displayName ?? store.profile.displayName ?? "";
+  const startDate = overrides.challengeStartDate ?? store.profile.challengeStartDate;
+  const timezone = overrides.timezone ?? store.profile.timezone;
+  const isSsrStub = store.profile.id === "ssr";
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--teal)]">
+          Profile & settings
+        </p>
+        <h1 className="mt-1 font-[family-name:var(--font-fraunces)] text-3xl">Your learning setup</h1>
+        <p className="mt-2 max-w-2xl text-sm text-[var(--ink-soft)]">
+          Your Day 1 is your start date — not a global calendar. Guest data stays on this device until
+          authenticated sync exists.
+        </p>
+      </header>
+
+      {isSsrStub ? (
+        <p className="rounded-2xl border border-[var(--border)] px-4 py-3 text-sm text-[var(--ink-soft)]" role="status">
+          Loading your settings…
+        </p>
+      ) : null}
+
+      <form
+        className="space-y-4 rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          updateProfile({
+            displayName: name.trim() || undefined,
+            challengeStartDate: startDate,
+            timezone,
+          });
+          setOverrides({});
+          setMessage("Settings saved on this device.");
+        }}
+      >
+        <label className="block text-sm">
+          Display name (optional)
+          <input
+            className="mt-1 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2"
+            value={name}
+            onChange={(e) => setOverrides((o) => ({ ...o, displayName: e.target.value }))}
+            disabled={isSsrStub}
+          />
+        </label>
+        <label className="block text-sm">
+          Challenge start date (your Day 1)
+          <input
+            type="date"
+            className="mt-1 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2"
+            value={startDate}
+            onChange={(e) => setOverrides((o) => ({ ...o, challengeStartDate: e.target.value }))}
+            required
+            disabled={isSsrStub}
+          />
+        </label>
+        <label className="block text-sm">
+          Time zone
+          <input
+            className="mt-1 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2"
+            value={timezone}
+            onChange={(e) => setOverrides((o) => ({ ...o, timezone: e.target.value }))}
+            list="tz-hints"
+            required
+            disabled={isSsrStub}
+          />
+          <datalist id="tz-hints">
+            <option value="UTC" />
+            <option value="Africa/Accra" />
+            <option value="Europe/London" />
+            <option value="America/New_York" />
+          </datalist>
+        </label>
+        <button
+          type="submit"
+          className="rounded-full bg-[var(--lime)] px-4 py-2 text-sm font-semibold text-[var(--lime-ink)] disabled:opacity-50"
+          disabled={isSsrStub}
+        >
+          Save settings
+        </button>
+        {message ? <p className="text-sm text-[var(--ink-soft)]">{message}</p> : null}
+      </form>
+
+      <section className="rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-5">
+        <h2 className="font-[family-name:var(--font-fraunces)] text-xl">Data & privacy</h2>
+        <p className="mt-2 text-sm text-[var(--ink-soft)]">
+          Export creates a JSON backup of progress and journals. Delete by clearing site data in your
+          browser, or replace via Journey → Import. Authenticated cloud accounts and delete-across-devices
+          arrive after Supabase auth is configured and verified.
+        </p>
+        <button
+          type="button"
+          className="mt-4 rounded-full bg-[var(--ink)] px-4 py-2 text-sm text-[var(--lime)]"
+          onClick={() => {
+            const blob = new Blob([exportStoreJson()], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "miguel365-backup.json";
+            a.click();
+            URL.revokeObjectURL(url);
+            setMessage("Backup downloaded.");
+          }}
+        >
+          Export backup JSON
+        </button>
+      </section>
+
+      <section className="rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-5 text-sm text-[var(--ink-soft)]">
+        <h2 className="font-[family-name:var(--font-fraunces)] text-xl text-[var(--ink)]">
+          Accessibility
+        </h2>
+        <p className="mt-2">
+          Respects system light/dark preference and reduced-motion. Prefer keyboard Tab/Enter through
+          lessons. More remappable themes are planned — not built yet.
+        </p>
+      </section>
+    </div>
+  );
+}

@@ -9,6 +9,7 @@ import {
   createInitialDayProgress,
   isDayUnlocked,
   markTeachStep,
+  saveReflection,
   unlockNextDay,
 } from "./unlock";
 
@@ -31,12 +32,16 @@ describe("progression gates", () => {
     expect(canAccessQuiz(day01, progress)).toBe(true);
   });
 
-  it("completing quiz unlocks the next day", () => {
+  it("requires reflection after a passed quiz before unlocking the next day", () => {
     let store = createDefaultStore();
     let progress = createInitialDayProgress(1);
     for (const step of day01.teach) progress = markTeachStep(progress, step.id, day01);
     progress = completePractice(progress, day01);
     progress = applyQuizResult(progress, day01, 3, true);
+    expect(progress.quizPassed).toBe(true);
+    expect(progress.status).toBe("in_progress");
+    progress = saveReflection(progress, "A stock is an ownership slice of a company.");
+    expect(progress.status).toBe("completed");
     store = {
       ...store,
       dayProgress: { ...store.dayProgress, "1": progress },

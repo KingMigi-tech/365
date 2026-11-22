@@ -1,59 +1,89 @@
-import type { DayLesson } from "../types";
+import { defineLesson } from "../meta";
 
-export const day03: DayLesson = {
+export const day03 = defineLesson({
   day: 3,
-  title: "How exchanges connect buyers and sellers",
-  subtitle: "A transaction needs agreement on price",
+  title: "How buyers and sellers agree on a price",
+  subtitle: "A trade needs a meeting of minds — not a chart timeframe",
   status: "available",
-  estimatedMinutes: 45,
+  estimatedMinutes: 40,
   learningGoals: [
-    "Describe the role of an exchange at a high level",
-    "Explain that trades happen when buyers and sellers agree",
-    "Outline a simple transaction story",
+    "Describe an exchange as a place where buy and sell interest can meet",
+    "Explain that a trade needs agreement on price (and quantity)",
+    "Decide whether sample bids and asks would match",
   ],
+  practiceMode: "concept_only",
   teach: [
     {
       id: "d3-t1",
-      title: "Markets are meeting places for orders",
+      title: "Buyers want to pay; sellers want to receive",
       body: [
-        "An exchange is an organised marketplace where buyers and sellers can meet through orders.",
-        "You rarely see the other person. Systems match people who want to buy with people who want to sell.",
+        "A buyer names (or accepts) a price they are willing to pay. A seller names (or accepts) a price they are willing to receive.",
+        "An exchange is simply an organised system that helps those interests meet. You usually never see the other person.",
       ],
+      callout: "Today is about price agreement — not candles, timeframes, or virtual orders.",
     },
     {
       id: "d3-t2",
-      title: "A trade needs a matching price",
+      title: "No match → no trade",
       body: [
-        "If buyers will only pay 10 and sellers will only accept 12, no trade happens yet.",
-        "When someone agrees to the other’s price (or both meet in the middle), a transaction can occur.",
+        "If the highest price a buyer will pay is below the lowest price a seller will accept, nothing completes yet.",
+        "Example: buyer will pay at most 18; seller wants at least 20. They have not agreed. No trade.",
       ],
-      callout: "No agreement on price → no completed trade.",
     },
     {
       id: "d3-t3",
-      title: "Simple story of a trade",
+      title: "When prices meet, ownership can change hands",
       body: [
-        "Amina wants to sell 1 share and will accept 25. Ben wants to buy 1 share and is willing to pay 25. The exchange matches them. Ownership of that share moves from Amina to Ben; money moves the other way.",
-        "Prices you see on charts are records of such agreed transactions over time.",
+        "Amina will accept 25 for one share. Ben is willing to pay 25. The system can match them. Money moves one way; the share moves the other.",
+        "Later, charts summarise many of these agreed prices over time. First understand the meeting — then charts.",
       ],
     },
   ],
   guidedPractice: [
     {
       id: "d3-p1",
-      kind: "multiple_choice_practice",
-      prompt:
-        "Buyer offers 18. Seller will only accept 20. What happens right now?",
-      choices: [
-        { id: "a", text: "A trade completes at 19 automatically", correct: false },
+      kind: "price_match",
+      prompt: "For each pair, decide whether a trade can happen right now.",
+      scenarios: [
         {
-          id: "b",
-          text: "No trade yet — they have not agreed on a price",
-          correct: true,
+          id: "s1",
+          buyerBid: 18,
+          sellerAsk: 20,
+          question: "Buyer will pay up to 18. Seller wants at least 20.",
+          choices: [
+            { id: "a", text: "They match — trade completes at 19", correct: false },
+            { id: "b", text: "No match yet — prices do not agree", correct: true },
+            { id: "c", text: "Exchange forces the seller to accept 18", correct: false },
+          ],
+          explanation: "18 is below 20, so there is no agreed price yet.",
         },
-        { id: "c", text: "The exchange forces the seller to accept 18", correct: false },
+        {
+          id: "s2",
+          buyerBid: 25,
+          sellerAsk: 25,
+          question: "Buyer will pay 25. Seller will accept 25.",
+          choices: [
+            { id: "a", text: "They can match — a trade can complete at 25", correct: true },
+            { id: "b", text: "Impossible — buyers and sellers never meet", correct: false },
+          ],
+          explanation: "Same acceptable price means a match is possible.",
+        },
+        {
+          id: "s3",
+          buyerBid: 30,
+          sellerAsk: 28,
+          question: "Buyer will pay up to 30. Seller wants at least 28.",
+          choices: [
+            {
+              id: "a",
+              text: "A match is possible because the buyer’s max is at or above the seller’s min",
+              correct: true,
+            },
+            { id: "b", text: "No match — 30 and 28 can never meet", correct: false },
+          ],
+          explanation: "When the buyer will pay at least what the seller requires, a trade can occur (exact fill rules come later).",
+        },
       ],
-      explanation: "Without an agreed price, the orders do not match.",
     },
   ],
   quiz: [
@@ -62,39 +92,38 @@ export const day03: DayLesson = {
       prompt: "What must buyers and sellers generally agree on to complete a trade?",
       choices: [
         { id: "a", text: "A price (and quantity)", correct: true },
-        { id: "b", text: "Their favourite colour", correct: false },
+        { id: "b", text: "A favourite chart timeframe", correct: false },
         { id: "c", text: "A guaranteed future profit", correct: false },
       ],
-      explanation: "Matching requires agreement on trade terms — especially price.",
+      explanation: "Agreement on trade terms — especially price — enables a match. Timeframes are taught later.",
     },
     {
       id: "d3-q2",
+      prompt: "Buyer max 10, seller min 12. What happens now?",
+      choices: [
+        { id: "a", text: "Automatic trade at 11", correct: false },
+        { id: "b", text: "No completed trade yet", correct: true },
+      ],
+      explanation: "Without overlapping acceptable prices, there is no match yet.",
+    },
+    {
+      id: "d3-q3",
       prompt: "An exchange’s high-level role is to…",
       choices: [
         { id: "a", text: "Print money for traders", correct: false },
         {
           id: "b",
-          text: "Provide an organised place/system for buyers and sellers to meet",
+          text: "Provide an organised system where buy and sell interest can meet",
           correct: true,
         },
-        { id: "c", text: "Promise that every order fills instantly at any price", correct: false },
       ],
       explanation: "Exchanges organise matching — they do not guarantee every wish-list price.",
     },
-    {
-      id: "d3-q3",
-      prompt: "Chart prices you see later are mainly…",
-      choices: [
-        { id: "a", text: "Random decorations", correct: false },
-        {
-          id: "b",
-          text: "Records of agreed transactions over time",
-          correct: true,
-        },
-      ],
-      explanation: "Displayed prices reflect trades (and quotes) from market activity.",
-    },
   ],
   quizPassScore: 2,
-  evidencePrompt: "Describe how a simple buyer–seller transaction happens on an exchange.",
-};
+  evidencePrompt: "In your own words, explain when a buyer and seller can complete a trade.",
+  reflectionPrompts: [
+    "In your own words, explain when a buyer and seller can complete a trade.",
+    "Where might you still confuse ‘price agreement’ with ‘reading a chart’?",
+  ],
+});

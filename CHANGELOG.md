@@ -1,9 +1,24 @@
 # CHANGELOG
 
-## 0.1.0-phase1 — 2026-11-22
+## 0.1.1-phase1 — 2026-11-22 (local; deploy status separate)
 
-### Deployed
-- Cloudflare Workers: https://miguel-365.miguel365.workers.dev (verified HTTP 200)
+### Changed
+- Typed curriculum schema via `defineLesson` (objectives, prerequisites, practiceMode, reflection, version)
+- Days 1–7 mastery content; Day 3 interactive `price_match` (buyers/sellers — not timeframes)
+- Lesson flow: teach → practice → quiz → **reflect** → unlock (streak on study completion, not trades)
+- Practice Lab `/lab`: educational line chart; OHLC candle walkthrough gated after Day 6
+- Today dashboard IA, Settings (`/settings`), nav (Today / Journey / Lab / Journal / Discovery / Settings)
+- Skip link + `aria-current` mobile/desktop nav; guest persistence warnings
+
+### Tests
+- Unlock + reflection gate
+- localStorage restore / export-import round-trip (jsdom)
+- Day 3 curriculum assertions (no premature timeframes)
+
+### Status
+**Deployed** — https://miguel-365.miguel365.workers.dev · Version `27f7f8b6-fb86-4ac3-861c-68c09a773eab` (browser-verified home + `/lab`).
+
+## 0.1.0-phase1 — 2026-11-22
 
 ### Added
 - Next.js App Router Miguel 365 scaffold (TypeScript, Tailwind)
@@ -12,10 +27,6 @@
 - Curriculum registry for 365 days; full interactive Days 1–7
 - Guest local progress, XP/streak basics, export/import, legacy v3 peek/import
 - Dual journals (learning + product discovery)
-- Mission-control home, journey map, lesson engine with teach→practice→quiz gates
 - Supabase SQL migration stub + client helper (not live-verified)
 - Vitest coverage for quiz scoring, unlock gates, curriculum registry, journal separation
 - PWA manifest + icons
-
-### Status
-**Built locally** — not deployed from this session.

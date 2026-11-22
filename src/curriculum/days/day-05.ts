@@ -1,6 +1,6 @@
-import type { DayLesson } from "../types";
+import { defineLesson } from "../meta";
 
-export const day05: DayLesson = {
+export const day05 = defineLesson({
   day: 5,
   title: "Rising, falling, and sideways movement",
   subtitle: "Three simple ways to describe direction",
@@ -142,4 +142,5 @@ export const day05: DayLesson = {
   ],
   quizPassScore: 2,
   evidencePrompt: "Name the three movement types and give one fictional example of each.",
-};
+  practiceMode: "chart_reading",
+});

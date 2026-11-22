@@ -5,6 +5,8 @@ export type DayProgressStatus =
   | "completed"
   | "needs_review";
 
+export type DayXpAwardKey = "teach" | "practice" | "quiz_pass" | "quiz_fail" | "reflect";
+
 export type DayProgress = {
   day: number;
   status: DayProgressStatus;
@@ -12,8 +14,12 @@ export type DayProgress = {
   practiceCompleted: boolean;
   quizScore: number | null;
   quizPassed: boolean;
+  reflectionText: string | null;
+  reflectionSaved: boolean;
   completedAt: string | null;
   updatedAt: string;
+  /** Idempotent XP markers — each key awarded at most once per day. */
+  xpAwarded: Partial<Record<DayXpAwardKey, true>>;
 };
 
 export type GuestProfile = {

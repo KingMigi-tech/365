@@ -2,14 +2,26 @@
 
 **Learn. Understand. Practise. Improve.**
 
-Global beginner-first 365-day trading **education** platform (PWA). Phase 1 status: **Built locally** — not claimed deployed.
+Global beginner-first 365-day trading **education** platform (PWA).
 
 Educational and simulated practice only. No real-money trading, leverage, or investment advice.
+
+## Release status (verified)
+
+| Item | Status |
+|---|---|
+| Local app | Working (`npm run dev`) |
+| Cloudflare Workers | **Deployed** — https://miguel-365.miguel365.workers.dev |
+| Last verified revision | `27f7f8b6-fb86-4ac3-861c-68c09a773eab` (2026-11-22, browser-checked) |
+| Auth / multi-device sync | **Planned** (Supabase stub only) |
+| Playwright E2E | Added in repo — run `npm run test:e2e` |
+
+Do not treat guest `localStorage` as production account security.
 
 ## Quick start
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 npm run dev
 ```
 
@@ -17,31 +29,25 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```bash
 npm test
-npm run build
+npm run typecheck
 npm run lint
+npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
-## What works now (Phase 1)
+## What works now (Days 1–7)
 
-- Mission-control home dashboard
-- Interactive Days **1–7** (teach → guided practice → quiz gates)
-- 365-day curriculum registry (Days 8–365 marked draft/coming soon)
-- Guest progress in `localStorage` (`miguel365.v1`) with export/import
-- Legacy peek/import for `miguel365_beginner_v3`
-- Learning journal + product discovery journal (separate)
-- Journey map for Month 1
-- Vitest unit tests for core gates
-
-## Environment
-
-Copy `.env.example` to `.env.local` if needed. Supabase vars are optional until you create a project and apply `supabase/migrations/001_initial.sql`.
+- Today dashboard with one clear next action
+- Teach → guided practice (every sub-question gated) → quiz with **Review / Retry** → reflection
+- Day 4 interactive fictional price chart practice
+- Day 6 OHLC candle builder (lab) with invariant checks
+- Guest progress in `miguel365.v1` with Zod-validated import
+- Learning journal + optional product discovery (not forced)
+- Journey map, Settings (timezone / start date / export)
 
 ## Docs
 
-- `MASTER_CURSOR_PROMPT.md` / `PRODUCT_VISION.md` / `PRD.md`
-- `CURRICULUM.md` / `ROADMAP.md` (also `docs/ROADMAP.md`)
-- `DISCOVERY_LOG.md` / `BACKLOG.md` / `ARCHITECTURE.md` / `TESTING.md`
-
-## Release honesty
-
-Header shows release status + version. Do not treat this repo as production until auth, hosting, accessibility, and E2E checks are verified.
+- `docs/SPRINT_OBSERVED_PROBLEMS_2026-11-22.md` — pre-implementation audit notes
+- `docs/AUDIT_2026-11-22.md` / `docs/HANDOFF_2026-11-22.md`
+- `MASTER_CURSOR_PROMPT.md` / `PRD.md` / `CURRICULUM.md` / `DISCOVERY_LOG.md`

@@ -16,8 +16,10 @@ vi.stubGlobal("localStorage", {
 vi.stubGlobal("window", { localStorage: globalThis.localStorage });
 
 describe("journal separation", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     memory.clear();
+    const { resetStoreCache } = await import("@/lib/progress/local-store");
+    resetStoreCache();
   });
 
   it("stores learning and product feedback separately", async () => {

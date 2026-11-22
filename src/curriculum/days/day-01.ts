@@ -1,6 +1,6 @@
-import type { DayLesson } from "../types";
+import { defineLesson } from "../meta";
 
-export const day01: DayLesson = {
+export const day01 = defineLesson({
   day: 1,
   title: "What a stock is",
   subtitle: "Owning a slice of a company — not just buying a product",
@@ -116,4 +116,5 @@ export const day01: DayLesson = {
   quizPassScore: 2,
   evidencePrompt:
     "In your own words, explain what it means to own a stock — without copying a definition.",
-};
+  practiceMode: "concept_only",
+});

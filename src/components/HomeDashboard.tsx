@@ -11,89 +11,88 @@ export function HomeDashboard() {
   const resume = resumeDay(store);
   const completed = completedCount(store);
   const lesson = getFullLesson(resume);
-  const missionTitle = lesson?.title ?? `Day ${resume} (draft upcoming)`;
+  const missionTitle = lesson?.title ?? `Day ${resume} (planned — not authored yet)`;
+  const minutes = lesson?.estimatedMinutes ?? 30;
 
   return (
     <div className="space-y-8">
-      <section className="animate-fade-up relative overflow-hidden rounded-[2rem] border border-[var(--border)] bg-[var(--ink)] px-6 py-10 text-[var(--paper)] sm:px-10">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,color-mix(in_oklab,var(--lime)_35%,transparent),transparent_45%)]" />
-        <div className="relative">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--lime)]">
-            Miguel 365
-          </p>
-          <h1 className="mt-3 max-w-2xl font-[family-name:var(--font-fraunces)] text-4xl leading-[1.05] sm:text-5xl">
-            Learn. Understand. Practise. Improve.
-          </h1>
-          <p className="mt-4 max-w-xl text-[color-mix(in_oklab,var(--paper)_78%,transparent)]">
-            A global beginner-first 365-day trading education platform. Concepts before practice.
-            Virtual practice only — never real-money brokerage in this MVP.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link
-              href={`/learn/${resume}`}
-              className="rounded-full bg-[var(--lime)] px-5 py-3 text-sm font-semibold text-[var(--lime-ink)]"
-            >
-              {completed > 0 ? "Continue mission" : "Start Day 1"}
-            </Link>
-            <Link
-              href="/progress"
-              className="rounded-full border border-[color-mix(in_oklab,white_24%,transparent)] px-5 py-3 text-sm"
-            >
-              Open journey map
-            </Link>
-          </div>
-          <p className="mt-5 text-xs text-[color-mix(in_oklab,var(--paper)_55%,transparent)]">
-            Guest mode: progress saves on this device. Clearing browser data can erase it. Cloud
-            sync arrives after Supabase auth is configured and verified.
-          </p>
-        </div>
-      </section>
-
-      <section className="grid gap-4 md:grid-cols-[1.2fr_0.8fr]">
-        <div className="rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--teal)]">
-            Today&apos;s mission
-          </p>
-          <h2 className="mt-2 font-[family-name:var(--font-fraunces)] text-2xl">
-            Day {resume}/365 — {missionTitle}
-          </h2>
-          <p className="mt-2 text-sm text-[var(--ink-soft)]">
-            Module: Week {Math.ceil(resume / 7)} foundations. Next action: open the lesson and finish
-            Learn → Practice → Quiz in one flow.
-          </p>
+      <section
+        aria-labelledby="today-heading"
+        className="animate-fade-up rounded-[2rem] border border-[var(--border)] bg-[var(--paper-elevated)] p-6 sm:p-8"
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--teal)]">
+          Today
+        </p>
+        <h1
+          id="today-heading"
+          className="mt-2 font-[family-name:var(--font-fraunces)] text-3xl leading-tight text-[var(--ink)] sm:text-4xl"
+        >
+          Day {resume}/365 — {missionTitle}
+        </h1>
+        <p className="mt-3 max-w-2xl text-[var(--ink-soft)]">
+          One clear next action: explain → try → check understanding → reflect. Approximate time{" "}
+          <strong className="text-[var(--ink)]">~{minutes} minutes</strong>. Paper trading stays
+          optional until safety lessons are mastered.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href={`/learn/${resume}`}
-            className="mt-5 inline-flex rounded-full bg-[var(--ink)] px-4 py-2 text-sm text-[var(--lime)]"
+            className="inline-flex min-h-11 items-center rounded-full bg-[var(--lime)] px-5 text-sm font-semibold text-[var(--lime-ink)]"
           >
-            Open clear next action
+            {completed > 0 ? "Continue today’s lesson" : "Start Day 1"}
+          </Link>
+          <Link
+            href="/lab"
+            className="inline-flex min-h-11 items-center rounded-full border border-[var(--border)] px-5 text-sm text-[var(--ink)]"
+          >
+            Practice Lab
+          </Link>
+        </div>
+        <p className="mt-4 text-xs text-[var(--ink-soft)]">
+          Guest mode: saved on this device only. Use Settings → Export backup before clearing
+          browser data. Cross-device sync needs authenticated Supabase (not enabled yet).
+        </p>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-[1.1fr_0.9fr]">
+        <div className="rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-soft)]">
+            Previous mastery
+          </p>
+          <p className="mt-2 text-sm text-[var(--ink)]">
+            {completed === 0
+              ? "No days completed yet — begin with what a stock is."
+              : `${completed} day${completed === 1 ? "" : "s"} completed. Replay any finished lesson from Journey.`}
+          </p>
+          <p className="mt-3 text-sm text-[var(--ink-soft)]">
+            Learning goal: understand before charts; charts before candles; orders before simulated
+            trades.
+          </p>
+          <Link
+            href="/progress"
+            className="mt-5 inline-flex rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-medium text-[var(--lime)]"
+          >
+            Open journey map
           </Link>
         </div>
         <div className="flex items-center justify-between gap-4 rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-5">
           <div>
-            <p className="text-xs uppercase tracking-[0.16em] text-[var(--ink-soft)]">Mission control</p>
-            <p className="mt-2 text-sm">Completed days: {completed}</p>
-            <p className="text-sm">XP: {store.xp}</p>
-            <p className="text-sm">Study streak: {store.streak.current}</p>
-            <p className="mt-3 text-xs text-[var(--success)]">Safe practice status: Education only</p>
+            <p className="text-xs uppercase tracking-[0.16em] text-[var(--ink-soft)]">My progress</p>
+            <p className="mt-2 text-sm">Knowledge days completed: {completed}</p>
+            <p className="text-sm">Study XP: {store.xp}</p>
+            <p className="text-sm">Learning streak: {store.streak.current} (study, not profit)</p>
+            <p className="mt-3 text-xs text-[var(--success)]">Safe practice: education only</p>
           </div>
           <ProgressRing value={completed} max={365} label="days" />
         </div>
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-3">
-        {[
-          ["Integrated flow", "Lesson, practice, quiz, and journals in one app."],
-          ["Prerequisites first", "No chart tasks before axes. No trades before readiness."],
-          ["Honest release labels", "Built locally until deploy is verified."],
-        ].map(([t, b]) => (
-          <article
-            key={t}
-            className="rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-4"
-          >
-            <h3 className="font-[family-name:var(--font-fraunces)] text-lg">{t}</h3>
-            <p className="mt-2 text-sm text-[var(--ink-soft)]">{b}</p>
-          </article>
-        ))}
+      <section className="rounded-3xl border border-[var(--border)] bg-[var(--ink)] px-6 py-8 text-[var(--paper)]">
+        <h2 className="font-[family-name:var(--font-fraunces)] text-2xl">Miguel 365</h2>
+        <p className="mt-2 max-w-xl text-[color-mix(in_oklab,var(--paper)_78%,transparent)]">
+          Learn. Understand. Practise. Improve. — a global beginner-first education product. No
+          earnings claims, no forced trades for streaks.
+        </p>
       </section>
     </div>
   );
