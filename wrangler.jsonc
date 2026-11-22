@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "miguel-365",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-09-26",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": true,
+  "build": {
+    "command": "npx opennextjs-cloudflare build"
+  },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "miguel-365"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "NEXT_PUBLIC_APP_NAME": "Miguel 365",
+    "NEXT_PUBLIC_APP_VERSION": "0.1.0-phase1",
+    "NEXT_PUBLIC_RELEASE_STATUS": "Deployed on Cloudflare Workers",
+    "NEXT_PUBLIC_SITE_URL": "https://miguel-365.miguel365.workers.dev",
+    "NEXTJS_ENV": "production"
+  }
+}
