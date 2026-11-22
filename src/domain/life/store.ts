@@ -89,3 +89,57 @@ export function updateWorldState(mutator: (s: LifeState) => LifeState) {
   writeWorldState(next);
   return next;
 }
+
+export type WorldBackupEnvelope = {
+  format: "miguel365.world.backup";
+  formatVersion: 1;
+  exportedAt: string;
+  life: LifeState;
+};
+
+export function exportWorldJson(state?: LifeState | null): string {
+  const life = state ?? readWorldState();
+  if (!life) throw new Error("No world to export.");
+  const envelope: WorldBackupEnvelope = {
+    format: "miguel365.world.backup",
+    formatVersion: 1,
+    exportedAt: new Date().toISOString(),
+    life,
+  };
+  return JSON.stringify(envelope, null, 2);
+}
+
+export function parseWorldBackupJson(json: string): { ok: true; life: LifeState } | { ok: false; error: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return { ok: false, error: "Corrupt backup: not valid JSON." };
+  }
+  if (!parsed || typeof parsed !== "object") {
+    return { ok: false, error: "Corrupt backup: expected an object." };
+  }
+  const obj = parsed as Record<string, unknown>;
+  // Accept raw LifeState or envelope
+  const lifeCandidate =
+    obj.format === "miguel365.world.backup" && obj.life && typeof obj.life === "object"
+      ? (obj.life as LifeState)
+      : (obj as unknown as LifeState);
+  if (lifeCandidate.version !== 1 || !lifeCandidate.world?.seed || !Array.isArray(lifeCandidate.ledger)) {
+    return { ok: false, error: "Corrupt backup: missing world/ledger/version." };
+  }
+  if (!Number.isInteger(lifeCandidate.cashMinor) || !Number.isInteger(lifeCandidate.savingsMinor)) {
+    return { ok: false, error: "Corrupt backup: cash must be integer minor units." };
+  }
+  return { ok: true, life: withActiveEvent(lifeCandidate) };
+}
+
+export function importWorldJson(json: string, { overwrite }: { overwrite: boolean }) {
+  const parsed = parseWorldBackupJson(json);
+  if (!parsed.ok) throw new Error(parsed.error);
+  if (!overwrite && readWorldState()) {
+    throw new Error("Existing world found. Confirm overwrite to continue.");
+  }
+  writeWorldState(parsed.life);
+  return parsed.life;
+}

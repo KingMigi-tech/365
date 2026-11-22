@@ -4,9 +4,9 @@ Public-facing working name for the life + money simulation. Internal code and st
 
 ## Verified in repo (this branch)
 
-- Sprint 0 foundation: snapshot stability, PracticePanel multi-question gates, quiz retry, XP idempotency, empty guest productFeedback — covered by existing unit tests (50+).
-- **New:** Life Engine `src/domain/life` — scenarios, integer-cent ledger, idempotent day advance, curated early events.
-- **New:** `/world` vertical slice — `$10 Start` + `New Professional`, story choices, “why did this happen?”, ledger inspect, `miguel365.world.v1` persistence.
+- Sprint 0 foundation: snapshot stability, PracticePanel multi-question gates, quiz retry, XP idempotency, empty guest productFeedback, import validation — unit tests green.
+- **Life Engine** `src/domain/life` — scenarios, integer-cent ledger, idempotent day advance, curated early events (see `docs/LIFE_ENGINE_DESIGN.md`).
+- **`/world`** — `$10 Start` + `New Professional`, goals + next bill, story branches, explanations, ledger, **versioned export/import** (`miguel365.world.backup`).
 - Academy (`/`, `/learn/*`, `/progress`) and Market Lab (`/lab`) routes preserved; world time ≠ learning day.
 
 ## Not claimed done

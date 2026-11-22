@@ -7,6 +7,8 @@ import { formatMoneyMinor, netWorthPreview } from "@/domain/life/ledger";
 import { SCENARIO_PRESETS } from "@/domain/life/scenarios";
 import {
   clearWorldState,
+  exportWorldJson,
+  importWorldJson,
   startWorld,
   updateWorldState,
 } from "@/domain/life/store";
@@ -18,6 +20,8 @@ export function WorldClient() {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [scenario, setScenario] = useState<ScenarioId>("ten_dollar_start");
+  const [backupText, setBackupText] = useState("");
+  const [backupMsg, setBackupMsg] = useState<string | null>(null);
 
   if (!life) {
     return (
@@ -115,6 +119,21 @@ export function WorldClient() {
           </p>
         </div>
       </header>
+
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--paper-elevated)] px-4 py-3 text-sm">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-soft)]">
+          Goals
+        </p>
+        <ul className="mt-1 list-disc pl-5 text-[var(--ink)]">
+          {life.player.goals.map((g) => (
+            <li key={g}>{g}</li>
+          ))}
+        </ul>
+        <p className="mt-2 text-xs text-[var(--ink-soft)]">
+          Next obligation (day {life.player.nextBillDay}): {life.player.nextBillLabel} — $
+          {(life.player.nextBillAmountMinor / 100).toFixed(2)}
+        </p>
+      </section>
 
       <p className="text-xs text-[var(--success)]">
         Fictional · Non-withdrawable · Not tax/investment advice · Seed {life.world.seed} · engine{" "}
@@ -220,6 +239,59 @@ export function WorldClient() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--paper-elevated)] p-4">
+        <h2 className="font-[family-name:var(--font-fraunces)] text-lg">Backup (world only)</h2>
+        <p className="mt-1 text-xs text-[var(--ink-soft)]">
+          Versioned JSON envelope <code>miguel365.world.backup</code>. Does not export Academy or Market
+          Lab.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="rounded-full border border-[var(--border)] px-4 py-2 text-sm"
+            onClick={() => {
+              try {
+                const json = exportWorldJson();
+                setBackupText(json);
+                void navigator.clipboard?.writeText(json);
+                setBackupMsg("Exported (copied when clipboard available).");
+              } catch (e) {
+                setBackupMsg(e instanceof Error ? e.message : "Export failed");
+              }
+            }}
+          >
+            Export life
+          </button>
+          <button
+            type="button"
+            className="rounded-full border border-[var(--border)] px-4 py-2 text-sm"
+            onClick={() => {
+              try {
+                importWorldJson(backupText, { overwrite: true });
+                setBackupMsg("Imported world backup.");
+                setError(null);
+              } catch (e) {
+                setBackupMsg(e instanceof Error ? e.message : "Import failed");
+              }
+            }}
+          >
+            Import overwrite
+          </button>
+        </div>
+        <textarea
+          className="mt-3 min-h-24 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 font-mono text-[11px]"
+          placeholder="Paste world backup JSON here to restore…"
+          value={backupText}
+          onChange={(e) => setBackupText(e.target.value)}
+          aria-label="World backup JSON"
+        />
+        {backupMsg ? (
+          <p className="mt-2 text-xs text-[var(--ink-soft)]" role="status">
+            {backupMsg}
+          </p>
+        ) : null}
       </section>
 
       <div className="flex flex-wrap gap-2">

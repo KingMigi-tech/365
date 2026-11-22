@@ -5,8 +5,9 @@
 ### Added
 - Life Engine domain (`src/domain/life`): scenarios, integer-cent ledger, idempotent world-day ticks
 - `/world` My Life vertical slice: $10 Start + New Professional, story choices, explanations, ledger
+- Versioned world backup envelope `miguel365.world.backup` (export/import UI)
 - Storage key `miguel365.world.v1` (separate from Academy / Market Lab)
-- Nav link **Life**; docs `docs/JOURNEY.md`
+- Nav link **Life**; docs `docs/JOURNEY.md`, `docs/LIFE_ENGINE_DESIGN.md`
 
 ### Status
 **Built on branch** — not claimed deployed until Cloudflare smoke is re-verified for this revision.
