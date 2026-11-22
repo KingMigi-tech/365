@@ -118,6 +118,30 @@ describe("market engine", () => {
   });
 });
 
+describe("market quality (engine 1.1)", () => {
+  it("ties illustrative volume to range and absolute return", () => {
+    const { candles } = generateScenario({ ...DEFAULT_SCENARIO, seed: 77 }, 30);
+    const scored = candles.map((c, i) => {
+      const prev = i > 0 ? candles[i - 1]!.closeCents : c.openCents;
+      const range = (c.highCents - c.lowCents) / c.highCents;
+      const ret = Math.abs(Math.log(c.closeCents / prev));
+      return { volume: c.volume, stress: range + ret };
+    });
+    const quiet = [...scored].sort((a, b) => a.stress - b.stress).slice(0, 5);
+    const loud = [...scored].sort((a, b) => b.stress - a.stress).slice(0, 5);
+    const quietAvg = quiet.reduce((s, x) => s + x.volume, 0) / quiet.length;
+    const loudAvg = loud.reduce((s, x) => s + x.volume, 0) / loud.length;
+    expect(loudAvg).toBeGreaterThan(quietAvg);
+  });
+
+  it("produces varied candle ranges (not flat lines)", () => {
+    const { candles } = generateScenario({ ...DEFAULT_SCENARIO, seed: 365001 }, 45);
+    const ranges = candles.map((c) => c.highCents - c.lowCents);
+    expect(Math.max(...ranges)).toBeGreaterThan(Math.min(...ranges) * 2);
+    expect(new Set(candles.map((c) => c.closeCents)).size).toBeGreaterThan(20);
+  });
+});
+
 describe("timeframe + structure", () => {
   it("aggregates weekly bars from the same session path", () => {
     const { candles } = generateScenario({ ...DEFAULT_SCENARIO, seed: 11 }, 10);

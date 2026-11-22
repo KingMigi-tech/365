@@ -27,6 +27,7 @@ export function FictionalPriceChart({
 }) {
   const [mode, setMode] = useState<ChartMode>("candles");
   const [tf, setTf] = useState<TimeframeId>("1S");
+  const [showMa, setShowMa] = useState(true);
   const [localIndex, setLocalIndex] = useState<number | null>(null);
 
   const sessionCandles = candles;
@@ -34,6 +35,17 @@ export function FictionalPriceChart({
     () => (tf === "1W" ? aggregateCandles(sessionCandles, 5) : sessionCandles),
     [sessionCandles, tf],
   );
+
+  /** Simple MA(9) on closes — educational overlay, not a signal. */
+  const ma9 = useMemo(() => {
+    const period = 9;
+    return displayCandles.map((_, i) => {
+      if (i + 1 < period) return null;
+      let sum = 0;
+      for (let j = i - period + 1; j <= i; j++) sum += displayCandles[j]!.closeCents;
+      return sum / period;
+    });
+  }, [displayCandles]);
 
   const active = useMemo(() => {
     if (!displayCandles.length) return null;
@@ -45,8 +57,8 @@ export function FictionalPriceChart({
   }, [displayCandles, localIndex, playheadIndex, tf]);
 
   const layout = useMemo(() => {
-    const width = 860;
-    const height = 460;
+    const width = 920;
+    const height = 500;
     const padL = 8;
     const padR = 62;
     const padT = 8;
@@ -189,6 +201,17 @@ export function FictionalPriceChart({
           >
             Line
           </button>
+          <button
+            type="button"
+            className={`rounded px-2 py-0.5 text-[10px] uppercase tracking-wider ${
+              showMa ? "bg-white/15 text-[#f5a623]" : "text-[#787b86] hover:text-white"
+            }`}
+            aria-pressed={showMa}
+            onClick={() => setShowMa((v) => !v)}
+            title="Moving average of closes — illustrative, not a trade signal"
+          >
+            MA9
+          </button>
         </span>
       </figcaption>
 
@@ -282,7 +305,7 @@ export function FictionalPriceChart({
                 const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
                 return (
                   <g key={`${c.session}-${c.label}`}>
-                    <line x1={x} y1={yHigh} x2={x} y2={yLow} stroke={stroke} strokeWidth={1.25} />
+                    <line x1={x} y1={yHigh} x2={x} y2={yLow} stroke={stroke} strokeWidth={1.4} />
                     <rect
                       x={x - layout.bodyW / 2}
                       y={bodyTop}
@@ -296,6 +319,24 @@ export function FictionalPriceChart({
                 );
               })
             )}
+
+            {showMa ? (
+              <path
+                d={ma9
+                  .map((v, i) => {
+                    if (v == null) return null;
+                    const cmd = i === 8 || ma9[i - 1] == null ? "M" : "L";
+                    return `${cmd} ${layout.xCenter(i).toFixed(1)} ${layout.yPrice(v).toFixed(1)}`;
+                  })
+                  .filter(Boolean)
+                  .join(" ")}
+                fill="none"
+                stroke="#f5a623"
+                strokeWidth={1.5}
+                opacity={0.9}
+                pointerEvents="none"
+              />
+            ) : null}
 
             {displayCandles.map((c, i) => (
               <rect
@@ -413,7 +454,9 @@ export function FictionalPriceChart({
             ? structure.summary
             : tf === "1W"
               ? "Weekly bars aggregate five sessions from the same seeded path."
-              : "Scrub history · future sessions stay hidden until Reveal."}
+              : showMa
+                ? "MA9 follows closes only — a teaching overlay, not a buy/sell signal."
+                : "Scrub history · future sessions stay hidden until Reveal."}
         </p>
         {last ? (
           <p className="font-mono tabular-nums">

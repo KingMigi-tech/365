@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 0.2.3-market-v11 — 2026-11-22
+
+### Changed
+- Market engine **1.1.0**: clearer regimes, fat-tail shocks, wick air-pockets, volume↔range coupling, 24-step paths, richer news
+- Auto-upgrade saved Lab scenarios to 1.1.0 (same seed, skills kept)
+- Chart MA9 overlay (toggle) for educational context
+
 ## 0.2.2-market-lab-pro — 2026-11-22
 
 ### Changed

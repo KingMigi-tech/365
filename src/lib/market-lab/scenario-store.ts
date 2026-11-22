@@ -1,5 +1,6 @@
 import { createInitialLabState } from "./engine";
 import type { MarketLabState, ScenarioMeta } from "./types";
+import { ENGINE_VERSION } from "./types";
 import { DEFAULT_SCENARIO } from "./fixtures";
 
 export const LAB_STORE_KEY = "miguel365.marketlab.v1";
@@ -43,6 +44,16 @@ function load(): MarketLabState {
     const parsed = JSON.parse(raw) as MarketLabState;
     if (parsed.version !== 1 || !parsed.meta?.seed) {
       return createInitialLabState();
+    }
+    // Engine bump: rebuild path for same seed; keep skills, reset scenario progress.
+    if (parsed.meta.engineVersion !== ENGINE_VERSION) {
+      const upgraded = createInitialLabState({
+        ...parsed.meta,
+        engineVersion: ENGINE_VERSION,
+      });
+      upgraded.skills = parsed.skills;
+      localStorage.setItem(LAB_STORE_KEY, JSON.stringify(upgraded));
+      return upgraded;
     }
     return parsed;
   } catch {

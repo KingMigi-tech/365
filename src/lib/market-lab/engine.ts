@@ -1,6 +1,7 @@
 import {
   CURATED_NEWS,
   DEFAULT_SCENARIO,
+  DEFAULT_SESSION_COUNT,
   FEE_BPS,
   INTRADAY_STEPS,
   MIN_PRICE_CENTS,
@@ -8,7 +9,7 @@ import {
   SLIPPAGE_BPS,
   SPREAD_BPS,
 } from "./fixtures";
-import { createRng, gaussian } from "./rng";
+import { createRng, fatTail, gaussian } from "./rng";
 import type {
   Candle,
   Fill,
@@ -26,12 +27,13 @@ import { ENGINE_VERSION } from "./types";
 
 const REGIME_PARAMS: Record<
   Regime,
-  { drift: number; baseVol: number; meanReversion: number }
+  { drift: number; baseVol: number; meanReversion: number; momentum: number }
 > = {
-  bull: { drift: 0.0018, baseVol: 0.012, meanReversion: 0.05 },
-  bear: { drift: -0.0018, baseVol: 0.014, meanReversion: 0.05 },
-  range: { drift: 0, baseVol: 0.009, meanReversion: 0.25 },
-  volatile: { drift: 0, baseVol: 0.028, meanReversion: 0.08 },
+  // Stronger regime contrast so learners can *see* trends vs chop.
+  bull: { drift: 0.0024, baseVol: 0.011, meanReversion: 0.04, momentum: 0.22 },
+  bear: { drift: -0.0024, baseVol: 0.013, meanReversion: 0.04, momentum: 0.22 },
+  range: { drift: 0, baseVol: 0.008, meanReversion: 0.32, momentum: 0.05 },
+  volatile: { drift: 0, baseVol: 0.032, meanReversion: 0.06, momentum: 0.1 },
 };
 
 function clampPrice(cents: number) {
@@ -74,18 +76,28 @@ function enforceOhlc(
 
 export function generateScenario(
   meta: ScenarioMeta = DEFAULT_SCENARIO,
-  sessionCount = 40,
+  sessionCount = DEFAULT_SESSION_COUNT,
 ): Pick<MarketLabState, "candles" | "news" | "regimes" | "meta"> {
   if (meta.engineVersion !== ENGINE_VERSION) {
     // Still generate, but callers should treat as non-replay-compatible.
   }
   const rng = createRng(meta.seed);
-  let regime: Regime = (["bull", "bear", "range", "volatile"] as Regime[])[
-    Math.floor(rng() * 4)
-  ]!;
+  // Bias start toward a clear regime so first lessons aren't pure noise.
+  const startBag = [
+    "bull",
+    "bull",
+    "bear",
+    "bear",
+    "range",
+    "range",
+    "volatile",
+  ] as Regime[];
+  let regime: Regime = startBag[Math.floor(rng() * startBag.length)]!;
   let prevClose = meta.startingPriceCents;
   let prevVol = REGIME_PARAMS[regime].baseVol;
   let prevReturn = 0;
+  let prevRange = 0;
+  let anchor = prevClose; // slowly moving mean for range days
   const candles: Candle[] = [];
   const news: NewsEvent[] = [];
   const regimes: Regime[] = [];
@@ -95,53 +107,79 @@ export function generateScenario(
     regimes.push(regime);
     const params = REGIME_PARAMS[regime];
 
-    // Volatility clustering (pedagogical)
+    // GARCH-ish clustering — large moves raise next-session vol.
     const vol = Math.min(
-      0.08,
+      0.09,
       Math.max(
-        0.004,
-        0.55 * prevVol + 0.35 * params.baseVol + 0.25 * Math.abs(prevReturn),
+        0.0045,
+        0.62 * prevVol +
+          0.28 * params.baseVol +
+          0.22 * Math.abs(prevReturn) +
+          0.08 * prevRange,
       ),
     );
 
-    let gap = (params.drift + gaussian(rng) * vol * 0.35) * 0.5;
-    let event: NewsEvent | null = null;
-    if (rng() < 0.22) {
+    // Opening gap: drift + noise; news can widen but never dictate alone.
+    let gap = params.drift * 0.55 + gaussian(rng) * vol * 0.45;
+    if (rng() < 0.26) {
       const template = CURATED_NEWS[Math.floor(rng() * CURATED_NEWS.length)]!;
-      // Bound shock so headlines never “guarantee” direction alone.
-      const noise = (rng() - 0.5) * 0.01;
-      const shock = Math.max(-0.04, Math.min(0.04, template.simulatedShock + noise));
-      event = {
+      const noise = (rng() - 0.5) * 0.012;
+      const shock = Math.max(-0.045, Math.min(0.045, template.simulatedShock + noise));
+      news.push({
         session,
         headline: template.headline,
         body: template.body,
         simulatedShock: shock,
         fictionalLabel: "Fictional scenario",
-      };
-      gap += shock;
-      news.push(event);
+      });
+      // Partial gap incorporation — reaction continues intraday.
+      gap += shock * (0.35 + rng() * 0.45);
     }
 
     const open = clampPrice(prevClose * (1 + gap));
     const path: Candle["path"] = [{ t: 0, priceCents: open }];
     let p = open;
     const steps = INTRADAY_STEPS;
-    const anchor = prevClose;
+    // Pull range anchor slowly so mean reversion isn't glued to yesterday's close.
+    anchor = Math.round(anchor * 0.92 + prevClose * 0.08);
 
     for (let i = 1; i <= steps; i++) {
-      const prior = path[Math.max(0, i - 2)]!.priceCents || p;
-      const momentum = Math.log(p / prior) * 0.15;
-      const reversion = params.meanReversion * Math.log(anchor / p);
-      const drift =
-        params.drift / steps + reversion / steps + (regime === "volatile" ? 0 : momentum / steps);
-      const shock = (vol / Math.sqrt(steps)) * gaussian(rng);
-      const next = clampPrice(p * Math.exp(Math.max(-0.06, Math.min(0.06, drift + shock))));
+      const prior = path[i - 1]!.priceCents;
+      const mom = Math.log(p / Math.max(1, prior)) * params.momentum;
+      const reversion = params.meanReversion * Math.log(anchor / Math.max(1, p));
+      // Mid-session “U” shape: slightly higher activity early/late (illustrative).
+      const sessPos = i / steps;
+      const activity = 0.75 + 0.55 * Math.sin(Math.PI * sessPos);
+      const drift = params.drift / steps + reversion / steps + mom / steps;
+      const shock = (vol * activity) / Math.sqrt(steps) * fatTail(rng);
+      const clamped = Math.max(-0.07, Math.min(0.07, drift + shock));
+      const next = clampPrice(p * Math.exp(clamped));
       path.push({ t: i, priceCents: next });
       p = next;
     }
 
+    // Rare liquidity air-pocket: stretch one extreme for a long wick (still on-path).
+    if (rng() < 0.14) {
+      const idx = 1 + Math.floor(rng() * (steps - 1));
+      const dir = rng() < 0.5 ? -1 : 1;
+      const spike = clampPrice(path[idx]!.priceCents * (1 + dir * (0.008 + rng() * 0.018)));
+      path[idx] = { t: idx, priceCents: spike };
+    }
+
     const ohlc = enforceOhlc(open, open, open, p, path);
-    const volume = Math.round(80_000 + rng() * 40_000 + vol * 500_000);
+    const rangeFrac =
+      ohlc.highCents > 0 ? (ohlc.highCents - ohlc.lowCents) / ohlc.highCents : 0;
+    const retAbs = Math.abs(Math.log(ohlc.closeCents / Math.max(1, prevClose)));
+    // Volume rises with range + |return| + vol regime (illustrative, not real liquidity).
+    const volume = Math.round(
+      55_000 +
+        rng() * 25_000 +
+        rangeFrac * 1_200_000 +
+        retAbs * 900_000 +
+        vol * 420_000 +
+        (news.some((n) => n.session === session) ? 40_000 + rng() * 60_000 : 0),
+    );
+
     candles.push({
       session,
       label: sessionLabel(session),
@@ -150,9 +188,10 @@ export function generateScenario(
       path,
     });
 
-    prevReturn = Math.log(ohlc.closeCents / prevClose);
+    prevReturn = Math.log(ohlc.closeCents / Math.max(1, prevClose));
     prevClose = ohlc.closeCents;
     prevVol = vol;
+    prevRange = rangeFrac;
   }
 
   return { meta: { ...meta, engineVersion: ENGINE_VERSION }, candles, news, regimes };
@@ -192,13 +231,13 @@ export function feeForNotional(notionalCents: number) {
 
 export function createInitialLabState(
   meta: ScenarioMeta = DEFAULT_SCENARIO,
-  sessionCount = 40,
+  sessionCount = DEFAULT_SESSION_COUNT,
 ): MarketLabState {
   const generated = generateScenario(meta, sessionCount);
   return {
     version: 1,
     meta: generated.meta,
-    revealedSession: 29, // denser chart history (still hides future sessions)
+    revealedSession: 44, // denser history; future sessions stay hidden
     candles: generated.candles,
     news: generated.news,
     regimes: generated.regimes,

@@ -36,11 +36,32 @@ export const CURATED_NEWS: Omit<NewsEvent, "session">[] = [
     simulatedShock: 0.004,
     fictionalLabel: "Fictional scenario",
   },
+  {
+    headline: "Rival firm wins a large contract — analysts disagree on MGL impact.",
+    body: "Fictional competitive news. Some expect pressure on MGL; others see no lasting effect.",
+    simulatedShock: -0.012,
+    fictionalLabel: "Fictional scenario",
+  },
+  {
+    headline: "Quiet session: no major company-specific headlines.",
+    body: "Absence of news is still information. Price can drift on positioning and liquidity alone.",
+    simulatedShock: 0.001,
+    fictionalLabel: "Fictional scenario",
+  },
+  {
+    headline: "Broker note upgrades coverage — still only an opinion.",
+    body: "A fictional research note can move short-term sentiment without changing fundamentals.",
+    simulatedShock: 0.011,
+    fictionalLabel: "Fictional scenario",
+  },
 ];
 
 export const FEE_BPS = 5; // 0.05% illustrative fee
 export const SPREAD_BPS = 8; // illustrative half-spread approx via bid/ask skew
 export const SLIPPAGE_BPS = 3;
 export const MIN_PRICE_CENTS = 100; // $1.00 floor for pedagogy
-export const INTRADAY_STEPS = 12;
-export const REGIME_SWITCH_CHANCE = 0.12;
+/** More steps → more truthful wick/body shapes from one path. */
+export const INTRADAY_STEPS = 24;
+/** Regimes persist most of the time (pro-style “trend days”). */
+export const REGIME_SWITCH_CHANCE = 0.1;
+export const DEFAULT_SESSION_COUNT = 60;

@@ -17,3 +17,16 @@ export function gaussian(rng: () => number) {
   while (v === 0) v = rng();
   return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
 }
+
+/**
+ * Pedagogical heavy-tail shock: mostly Gaussian, occasional larger jump.
+ * Not a calibrated Lévy process — teaching tool only.
+ */
+export function fatTail(rng: () => number) {
+  const z = gaussian(rng);
+  if (rng() < 0.08) {
+    const jump = (rng() < 0.5 ? -1 : 1) * (1.8 + rng() * 2.2);
+    return z * 0.35 + jump;
+  }
+  return z;
+}

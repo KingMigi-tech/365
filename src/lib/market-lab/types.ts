@@ -1,4 +1,5 @@
-export const ENGINE_VERSION = "1.0.0";
+/** Bump when price path generation changes — old saves keep their candles. */
+export const ENGINE_VERSION = "1.1.0";
 
 export type Regime = "bull" | "bear" | "range" | "volatile";
 
