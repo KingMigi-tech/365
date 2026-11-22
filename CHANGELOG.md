@@ -6,6 +6,9 @@
 - `/lab` chart: TradingView-style dark candlestick workspace (OHLC strip, volume pane, right price scale, crosshair, Candles/Line toggle)
 - Default visible history denser (30 sessions) while still hiding the future path
 
+### Status
+**Deployed** — https://miguel-365.miguel365.workers.dev/lab · Version `862a3e16-155e-483f-a19f-214ca4999289`
+
 ## 0.2.0-market-lab — 2026-11-22
 
 ### Added
