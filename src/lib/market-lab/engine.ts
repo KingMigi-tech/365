@@ -17,6 +17,9 @@ import type {
   Portfolio,
   Regime,
   ScenarioMeta,
+  SessionDecision,
+  StructureTag,
+  TradeBias,
   VirtualOrder,
 } from "./types";
 import { ENGINE_VERSION } from "./types";
@@ -225,25 +228,107 @@ export function recordDecision(
   state: MarketLabState,
   kind: MarketLabState["decisions"][number]["kind"],
   reason: string,
-  hypothesis?: string,
+  extras?: {
+    hypothesis?: string;
+    bias?: TradeBias;
+    invalidation?: string;
+    maxRiskPct?: number;
+  },
 ): MarketLabState {
   const trimmed = reason.trim();
   if (trimmed.length < 8) {
     throw new Error("Write a short reason (at least a few words) before continuing.");
   }
+  if (extras?.invalidation != null && extras.invalidation.trim().length > 0 && extras.invalidation.trim().length < 6) {
+    throw new Error("Invalidation needs a clearer sentence (what would prove you wrong?).");
+  }
+  if (extras?.maxRiskPct != null && (extras.maxRiskPct <= 0 || extras.maxRiskPct > 5)) {
+    throw new Error("Educational max risk is 0.1%–5% of virtual equity for V1.");
+  }
+  const decision: SessionDecision = {
+    session: state.revealedSession,
+    kind,
+    reason: trimmed,
+    hypothesis: extras?.hypothesis,
+    bias: extras?.bias,
+    invalidation: extras?.invalidation?.trim() || undefined,
+    maxRiskPct: extras?.maxRiskPct,
+  };
   return {
     ...state,
-    decisions: [
-      ...state.decisions,
-      {
-        session: state.revealedSession,
-        kind,
-        reason: trimmed,
-        hypothesis,
-      },
-    ],
+    decisions: [...state.decisions, decision],
     phase: "reveal",
   };
+}
+
+/** Aggregate consecutive session candles into a higher timeframe from the same path. */
+export function aggregateCandles(candles: Candle[], groupSize: number): Candle[] {
+  if (groupSize <= 1) return candles;
+  const out: Candle[] = [];
+  for (let i = 0; i < candles.length; i += groupSize) {
+    const group = candles.slice(i, i + groupSize);
+    if (!group.length) continue;
+    const first = group[0]!;
+    const last = group[group.length - 1]!;
+    const path = group.flatMap((c) => c.path);
+    out.push({
+      session: first.session,
+      label: `W${out.length + 1}`,
+      openCents: first.openCents,
+      highCents: Math.max(...group.map((c) => c.highCents)),
+      lowCents: Math.min(...group.map((c) => c.lowCents)),
+      closeCents: last.closeCents,
+      volume: group.reduce((s, c) => s + c.volume, 0),
+      path,
+    });
+  }
+  return out;
+}
+
+/** Structure tags from already-visible candles only (no look-ahead). */
+export function structureForSession(
+  candles: Candle[],
+  index: number,
+): { tags: StructureTag[]; summary: string } {
+  const c = candles[index];
+  if (!c) return { tags: [], summary: "No candle." };
+  const prev = index > 0 ? candles[index - 1] : null;
+  const tags: StructureTag[] = [];
+  if (prev) {
+    if (c.highCents > prev.highCents) tags.push("higher_high");
+    if (c.lowCents > prev.lowCents) tags.push("higher_low");
+    if (c.highCents < prev.highCents) tags.push("lower_high");
+    if (c.lowCents < prev.lowCents) tags.push("lower_low");
+    if (c.highCents <= prev.highCents && c.lowCents >= prev.lowCents) tags.push("inside_bar");
+    if (c.openCents > prev.closeCents) tags.push("gap_up");
+    if (c.openCents < prev.closeCents) tags.push("gap_down");
+  }
+  const labels: Record<StructureTag, string> = {
+    higher_high: "higher high",
+    higher_low: "higher low",
+    lower_high: "lower high",
+    lower_low: "lower low",
+    inside_bar: "inside bar",
+    gap_up: "gap up vs prior close",
+    gap_down: "gap down vs prior close",
+  };
+  const summary = tags.length
+    ? `Structure (visible only): ${tags.map((t) => labels[t]).join(", ")}.`
+    : "Structure: first visible session — wait for more bars before calling a trend.";
+  return { tags, summary };
+}
+
+/** Suggested shares for 1% equity risk given stop distance in cents (educational). */
+export function positionSizeForRisk(args: {
+  equityCents: number;
+  riskPct: number;
+  entryCents: number;
+  stopCents: number;
+}) {
+  const riskBudget = Math.floor((args.equityCents * args.riskPct) / 100);
+  const perShare = Math.abs(args.entryCents - args.stopCents);
+  if (perShare <= 0 || riskBudget <= 0) return 0;
+  return Math.floor(riskBudget / perShare);
 }
 
 /**
@@ -277,16 +362,21 @@ function buildRevealFeedback(state: MarketLabState, session: number): string {
       : ((candle.closeCents - prev.closeCents) / prev.closeCents) * 100;
   const news = state.news.find((n) => n.session === session);
   const decision = [...state.decisions].reverse().find((d) => d.session === session - 1);
+  const structure = structureForSession(state.candles.slice(0, session + 1), session);
   const parts = [
     `Session ${session + 1} revealed (fictional). Open $${(candle.openCents / 100).toFixed(2)}, high $${(candle.highCents / 100).toFixed(2)}, low $${(candle.lowCents / 100).toFixed(2)}, close $${(candle.closeCents / 100).toFixed(2)}.`,
     prev
       ? `Close changed about ${change >= 0 ? "+" : ""}${change.toFixed(2)}% from the prior close. Random uncertainty and expectations both play a role — a headline never guarantees direction.`
       : "",
+    structure.summary,
     news
-      ? `Fictional scenario news: “${news.headline}” ${news.body}`
+      ? `Fictional scenario news: “${news.headline}” Ask: did price confirm, ignore, or reverse that headline? ${news.body}`
       : "No scheduled fictional news this session.",
     decision
-      ? `You chose “${decision.kind.replace("_", " ")}” with reason: ${decision.reason}. Outcome alone cannot prove the decision was “right” — focus on process and risk.`
+      ? `You chose "${decision.kind.replace("_", " ")}"${decision.bias ? ` · bias ${decision.bias}` : ""}${decision.maxRiskPct != null ? ` · max risk ${decision.maxRiskPct}%` : ""}. Reason: ${decision.reason}. Outcome alone cannot prove the decision was "right" — grade process and risk.`
+      : "",
+    decision?.invalidation
+      ? `Your invalidation was: “${decision.invalidation}”. Check whether this new bar touched that idea.`
       : "",
   ];
   return parts.filter(Boolean).join(" ");

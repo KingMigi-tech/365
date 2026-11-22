@@ -1,29 +1,28 @@
 # Miguel Market Lab — implemented vs planned
 
 ## Implemented (this slice)
-- Deterministic seeded market engine (`src/lib/market-lab/engine.ts`) with regimes, news, OHLC-from-path
-- Visible-only scenario API (no future candles/news/regimes to UI helpers)
-- Wait decision + reveal-next-session + learning feedback
-- Virtual long-only orders (market/limit), next-session fills, fees, no short, integer cents
-- Skill vector + non-P&L coaching hints
-- `/lab` Explorer UI: chart, news card, literacy check, portfolio, gated order ticket & candle builder
-- Persistence: `miguel365.marketlab.v1`
-- Vitest engine tests + Playwright Explorer flow
+- Deterministic seeded market engine with regimes, news, OHLC-from-path
+- Multi-TF weekly aggregation from the same path + structure tags (HH/HL/gap/inside)
+- Trade plan (bias / invalidation / max risk %) + process scoring; Wait remains full credit
+- Chart-first TV-style workspace, playhead scrubber, sticky Wait/Reveal, mobile coach sheet
+- News-vs-price reaction prompt after reveal
+- Virtual long-only orders (gated), skill coaching (not P&L)
+- Persistence `miguel365.marketlab.v1` · Vitest + Playwright
 
 ## Planned (not claimed done)
-- Full Level 2–5 detective / risk-lab / scenario-replay UX
+- Full Level 3–5 detective polish / risk-lab / scenario-replay campaigns
 - Server-authoritative seeds + Supabase RLS
 - Licensed historical data mode
 - Multi-asset correlation / real LOB
 - Opt-in AI coach
-- Bump Worker `NEXT_PUBLIC_APP_VERSION` env to `0.2.0-market-lab`
+- Bump Worker `NEXT_PUBLIC_APP_VERSION` env to `0.2.0+`
 
 ## Next five tasks
-1. Level 2 Market Detective UX (trend vs news, multi-timeframe from one path).
-2. Harden gated OrderTicket E2E (Day 6+ unlock → preview → next-session fill).
-3. Scenario journal export + reversible reset backup UX.
-4. WCAG 2.2 AA pass on Market Lab chart focus/keyboard paths.
-5. Align Cloudflare env version string with package `0.2.0`.
+1. Harden gated OrderTicket E2E (Day 6+ unlock → preview → next-session fill).
+2. Scenario journal export + reversible reset backup UX.
+3. WCAG 2.2 AA audit on scrubber + sticky bar.
+4. Align Cloudflare env version string with package.
+5. Optional R-multiple mark-up on filled virtual trades.
 
 ## Safety invariants
 - Student decisions do not rewrite the seeded price path

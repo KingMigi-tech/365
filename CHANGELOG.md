@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 0.2.2-market-lab-pro — 2026-11-22
+
+### Changed
+- Chart-first Lab layout, sticky Wait/Reveal, mobile coach sheet
+- Trade plan (bias, invalidation, risk %) with process scoring
+- Session scrubber, 1S/1W aggregation from one path, structure labels on reveal
+- News-vs-price confirm/ignore/reverse prompt
+
 ## 0.2.1-market-lab-chart — 2026-11-22
 
 ### Changed

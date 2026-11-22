@@ -95,12 +95,35 @@ export type LabLevel =
 
 export type DecisionKind = "wait" | "plan_buy" | "plan_sell";
 
+export type TradeBias = "bullish" | "bearish" | "neutral";
+
+/** How price reacted relative to the latest fictional headline (graded after reveal). */
+export type NewsReaction = "confirm" | "ignore" | "reverse" | "none";
+
 export type SessionDecision = {
   session: number;
   kind: DecisionKind;
   reason: string;
   hypothesis?: string;
+  /** Pre-commit bias — required for strong process scores. */
+  bias?: TradeBias;
+  /** What would invalidate the thesis (plain English). */
+  invalidation?: string;
+  /** Max risk as % of virtual equity (educational, long-only). */
+  maxRiskPct?: number;
+  newsReaction?: NewsReaction;
 };
+
+export type StructureTag =
+  | "higher_high"
+  | "higher_low"
+  | "lower_high"
+  | "lower_low"
+  | "inside_bar"
+  | "gap_up"
+  | "gap_down";
+
+export type TimeframeId = "1S" | "1W";
 
 export type MarketLabState = {
   version: 1;

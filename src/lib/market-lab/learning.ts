@@ -61,14 +61,28 @@ export function scoreDecision(args: {
   conceptOk: boolean;
   followedRiskRule: boolean;
   reflectionLength: number;
+  /** Structured plan present (bias + invalidation + risk %). */
+  hasTradePlan?: boolean;
+  invalidationLength?: number;
+  maxRiskPct?: number;
 }) {
   const reasoning = Math.min(1, args.reasonLength / 40);
   const reflection = Math.min(1, args.reflectionLength / 40);
   const conceptAccuracy = args.conceptOk ? 1 : 0.35;
-  const riskAdherence = args.followedRiskRule ? 1 : 0.4;
+  let riskAdherence = args.followedRiskRule ? 1 : 0.4;
+  if (args.hasTradePlan) {
+    const inv = Math.min(1, (args.invalidationLength ?? 0) / 24);
+    const riskOk =
+      args.maxRiskPct != null && args.maxRiskPct > 0 && args.maxRiskPct <= 2 ? 1 : 0.55;
+    riskAdherence = Math.min(1, 0.45 * riskAdherence + 0.35 * inv + 0.2 * riskOk);
+  }
   // Wait with good reasoning can still earn top learning credit — no trade-count bonus.
   const waitBonus = args.kind === "wait" && reasoning >= 0.5 ? 0.05 : 0;
-  return Math.min(1, learningScore({ conceptAccuracy, riskAdherence, reasoning, reflection }) + waitBonus);
+  const planBonus = args.hasTradePlan && (args.invalidationLength ?? 0) >= 12 ? 0.04 : 0;
+  return Math.min(
+    1,
+    learningScore({ conceptAccuracy, riskAdherence, reasoning, reflection }) + waitBonus + planBonus,
+  );
 }
 
 export function nextChallengeHint(skills: SkillVector): string {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  aggregateCandles,
   askBidFromMid,
   createInitialLabState,
   feeForNotional,
@@ -8,6 +9,7 @@ import {
   processPendingOrders,
   recordDecision,
   revealNextSession,
+  structureForSession,
   visibleScenario,
 } from "./engine";
 import { learningScore, scoreDecision } from "./learning";
@@ -113,6 +115,36 @@ describe("market engine", () => {
     state = revealNextSession(state);
     expect(state.portfolio.cashCents).toBeGreaterThanOrEqual(0);
     expect(Number.isInteger(state.portfolio.cashCents)).toBe(true);
+  });
+});
+
+describe("timeframe + structure", () => {
+  it("aggregates weekly bars from the same session path", () => {
+    const { candles } = generateScenario({ ...DEFAULT_SCENARIO, seed: 11 }, 10);
+    const weekly = aggregateCandles(candles, 5);
+    expect(weekly).toHaveLength(2);
+    expect(weekly[0]!.openCents).toBe(candles[0]!.openCents);
+    expect(weekly[0]!.closeCents).toBe(candles[4]!.closeCents);
+    expect(weekly[0]!.highCents).toBe(Math.max(...candles.slice(0, 5).map((c) => c.highCents)));
+    expect(weekly[0]!.lowCents).toBe(Math.min(...candles.slice(0, 5).map((c) => c.lowCents)));
+    expect(weekly[0]!.volume).toBe(candles.slice(0, 5).reduce((s, c) => s + c.volume, 0));
+  });
+
+  it("labels structure without looking ahead", () => {
+    const { candles } = generateScenario({ ...DEFAULT_SCENARIO, seed: 22 }, 8);
+    const s = structureForSession(candles.slice(0, 3), 2);
+    expect(s.summary.length).toBeGreaterThan(10);
+    for (const tag of s.tags) {
+      expect([
+        "higher_high",
+        "higher_low",
+        "lower_high",
+        "lower_low",
+        "inside_bar",
+        "gap_up",
+        "gap_down",
+      ]).toContain(tag);
+    }
   });
 });
 

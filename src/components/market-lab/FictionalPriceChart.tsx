@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import type { Candle } from "@/lib/market-lab/types";
-import { formatMoney } from "@/lib/market-lab/engine";
+import { useMemo, useState } from "react";
+import type { Candle, TimeframeId } from "@/lib/market-lab/types";
+import { aggregateCandles, formatMoney, structureForSession } from "@/lib/market-lab/engine";
 
 type ChartMode = "candles" | "line";
 
@@ -15,54 +15,65 @@ export function FictionalPriceChart({
   candles,
   symbol = "MGL",
   onSelect,
+  playheadIndex,
+  onPlayheadChange,
 }: {
   candles: Candle[];
   symbol?: string;
   onSelect?: (candle: Candle) => void;
+  /** Controlled scrub index into session candles (0..n-1). */
+  playheadIndex?: number;
+  onPlayheadChange?: (index: number) => void;
 }) {
   const [mode, setMode] = useState<ChartMode>("candles");
-  const [active, setActive] = useState<number | null>(null);
+  const [tf, setTf] = useState<TimeframeId>("1S");
+  const [localIndex, setLocalIndex] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (!candles.length) {
-      setActive(null);
-      return;
+  const sessionCandles = candles;
+  const displayCandles = useMemo(
+    () => (tf === "1W" ? aggregateCandles(sessionCandles, 5) : sessionCandles),
+    [sessionCandles, tf],
+  );
+
+  const active = useMemo(() => {
+    if (!displayCandles.length) return null;
+    if (tf === "1S" && playheadIndex != null) {
+      return Math.min(Math.max(0, playheadIndex), displayCandles.length - 1);
     }
-    setActive((prev) => (prev == null || prev >= candles.length ? candles.length - 1 : prev));
-  }, [candles]);
+    if (localIndex != null && localIndex < displayCandles.length) return localIndex;
+    return displayCandles.length - 1;
+  }, [displayCandles, localIndex, playheadIndex, tf]);
 
   const layout = useMemo(() => {
-    const width = 720;
-    const height = 420;
-    const padL = 12;
-    const padR = 64;
-    const padT = 12;
-    const volH = 72;
-    const gap = 8;
-    const priceBottom = height - volH - gap - 28;
+    const width = 860;
+    const height = 460;
+    const padL = 8;
+    const padR = 62;
+    const padT = 8;
+    const volH = 64;
+    const gap = 6;
+    const priceBottom = height - volH - gap - 26;
     const priceTop = padT;
     const priceH = priceBottom - priceTop;
     const plotL = padL;
     const plotR = width - padR;
     const plotW = plotR - plotL;
 
-    const highs = candles.map((c) => c.highCents);
-    const lows = candles.map((c) => c.lowCents);
-    const minP = Math.min(...lows, ...candles.map((c) => c.closeCents)) - 40;
-    const maxP = Math.max(...highs, ...candles.map((c) => c.closeCents)) + 40;
+    const highs = displayCandles.map((c) => c.highCents);
+    const lows = displayCandles.map((c) => c.lowCents);
+    const minP = Math.min(...lows, ...displayCandles.map((c) => c.closeCents)) - 40;
+    const maxP = Math.max(...highs, ...displayCandles.map((c) => c.closeCents)) + 40;
     const range = Math.max(1, maxP - minP);
-    const maxVol = Math.max(1, ...candles.map((c) => c.volume));
+    const maxVol = Math.max(1, ...displayCandles.map((c) => c.volume));
 
-    const n = Math.max(1, candles.length);
+    const n = Math.max(1, displayCandles.length);
     const slot = plotW / n;
-    const bodyW = Math.max(3, Math.min(14, slot * 0.62));
+    const bodyW = Math.max(2.5, Math.min(12, slot * 0.62));
 
     const yPrice = (cents: number) => priceTop + ((maxP - cents) / range) * priceH;
     const xCenter = (i: number) => plotL + slot * i + slot / 2;
-
-    const volBottom = height - 28;
+    const volBottom = height - 26;
     const volTop = volBottom - volH;
-
     const gridYs = [0, 0.25, 0.5, 0.75, 1].map((t) => ({
       y: priceTop + t * priceH,
       cents: Math.round(maxP - t * range),
@@ -73,53 +84,58 @@ export function FictionalPriceChart({
       height,
       plotL,
       plotR,
-      plotW,
       priceTop,
       priceBottom,
       priceH,
       volTop,
       volBottom,
-      minP,
-      maxP,
       maxVol,
       slot,
       bodyW,
       yPrice,
       xCenter,
       gridYs,
-      n,
     };
-  }, [candles]);
+  }, [displayCandles]);
 
-  const selected = active != null ? candles[active] : null;
-  const last = candles[candles.length - 1];
-  const prev = candles.length > 1 ? candles[candles.length - 2] : null;
+  const selected = active != null ? displayCandles[active] : null;
+  const last = displayCandles[displayCandles.length - 1];
+  const prev = displayCandles.length > 1 ? displayCandles[displayCandles.length - 2] : null;
   const lastChange = last && prev ? last.closeCents - prev.closeCents : 0;
   const lastPct = last && prev ? pctChange(prev.closeCents, last.closeCents) : 0;
   const lastUp = lastChange >= 0;
 
-  const selChange = selected
-    ? selected.closeCents - selected.openCents
-    : 0;
+  const selChange = selected ? selected.closeCents - selected.openCents : 0;
   const selPct = selected ? pctChange(selected.openCents, selected.closeCents) : 0;
   const selUp = selChange >= 0;
 
+  const structure =
+    selected && tf === "1S"
+      ? structureForSession(
+          sessionCandles,
+          sessionCandles.findIndex((c) => c.session === selected.session),
+        )
+      : null;
+
   function selectIndex(i: number) {
-    setActive(i);
-    const c = candles[i];
+    setLocalIndex(i);
+    const c = displayCandles[i];
     if (c) onSelect?.(c);
+    if (tf === "1S") onPlayheadChange?.(i);
   }
 
   return (
-    <figure className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[#0b121b] text-[#d1d4dc] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-      {/* Symbol / OHLC strip — TradingView-like chart chrome */}
-      <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-white/10 px-3 py-2 text-[11px] sm:text-xs">
+    <figure className="flex h-full min-h-[320px] flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0b121b] text-[#d1d4dc] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+      <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-white/10 px-3 py-1.5 text-[11px] sm:text-xs">
         <span className="font-semibold tracking-wide text-white">
           {symbol}
-          <span className="ml-1.5 font-normal text-[#787b86]">· Fictional · 1S</span>
+          <span className="ml-1.5 font-normal text-[#787b86]">· Fictional · {tf}</span>
+        </span>
+        <span className="rounded bg-[#26a69a]/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#26a69a]">
+          Fictional · Virtual · No real money
         </span>
         {selected ? (
-          <span className="flex flex-wrap items-center gap-x-2 font-mono tabular-nums text-[#d1d4dc]">
+          <span className="flex flex-wrap items-center gap-x-2 font-mono tabular-nums">
             <span>
               O <span className="text-white">{formatMoney(selected.openCents)}</span>
             </span>
@@ -133,16 +149,26 @@ export function FictionalPriceChart({
               C <span className="text-white">{formatMoney(selected.closeCents)}</span>
             </span>
             <span className={selUp ? "text-[#26a69a]" : "text-[#ef5350]"}>
-              {selUp ? "+" : ""}
-              {formatMoney(Math.abs(selChange)).replace("$", selChange >= 0 ? "" : "-")}{" "}
-              ({selUp ? "+" : ""}
-              {selPct.toFixed(2)}%) · {selUp ? "Up" : "Down"} session
+              {selUp ? "+" : "−"}
+              {formatMoney(Math.abs(selChange)).replace("$", "")} ({selUp ? "+" : ""}
+              {selPct.toFixed(2)}%) · {selUp ? "Up" : "Down"}
             </span>
           </span>
-        ) : last ? (
-          <span className="font-mono tabular-nums text-[#787b86]">Hover a candle for OHLC</span>
         ) : null}
         <span className="ml-auto flex items-center gap-1">
+          {(["1S", "1W"] as TimeframeId[]).map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={`rounded px-2 py-0.5 text-[10px] uppercase tracking-wider ${
+                tf === id ? "bg-white/15 text-white" : "text-[#787b86] hover:text-white"
+              }`}
+              aria-pressed={tf === id}
+              onClick={() => setTf(id)}
+            >
+              {id}
+            </button>
+          ))}
           <button
             type="button"
             className={`rounded px-2 py-0.5 text-[10px] uppercase tracking-wider ${
@@ -166,50 +192,27 @@ export function FictionalPriceChart({
         </span>
       </figcaption>
 
-      <div className="relative">
-        <div className="pointer-events-none absolute left-3 top-2 z-10 rounded bg-black/50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#26a69a]">
-          Fictional prices · No real-money trading
-        </div>
+      <div className="relative min-h-0 flex-1">
         {last ? (
           <div
             className={`pointer-events-none absolute right-16 top-2 z-10 rounded px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
-              lastUp ? "bg-[#26a69a]/text-[#0b121b]" : "bg-[#ef5350] text-white"
+              lastUp ? "bg-[#26a69a] text-[#0b121b]" : "bg-[#ef5350] text-white"
             }`}
-            aria-live="polite"
           >
             {formatMoney(last.closeCents)}
           </div>
         ) : null}
 
-        <div className="overflow-x-auto touch-pan-x">
+        <div className="h-full overflow-x-auto touch-pan-x">
           <svg
             viewBox={`0 0 ${layout.width} ${layout.height}`}
             width="100%"
+            height="100%"
             role="img"
-            aria-label={`${symbol} fictional ${mode === "candles" ? "candlestick" : "line"} chart. Price on the right, time along the bottom, volume below.`}
-            className="min-w-[320px] select-none"
-            onKeyDown={(e) => {
-              if (active == null) return;
-              if (e.key === "ArrowLeft" && active > 0) {
-                e.preventDefault();
-                selectIndex(active - 1);
-              }
-              if (e.key === "ArrowRight" && active < candles.length - 1) {
-                e.preventDefault();
-                selectIndex(active + 1);
-              }
-            }}
+            aria-label={`${symbol} fictional ${mode} chart at ${tf}. Use the scrubber or arrow keys to move the playhead.`}
+            className="min-h-[280px] min-w-[320px] select-none"
           >
-            {/* Price pane background */}
-            <rect
-              x={0}
-              y={0}
-              width={layout.width}
-              height={layout.priceBottom + 4}
-              fill="#0b121b"
-            />
-
-            {/* Grid */}
+            <rect x={0} y={0} width={layout.width} height={layout.priceBottom + 4} fill="#0b121b" />
             {layout.gridYs.map((g) => (
               <g key={g.y}>
                 <line
@@ -221,9 +224,9 @@ export function FictionalPriceChart({
                   strokeWidth={1}
                 />
                 <text
-                  x={layout.plotR + 8}
+                  x={layout.plotR + 6}
                   y={g.y + 3}
-                  className="fill-[#787b86]"
+                  fill="#787b86"
                   style={{ fontSize: 10, fontFamily: "ui-monospace, monospace" }}
                 >
                   {formatMoney(g.cents)}
@@ -231,32 +234,10 @@ export function FictionalPriceChart({
               </g>
             ))}
 
-            {/* Volume pane */}
-            <rect
-              x={0}
-              y={layout.volTop - 4}
-              width={layout.width}
-              height={layout.height - layout.volTop + 4}
-              fill="#0b121b"
-            />
-            <line
-              x1={layout.plotL}
-              y1={layout.volTop - 4}
-              x2={layout.plotR}
-              y2={layout.volTop - 4}
-              stroke="#1e222d"
-              strokeWidth={1}
-            />
-            <text
-              x={layout.plotL}
-              y={layout.volTop + 10}
-              className="fill-[#4c525e]"
-              style={{ fontSize: 9 }}
-            >
+            <text x={layout.plotL} y={layout.volTop + 10} fill="#4c525e" style={{ fontSize: 9 }}>
               Volume (illustrative)
             </text>
-
-            {candles.map((c, i) => {
+            {displayCandles.map((c, i) => {
               const up = c.closeCents >= c.openCents;
               const fill = up ? "#26a69a" : "#ef5350";
               const x = layout.xCenter(i);
@@ -264,7 +245,7 @@ export function FictionalPriceChart({
                 (c.volume / layout.maxVol) * (layout.volBottom - layout.volTop - 8);
               return (
                 <rect
-                  key={`v-${c.session}`}
+                  key={`v-${c.session}-${c.label}`}
                   x={x - layout.bodyW / 2}
                   y={layout.volBottom - volH}
                   width={layout.bodyW}
@@ -276,10 +257,9 @@ export function FictionalPriceChart({
               );
             })}
 
-            {/* Line mode */}
             {mode === "line" ? (
               <path
-                d={candles
+                d={displayCandles
                   .map((c, i) => {
                     const cmd = i === 0 ? "M" : "L";
                     return `${cmd} ${layout.xCenter(i).toFixed(1)} ${layout.yPrice(c.closeCents).toFixed(1)}`;
@@ -289,74 +269,51 @@ export function FictionalPriceChart({
                 stroke="#2962ff"
                 strokeWidth={2}
               />
-            ) : null}
+            ) : (
+              displayCandles.map((c, i) => {
+                const up = c.closeCents >= c.openCents;
+                const stroke = up ? "#26a69a" : "#ef5350";
+                const x = layout.xCenter(i);
+                const yOpen = layout.yPrice(c.openCents);
+                const yClose = layout.yPrice(c.closeCents);
+                const yHigh = layout.yPrice(c.highCents);
+                const yLow = layout.yPrice(c.lowCents);
+                const bodyTop = Math.min(yOpen, yClose);
+                const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
+                return (
+                  <g key={`${c.session}-${c.label}`}>
+                    <line x1={x} y1={yHigh} x2={x} y2={yLow} stroke={stroke} strokeWidth={1.25} />
+                    <rect
+                      x={x - layout.bodyW / 2}
+                      y={bodyTop}
+                      width={layout.bodyW}
+                      height={bodyH}
+                      fill={up ? stroke : "#0b121b"}
+                      stroke={stroke}
+                      strokeWidth={1.25}
+                    />
+                  </g>
+                );
+              })
+            )}
 
-            {/* Candles */}
-            {mode === "candles"
-              ? candles.map((c, i) => {
-                  const up = c.closeCents >= c.openCents;
-                  const stroke = up ? "#26a69a" : "#ef5350";
-                  const x = layout.xCenter(i);
-                  const yOpen = layout.yPrice(c.openCents);
-                  const yClose = layout.yPrice(c.closeCents);
-                  const yHigh = layout.yPrice(c.highCents);
-                  const yLow = layout.yPrice(c.lowCents);
-                  const bodyTop = Math.min(yOpen, yClose);
-                  const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
-                  return (
-                    <g key={c.session}>
-                      <line
-                        x1={x}
-                        y1={yHigh}
-                        x2={x}
-                        y2={yLow}
-                        stroke={stroke}
-                        strokeWidth={1.25}
-                      />
-                      <rect
-                        x={x - layout.bodyW / 2}
-                        y={bodyTop}
-                        width={layout.bodyW}
-                        height={bodyH}
-                        fill={up ? stroke : "#0b121b"}
-                        stroke={stroke}
-                        strokeWidth={1.25}
-                      />
-                    </g>
-                  );
-                })
-              : null}
+            {displayCandles.map((c, i) => (
+              <rect
+                key={`hit-${c.session}-${c.label}`}
+                x={layout.xCenter(i) - layout.slot / 2}
+                y={layout.priceTop}
+                width={layout.slot}
+                height={layout.priceH}
+                fill={active === i ? "rgba(41,98,255,0.1)" : "transparent"}
+                tabIndex={-1}
+                role="presentation"
+                aria-hidden
+                className="cursor-crosshair"
+                onMouseEnter={() => selectIndex(i)}
+                onClick={() => selectIndex(i)}
+              />
+            ))}
 
-            {/* Hit targets + focus rings */}
-            {candles.map((c, i) => {
-              const x = layout.xCenter(i);
-              const up = c.closeCents >= c.openCents;
-              return (
-                <rect
-                  key={`hit-${c.session}`}
-                  x={x - layout.slot / 2}
-                  y={layout.priceTop}
-                  width={layout.slot}
-                  height={layout.priceH}
-                  fill={active === i ? "rgba(41,98,255,0.08)" : "transparent"}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={`${c.label}: open ${formatMoney(c.openCents)}, high ${formatMoney(c.highCents)}, low ${formatMoney(c.lowCents)}, close ${formatMoney(c.closeCents)}. ${up ? "Up" : "Down"} session. Select to explain.`}
-                  className="cursor-crosshair outline-none focus-visible:stroke-[#2962ff]"
-                  onMouseEnter={() => selectIndex(i)}
-                  onFocus={() => selectIndex(i)}
-                  onClick={() => selectIndex(i)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      selectIndex(i);
-                    }
-                  }}
-                />
-              );
-            })}
-
-            {/* Crosshair */}
             {active != null ? (
               <>
                 <line
@@ -367,36 +324,35 @@ export function FictionalPriceChart({
                   stroke="#2962ff"
                   strokeWidth={1}
                   strokeDasharray="3 3"
-                  opacity={0.7}
+                  opacity={0.75}
                   pointerEvents="none"
                 />
                 <line
                   x1={layout.plotL}
-                  y1={layout.yPrice(candles[active]!.closeCents)}
+                  y1={layout.yPrice(displayCandles[active]!.closeCents)}
                   x2={layout.plotR}
-                  y2={layout.yPrice(candles[active]!.closeCents)}
+                  y2={layout.yPrice(displayCandles[active]!.closeCents)}
                   stroke="#2962ff"
                   strokeWidth={1}
                   strokeDasharray="3 3"
-                  opacity={0.45}
+                  opacity={0.4}
                   pointerEvents="none"
                 />
               </>
             ) : null}
 
-            {/* Last price tag on scale */}
             {last ? (
               <g pointerEvents="none">
                 <rect
                   x={layout.plotR + 2}
                   y={layout.yPrice(last.closeCents) - 9}
-                  width={58}
+                  width={56}
                   height={18}
                   rx={2}
                   fill={lastUp ? "#26a69a" : "#ef5350"}
                 />
                 <text
-                  x={layout.plotR + 31}
+                  x={layout.plotR + 30}
                   y={layout.yPrice(last.closeCents) + 4}
                   textAnchor="middle"
                   fill={lastUp ? "#0b121b" : "#fff"}
@@ -407,21 +363,20 @@ export function FictionalPriceChart({
               </g>
             ) : null}
 
-            {/* Time labels */}
-            {candles.map((c, i) => {
+            {displayCandles.map((c, i) => {
               const show =
-                candles.length <= 12 ||
+                displayCandles.length <= 10 ||
                 i === 0 ||
-                i === candles.length - 1 ||
-                i % Math.ceil(candles.length / 6) === 0;
+                i === displayCandles.length - 1 ||
+                i % Math.ceil(displayCandles.length / 6) === 0;
               if (!show) return null;
               return (
                 <text
-                  key={`t-${c.session}`}
+                  key={`t-${c.label}`}
                   x={layout.xCenter(i)}
-                  y={layout.height - 10}
+                  y={layout.height - 8}
                   textAnchor="middle"
-                  className="fill-[#787b86]"
+                  fill="#787b86"
                   style={{ fontSize: 10, fontFamily: "ui-monospace, monospace" }}
                 >
                   {c.label}
@@ -432,23 +387,43 @@ export function FictionalPriceChart({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-3 py-2 text-[11px] text-[#787b86]">
+      {/* Replay scrubber — single focusable control */}
+      {tf === "1S" && sessionCandles.length > 1 ? (
+        <div className="flex items-center gap-3 border-t border-white/10 px-3 py-2">
+          <input
+            id="lab-playhead"
+            type="range"
+            min={0}
+            max={sessionCandles.length - 1}
+            value={active ?? sessionCandles.length - 1}
+            onChange={(e) => selectIndex(Number(e.target.value))}
+            className="h-2 w-full accent-[#2962ff]"
+            aria-label="Session playhead"
+            aria-valuetext={`Session ${(active ?? 0) + 1} of ${sessionCandles.length}`}
+          />
+          <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#787b86]">
+            {(active ?? 0) + 1}/{sessionCandles.length}
+          </span>
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-3 py-1.5 text-[11px] text-[#787b86]">
         <p>
-          {selected
-            ? `${selected.label} selected — wick = high/low, body = open→close. Volume is illustrative, not real liquidity.`
-            : "Tap or arrow-key through sessions. Same seeded path drives every zoom and candle."}
+          {structure
+            ? structure.summary
+            : tf === "1W"
+              ? "Weekly bars aggregate five sessions from the same seeded path."
+              : "Scrub history · future sessions stay hidden until Reveal."}
         </p>
-        <p className="font-mono tabular-nums">
-          {last ? (
-            <>
-              Last {formatMoney(last.closeCents)}{" "}
-              <span className={lastUp ? "text-[#26a69a]" : "text-[#ef5350]"}>
-                {lastUp ? "+" : ""}
-                {lastPct.toFixed(2)}%
-              </span>
-            </>
-          ) : null}
-        </p>
+        {last ? (
+          <p className="font-mono tabular-nums">
+            Last {formatMoney(last.closeCents)}{" "}
+            <span className={lastUp ? "text-[#26a69a]" : "text-[#ef5350]"}>
+              {lastUp ? "+" : ""}
+              {lastPct.toFixed(2)}%
+            </span>
+          </p>
+        ) : null}
       </div>
     </figure>
   );
