@@ -8,6 +8,9 @@
 - Session scrubber, 1S/1W aggregation from one path, structure labels on reveal
 - News-vs-price confirm/ignore/reverse prompt
 
+### Status
+**Deployed** — https://miguel-365.miguel365.workers.dev/lab · Version `b6fee04e-c051-43ba-8d77-31b05a5f90f8`
+
 ## 0.2.1-market-lab-chart — 2026-11-22
 
 ### Changed
