@@ -7,7 +7,7 @@ test.describe("The Journey /world slice", () => {
     await page.getByRole("button", { name: /The \$10 Start/i }).click();
     await page.getByRole("button", { name: /Enter the fictional city/i }).click();
     await expect(page.getByText(/World day 1/i)).toBeVisible();
-    await expect(page.getByText(/\$10\.00/)).toBeVisible();
+    await expect(page.getByText("$10.00 MGL", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: /Do a small paid task/i }).click();
     await expect(page.getByText(/Why did this happen/i)).toBeVisible();
