@@ -11,3 +11,4 @@
 | D-007 | 2026-11-22 | Audit | Generic checklist / thin Day 3 | Wrong prerequisites | Mastery schema + price_match + reflection gate | high | Ready to test |
 | D-008 | 2026-11-22 | Audit | No Settings / guest data clarity | Trust / data loss | Settings + export + TZ / start date | medium | Ready to test |
 | D-009 | 2026-11-22 | Lab build | `next dev` HMR can block hydration in Playwright | Flaky E2E | Prefer `next start` for automation | high | Tested |
+| D-010 | 2026-11-22 | Journey brief | Founder wants life sim + trading education without renaming storage yet | Migration risk | Keep `miguel365.*` keys; Journey as UI brand; tested migration later | high | Ready to test |

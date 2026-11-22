@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 
 const nav = [
   { href: "/", label: "Today" },
+  { href: "/world", label: "Life" },
   { href: "/progress", label: "Journey" },
   { href: "/lab", label: "Lab" },
   { href: "/journal", label: "Journal" },

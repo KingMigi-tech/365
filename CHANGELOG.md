@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 0.3.0-journey-world-slice — 2026-11-22 (branch `journey/world-slice-v1`)
+
+### Added
+- Life Engine domain (`src/domain/life`): scenarios, integer-cent ledger, idempotent world-day ticks
+- `/world` My Life vertical slice: $10 Start + New Professional, story choices, explanations, ledger
+- Storage key `miguel365.world.v1` (separate from Academy / Market Lab)
+- Nav link **Life**; docs `docs/JOURNEY.md`
+
+### Status
+**Built on branch** — not claimed deployed until Cloudflare smoke is re-verified for this revision.
+
 ## 0.2.3-market-v11 — 2026-11-22
 
 ### Changed
