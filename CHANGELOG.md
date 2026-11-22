@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## 0.2.0-market-lab — 2026-11-22 (local; deploy not re-verified this pass)
+## 0.2.0-market-lab — 2026-11-22
 
 ### Added
 - Miguel Market Lab engines: seeded regimes/news/OHLC path, next-session order fills, learning scores
@@ -8,7 +8,7 @@
 - Persistence key `miguel365.marketlab.v1`; Vitest + Playwright coverage for Explorer
 
 ### Status
-**Built locally** — Cloudflare Workers not re-checked for this revision in this pass.
+**Deployed** — https://miguel-365.miguel365.workers.dev/lab · Version `4e691ba9-6a0c-42f7-aada-3afc8c1060a7` (browser-verified Wait → reveal → refresh persistence). Note: Worker env still labels footer `0.1.0-phase1` until env vars are bumped.
 
 ## 0.1.1-phase1 — 2026-11-22 (local; deploy status separate)
 

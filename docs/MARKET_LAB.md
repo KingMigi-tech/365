@@ -16,14 +16,14 @@
 - Licensed historical data mode
 - Multi-asset correlation / real LOB
 - Opt-in AI coach
-- Cloudflare re-deploy verification of this revision
+- Bump Worker `NEXT_PUBLIC_APP_VERSION` env to `0.2.0-market-lab`
 
 ## Next five tasks
-1. Redeploy Cloudflare Workers and browser-verify `/lab` persistence on production.
-2. Level 2 Market Detective UX (trend vs news, multi-timeframe from one path).
-3. Harden gated OrderTicket E2E (Day 6+ unlock → preview → next-session fill).
-4. Scenario journal export + reversible reset backup UX.
-5. WCAG 2.2 AA pass on Market Lab chart focus/keyboard paths.
+1. Level 2 Market Detective UX (trend vs news, multi-timeframe from one path).
+2. Harden gated OrderTicket E2E (Day 6+ unlock → preview → next-session fill).
+3. Scenario journal export + reversible reset backup UX.
+4. WCAG 2.2 AA pass on Market Lab chart focus/keyboard paths.
+5. Align Cloudflare env version string with package `0.2.0`.
 
 ## Safety invariants
 - Student decisions do not rewrite the seeded price path
