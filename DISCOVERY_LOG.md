@@ -10,3 +10,4 @@
 | D-006 | 2026-11-22 | Repo audit | Empty GitHub repo / missing master docs | Bootstrap risk | Reconstruct constitution + Phase 1 app | high | Tested (local build in progress) |
 | D-007 | 2026-11-22 | Audit | Generic checklist / thin Day 3 | Wrong prerequisites | Mastery schema + price_match + reflection gate | high | Ready to test |
 | D-008 | 2026-11-22 | Audit | No Settings / guest data clarity | Trust / data loss | Settings + export + TZ / start date | medium | Ready to test |
+| D-009 | 2026-11-22 | Lab build | `next dev` HMR can block hydration in Playwright | Flaky E2E | Prefer `next start` for automation | high | Tested |

@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 0.2.0-market-lab — 2026-11-22 (local; deploy not re-verified this pass)
+
+### Added
+- Miguel Market Lab engines: seeded regimes/news/OHLC path, next-session order fills, learning scores
+- `/lab` Explorer UI: fictional MGL chart, Wait → reveal, coach panel, gated candle builder & orders
+- Persistence key `miguel365.marketlab.v1`; Vitest + Playwright coverage for Explorer
+
+### Status
+**Built locally** — Cloudflare Workers not re-checked for this revision in this pass.
+
 ## 0.1.1-phase1 — 2026-11-22 (local; deploy status separate)
 
 ### Changed

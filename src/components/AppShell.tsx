@@ -65,7 +65,7 @@ export function AppShell({
           </nav>
           <p className="hidden text-[10px] uppercase tracking-[0.14em] text-[var(--ink-soft)] md:block">
             {process.env.NEXT_PUBLIC_RELEASE_STATUS ?? "Built locally"} · v
-            {process.env.NEXT_PUBLIC_APP_VERSION ?? "0.1.0-phase1"}
+            {process.env.NEXT_PUBLIC_APP_VERSION ?? "0.2.0-market-lab"}
           </p>
         </div>
         <nav
