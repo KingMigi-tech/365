@@ -195,7 +195,7 @@ export function createInitialLabState(
   return {
     version: 1,
     meta: generated.meta,
-    revealedSession: 4, // start with a short visible history
+    revealedSession: 29, // denser chart history (still hides future sessions)
     candles: generated.candles,
     news: generated.news,
     regimes: generated.regimes,

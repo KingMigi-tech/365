@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.2.1-market-lab-chart — 2026-11-22
+
+### Changed
+- `/lab` chart: TradingView-style dark candlestick workspace (OHLC strip, volume pane, right price scale, crosshair, Candles/Line toggle)
+- Default visible history denser (30 sessions) while still hiding the future path
+
 ## 0.2.0-market-lab — 2026-11-22
 
 ### Added

@@ -45,13 +45,24 @@ export function MarketLabClient() {
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--teal)]">
           Miguel Market Lab
         </p>
-        <h1 className="mt-2 font-[family-name:var(--font-fraunces)] text-3xl text-[var(--ink)] sm:text-4xl">
-          {lab.meta.symbol} · {lab.meta.name}
-        </h1>
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+          <h1 className="font-[family-name:var(--font-fraunces)] text-3xl text-[var(--ink)] sm:text-4xl">
+            {lab.meta.symbol}
+            <span className="ml-2 text-lg font-normal text-[var(--ink-soft)] sm:text-xl">
+              {lab.meta.name}
+            </span>
+          </h1>
+          {visible.candles.length ? (
+            <p className="font-mono text-2xl font-semibold tabular-nums text-[var(--ink)]">
+              {formatMoney(visible.candles[visible.candles.length - 1]!.closeCents)}
+              <span className="ml-2 text-sm font-normal text-[var(--ink-soft)]">last visible</span>
+            </p>
+          ) : null}
+        </div>
         <p className="mt-3 max-w-2xl text-sm text-[var(--ink-soft)]">
           Make the market an instructor. Observe → explain → decide (Wait is valid) → reveal →
           reflect. Seed {lab.meta.seed} · engine {lab.meta.engineVersion}. Decisions never rewrite
-          future prices.
+          future prices. Chart chrome is educational — not a brokerage terminal.
         </p>
         <p className="mt-3 text-xs font-semibold text-[var(--success)]">
           Fictional prices · Virtual money · No real-money trading · No leverage
@@ -76,7 +87,7 @@ export function MarketLabClient() {
 
       <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-4">
-          <FictionalPriceChart candles={visible.candles} />
+          <FictionalPriceChart candles={visible.candles} symbol={lab.meta.symbol} />
           <NewsCard event={latestNews} />
 
           <section className="rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-4">
