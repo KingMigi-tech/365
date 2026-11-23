@@ -10,7 +10,7 @@
 - Tests for catalogue quotas, graph reachability, distinct outcomes, determinism
 
 ### Status
-**Local / branch only — not deployed.** Awaiting playtest approval before next 10.
+**Deployed** — https://miguel-365.miguel365.workers.dev/world · Version `551375a9-7928-4d76-bc3a-8ecbb7cdbe8a` (5 playable Connected Lives stories live).
 
 ## 0.3.2-lab-live-tape — 2026-11-23 (branch `journey/world-slice-v1`)
 
