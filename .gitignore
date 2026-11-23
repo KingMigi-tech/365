@@ -44,6 +44,10 @@ yarn-error.log*
 # seed-skill runtime outputs (may contain founder email / SEC user-agent)
 /seed/
 
+# Python
+__pycache__/
+*.py[cod]
+
 # vercel
 .vercel
 
