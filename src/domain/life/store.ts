@@ -1,0 +1,145 @@
+import { createInitialLifeState } from "./scenarios";
+import { withActiveEvent } from "./engine";
+import type { LifeState, ScenarioId } from "./types";
+import { LIFE_ENGINE_VERSION, WORLD_STORE_KEY } from "./types";
+
+let cached: LifeState | null = null;
+const listeners = new Set<() => void>();
+
+function isBrowser() {
+  return typeof window !== "undefined" && typeof localStorage !== "undefined";
+}
+
+function emit() {
+  listeners.forEach((l) => l());
+}
+
+export function subscribeWorldStore(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function resetWorldCache() {
+  cached = null;
+}
+
+function load(): LifeState | null {
+  if (!isBrowser()) return null;
+  try {
+    const raw = localStorage.getItem(WORLD_STORE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as LifeState;
+    if (parsed.version !== 1 || !parsed.world?.seed) return null;
+    if (parsed.world.engineVersion !== LIFE_ENGINE_VERSION) {
+      // Keep scenario + seed + name; rebuild opening state (skills reset for engine bump).
+      return withActiveEvent(
+        createInitialLifeState({
+          scenarioId: parsed.world.scenarioId,
+          seed: parsed.world.seed,
+          displayName: parsed.player.displayName,
+        }),
+      );
+    }
+    return withActiveEvent(parsed);
+  } catch {
+    return null;
+  }
+}
+
+export function readWorldState(): LifeState | null {
+  if (!cached) cached = load();
+  return cached;
+}
+
+export function writeWorldState(state: LifeState) {
+  cached = state;
+  if (isBrowser()) {
+    localStorage.setItem(WORLD_STORE_KEY, JSON.stringify(state));
+  }
+  emit();
+}
+
+export function clearWorldState() {
+  cached = null;
+  if (isBrowser()) localStorage.removeItem(WORLD_STORE_KEY);
+  emit();
+}
+
+export function startWorld(args: {
+  scenarioId: ScenarioId;
+  seed?: number;
+  displayName?: string;
+}) {
+  const seed = args.seed ?? Math.floor(Math.random() * 1_000_000) + 1;
+  const state = withActiveEvent(
+    createInitialLifeState({
+      scenarioId: args.scenarioId,
+      seed,
+      displayName: args.displayName,
+    }),
+  );
+  writeWorldState(state);
+  return state;
+}
+
+export function updateWorldState(mutator: (s: LifeState) => LifeState) {
+  const cur = readWorldState();
+  if (!cur) throw new Error("No world in progress. Start a scenario first.");
+  const next = mutator(cur);
+  writeWorldState(next);
+  return next;
+}
+
+export type WorldBackupEnvelope = {
+  format: "miguel365.world.backup";
+  formatVersion: 1;
+  exportedAt: string;
+  life: LifeState;
+};
+
+export function exportWorldJson(state?: LifeState | null): string {
+  const life = state ?? readWorldState();
+  if (!life) throw new Error("No world to export.");
+  const envelope: WorldBackupEnvelope = {
+    format: "miguel365.world.backup",
+    formatVersion: 1,
+    exportedAt: new Date().toISOString(),
+    life,
+  };
+  return JSON.stringify(envelope, null, 2);
+}
+
+export function parseWorldBackupJson(json: string): { ok: true; life: LifeState } | { ok: false; error: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return { ok: false, error: "Corrupt backup: not valid JSON." };
+  }
+  if (!parsed || typeof parsed !== "object") {
+    return { ok: false, error: "Corrupt backup: expected an object." };
+  }
+  const obj = parsed as Record<string, unknown>;
+  // Accept raw LifeState or envelope
+  const lifeCandidate =
+    obj.format === "miguel365.world.backup" && obj.life && typeof obj.life === "object"
+      ? (obj.life as LifeState)
+      : (obj as unknown as LifeState);
+  if (lifeCandidate.version !== 1 || !lifeCandidate.world?.seed || !Array.isArray(lifeCandidate.ledger)) {
+    return { ok: false, error: "Corrupt backup: missing world/ledger/version." };
+  }
+  if (!Number.isInteger(lifeCandidate.cashMinor) || !Number.isInteger(lifeCandidate.savingsMinor)) {
+    return { ok: false, error: "Corrupt backup: cash must be integer minor units." };
+  }
+  return { ok: true, life: withActiveEvent(lifeCandidate) };
+}
+
+export function importWorldJson(json: string, { overwrite }: { overwrite: boolean }) {
+  const parsed = parseWorldBackupJson(json);
+  if (!parsed.ok) throw new Error(parsed.error);
+  if (!overwrite && readWorldState()) {
+    throw new Error("Existing world found. Confirm overwrite to continue.");
+  }
+  writeWorldState(parsed.life);
+  return parsed.life;
+}

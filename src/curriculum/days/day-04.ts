@@ -1,6 +1,6 @@
-import type { DayLesson } from "../types";
+import { defineLesson } from "../meta";
 
-export const day04: DayLesson = {
+export const day04 = defineLesson({
   day: 4,
   title: "Time and price on a line chart",
   subtitle: "Axes first — before fancy patterns",
@@ -41,33 +41,37 @@ export const day04: DayLesson = {
   guidedPractice: [
     {
       id: "d4-p1",
-      kind: "identify",
-      prompt: "Use this fictional series: Mon 20, Tue 22, Wed 21, Thu 24, Fri 23.",
-      scenarios: [
+      kind: "chart_identify",
+      prompt:
+        "Answer by tapping points on the fictional chart (or use the text buttons). Series: Mon 20, Tue 22, Wed 21, Thu 24, Fri 23.",
+      points: [
+        { label: "Mon", price: 20 },
+        { label: "Tue", price: 22 },
+        { label: "Wed", price: 21 },
+        { label: "Thu", price: 24 },
+        { label: "Fri", price: 23 },
+      ],
+      questions: [
         {
           id: "s1",
-          description: "Which axis usually shows time?",
-          choices: [
-            { id: "a", text: "Horizontal (left to right)", correct: true },
-            { id: "b", text: "Vertical (bottom to top)", correct: false },
-          ],
+          prompt: "Tap the day with the highest price on this chart.",
+          correctLabel: "Thu",
+          hint: "Look for the highest point on the vertical (price) axis.",
+          explanation: "Thursday is highest at 24 — vertical axis is price.",
         },
         {
           id: "s2",
-          description: "Which day shows the highest price in the series?",
-          choices: [
-            { id: "a", text: "Wednesday", correct: false },
-            { id: "b", text: "Thursday", correct: true },
-            { id: "c", text: "Monday", correct: false },
-          ],
+          prompt: "Tap the day with the lowest price on this chart.",
+          correctLabel: "Mon",
+          hint: "Find the lowest plotted point.",
+          explanation: "Monday is lowest at 20.",
         },
         {
           id: "s3",
-          description: "From Monday to Tuesday, price…",
-          choices: [
-            { id: "a", text: "Fell", correct: false },
-            { id: "b", text: "Rose", correct: true },
-          ],
+          prompt: "After price rose from Monday to Tuesday, which day shows 22?",
+          correctLabel: "Tue",
+          hint: "Tuesday is the point after Monday on the time axis (left → right).",
+          explanation: "Tuesday = 22 — moving right is later time.",
         },
       ],
     },
@@ -108,4 +112,6 @@ export const day04: DayLesson = {
   ],
   quizPassScore: 2,
   evidencePrompt: "Name the two chart axes and what each represents.",
-};
+  practiceMode: "chart_reading",
+  unlocksLab: "line_chart",
+});

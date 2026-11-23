@@ -115,9 +115,13 @@ export function ProgressClient() {
                 if (!ok) return;
                 try {
                   importStoreJson(text, { overwrite: true });
-                  setMessage("Import complete.");
+                  setMessage("Import complete. Progress restored from validated backup.");
                 } catch (err) {
-                  setMessage(err instanceof Error ? err.message : "Import failed");
+                  setMessage(
+                    err instanceof Error
+                      ? `${err.message} Your current progress was not overwritten.`
+                      : "Import failed — current progress kept.",
+                  );
                 }
               }}
             />

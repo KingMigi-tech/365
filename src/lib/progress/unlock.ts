@@ -14,8 +14,11 @@ export function createInitialDayProgress(
     practiceCompleted: false,
     quizScore: null,
     quizPassed: false,
+    reflectionText: null,
+    reflectionSaved: false,
     completedAt: null,
     updatedAt,
+    xpAwarded: {},
   };
 }
 
@@ -88,6 +91,19 @@ export function applyQuizResult(
     ...progress,
     quizScore: score,
     quizPassed: true,
+    status: "in_progress",
+    updatedAt: now,
+  };
+}
+
+export function saveReflection(progress: DayProgress, text: string): DayProgress {
+  const trimmed = text.trim();
+  if (!progress.quizPassed || trimmed.length < 12) return progress;
+  const now = nowIso();
+  return {
+    ...progress,
+    reflectionText: trimmed,
+    reflectionSaved: true,
     status: "completed",
     completedAt: now,
     updatedAt: now,

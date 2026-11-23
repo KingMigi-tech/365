@@ -1,6 +1,6 @@
-import type { DayLesson } from "../types";
+import { defineLesson } from "../meta";
 
-export const day02: DayLesson = {
+export const day02 = defineLesson({
   day: 2,
   title: "What an ETF is",
   subtitle: "A basket of holdings in one tradeable package",
@@ -105,4 +105,5 @@ export const day02: DayLesson = {
   quizPassScore: 2,
   evidencePrompt:
     "Explain why holding a basket can reduce some risk compared with owning only one company.",
-};
+  practiceMode: "concept_only",
+});

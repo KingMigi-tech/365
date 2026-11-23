@@ -41,6 +41,7 @@ function buildRegistry(): CurriculumEntry[] {
       title: placeholderTitle(day),
       status: "coming_soon",
       monthHint: MONTH_THEMES[monthForDay(day)],
+      publicationStatus: "draft",
     };
     byDay.set(day, entry);
   }

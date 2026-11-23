@@ -1,7 +1,7 @@
 {
-  "name": "Miguel 365",
-  "short_name": "Miguel365",
-  "description": "Learn. Understand. Practise. Improve. Beginner-first 365-day trading education.",
+  "name": "The Journey",
+  "short_name": "Journey",
+  "description": "Live a life. Make decisions. Understand money. Educational simulation — fictional balances only.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#07111f",

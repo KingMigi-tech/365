@@ -1,6 +1,6 @@
-import type { DayLesson } from "../types";
+import { defineLesson } from "../meta";
 
-export const day06: DayLesson = {
+export const day06 = defineLesson({
   day: 6,
   title: "Candlesticks: open, high, low, close",
   subtitle: "Four prices that build one candle",
@@ -89,4 +89,6 @@ export const day06: DayLesson = {
   ],
   quizPassScore: 2,
   evidencePrompt: "Label OHLC on a fictional candle and restate the invariant in your own words.",
-};
+  practiceMode: "chart_reading",
+  unlocksLab: "ohlc",
+});

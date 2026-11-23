@@ -16,14 +16,14 @@ const sourceSans = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
-  title: "Miguel 365 — Learn. Understand. Practise. Improve.",
+  title: "The Journey — Live. Earn. Invest. Grow.",
   description:
-    "A global 365-day beginner-first trading education platform with integrated lessons, practice, quizzes, and journals. Educational simulated practice only.",
-  applicationName: "Miguel 365",
+    "A story-driven financial-life simulation and Academy. Work, budget, business, taxes, and Market Lab — fictional money only.",
+  applicationName: "The Journey",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Miguel 365",
+    title: "The Journey",
     statusBarStyle: "black-translucent",
   },
 };

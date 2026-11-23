@@ -14,15 +14,45 @@ export function QuizCard({
   passScore: number;
   onSubmit: (score: number, passed: boolean) => void;
 }) {
+  const questionsKey = questions.map((q) => q.id).join("|");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [attempt, setAttempt] = useState(1);
   const result = submitted ? scoreQuiz(questions, answers) : null;
+  const passed = result ? result.correct >= passScore : false;
+
+  function retry() {
+    setAnswers({});
+    setSubmitted(false);
+    setAttempt((a) => a + 1);
+  }
 
   return (
     <div className="space-y-4 animate-fade-up">
+      {submitted && result ? (
+        <div
+          className={cn(
+            "rounded-2xl border px-4 py-3 text-sm",
+            passed
+              ? "border-[var(--success)] bg-[color-mix(in_oklab,var(--success)_12%,transparent)]"
+              : "border-[var(--warn)] bg-[color-mix(in_oklab,var(--warn)_12%,transparent)]",
+          )}
+          role="status"
+        >
+          <p className="font-semibold">
+            Score {result.correct}/{result.total} · Pass mark {passScore} · Attempt {attempt}
+          </p>
+          <p className="mt-1 text-[var(--ink-soft)]">
+            {passed
+              ? "Checkpoint passed — continue to reflection."
+              : "Needs review — read the explanations, then retry in place. Progress is not erased."}
+          </p>
+        </div>
+      ) : null}
+
       {questions.map((q, idx) => (
         <fieldset
-          key={q.id}
+          key={`${questionsKey}:${q.id}`}
           className="rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-4 sm:p-5"
         >
           <legend className="px-1 text-sm font-semibold text-[var(--ink)]">
@@ -47,11 +77,14 @@ export function QuizCard({
                 >
                   <input
                     type="radio"
-                    name={q.id}
+                    name={`${questionsKey}-${q.id}-${attempt}`}
                     value={c.id}
                     checked={selected}
-                    disabled={submitted}
-                    onChange={() => setAnswers((a) => ({ ...a, [q.id]: c.id }))}
+                    disabled={submitted && passed}
+                    onChange={() => {
+                      if (submitted && !passed) return;
+                      setAnswers((a) => ({ ...a, [q.id]: c.id }));
+                    }}
                     className="mt-1"
                   />
                   <span>{c.text}</span>
@@ -64,28 +97,35 @@ export function QuizCard({
           ) : null}
         </fieldset>
       ))}
+
       {!submitted ? (
         <button
           type="button"
           disabled={Object.keys(answers).length < questions.length}
           onClick={() => {
             const scored = scoreQuiz(questions, answers);
-            const passed = didPassQuiz(questions, answers, passScore);
+            const ok = didPassQuiz(questions, answers, passScore);
             setSubmitted(true);
-            onSubmit(scored.correct, passed);
+            onSubmit(scored.correct, ok);
           }}
           className="inline-flex min-h-11 items-center rounded-full bg-[var(--lime)] px-5 text-sm font-semibold text-[var(--lime-ink)] disabled:opacity-50"
         >
           Submit quiz
         </button>
-      ) : (
-        <p className="rounded-2xl bg-[var(--paper-elevated)] px-4 py-3 text-sm">
-          Score {result?.correct}/{result?.total}. Pass mark {passScore}.{" "}
-          {result && result.correct >= passScore
-            ? "Checkpoint passed."
-            : "Needs review — retry after revisiting weak concepts."}
-        </p>
-      )}
+      ) : !passed ? (
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={retry}
+            className="inline-flex min-h-11 items-center rounded-full bg-[var(--lime)] px-5 text-sm font-semibold text-[var(--lime-ink)]"
+          >
+            Review / Retry quiz
+          </button>
+          <p className="self-center text-xs text-[var(--ink-soft)]">
+            Explanations stay visible above until you retry.
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }

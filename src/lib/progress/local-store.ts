@@ -5,12 +5,16 @@ import {
   type GuestProfile,
   type MiguelStoreV1,
 } from "./types";
+import { parseMiguelStoreJson } from "./schema";
 import { createInitialDayProgress } from "./unlock";
 
 const listeners = new Set<() => void>();
+let cachedStore: MiguelStoreV1 | null = null;
+let storageListenerBound = false;
 
 export function subscribeStore(listener: () => void) {
   listeners.add(listener);
+  ensureStorageListener();
   return () => listeners.delete(listener);
 }
 
@@ -18,10 +22,24 @@ function emit() {
   listeners.forEach((l) => l());
 }
 
+function ensureStorageListener() {
+  if (!isBrowser() || storageListenerBound) return;
+  storageListenerBound = true;
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORE_KEY) return;
+    // Another tab wrote miguel365.v1 — drop cache and notify subscribers.
+    cachedStore = null;
+    // Warm cache from storage so getSnapshot is stable for this tick.
+    void readStore();
+    emit();
+  });
+}
+
 function uid(prefix: string) {
   return `${prefix}_${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`;
 }
 
+/** Empty product feedback for new learners — seed findings live in docs / DISCOVERY_LOG. */
 export function createDefaultStore(): MiguelStoreV1 {
   const now = new Date().toISOString();
   const timezone =
@@ -42,56 +60,7 @@ export function createDefaultStore(): MiguelStoreV1 {
     profile,
     dayProgress,
     learningJournal: [],
-    productFeedback: [
-      {
-        id: "seed_d001",
-        findingCode: "D-001",
-        day: 2,
-        createdAt: now,
-        source: "Tester #001",
-        observedFriction: "Dense regulatory ETF article felt boring",
-        impact: "Early drop-off",
-        proposedSolution: "Short visual lessons with everyday examples and practice",
-        priority: "high",
-        status: "Ready to test",
-      },
-      {
-        id: "seed_d002",
-        findingCode: "D-002",
-        day: 4,
-        createdAt: now,
-        source: "Tester #001",
-        observedFriction: "Asked to analyse a chart before learning axes",
-        impact: "Confusion",
-        proposedSolution: "Teach axes → line → candles before external tools",
-        priority: "high",
-        status: "Tested",
-      },
-      {
-        id: "seed_d003",
-        findingCode: "D-003",
-        day: null,
-        createdAt: now,
-        source: "Tester #001",
-        observedFriction: "Switching websites for lesson vs practice",
-        impact: "Context switching",
-        proposedSolution: "Unified lesson + practice + quiz + journal flow",
-        priority: "high",
-        status: "Ready to test",
-      },
-      {
-        id: "seed_d004",
-        findingCode: "D-004",
-        day: null,
-        createdAt: now,
-        source: "Tester #001",
-        observedFriction: "Roadmap churn / false live updates",
-        impact: "Trust",
-        proposedSolution: "Separate discovery log; verify deploy before claiming live",
-        priority: "medium",
-        status: "Logged",
-      },
-    ],
+    productFeedback: [],
     streak: { current: 0, longest: 0, lastActiveDate: null },
     xp: 0,
   };
@@ -101,7 +70,7 @@ export function isBrowser() {
   return typeof window !== "undefined" && typeof localStorage !== "undefined";
 }
 
-export function readStore(): MiguelStoreV1 {
+function loadFromStorage(): MiguelStoreV1 {
   if (!isBrowser()) return createDefaultStore();
   try {
     const raw = localStorage.getItem(STORE_KEY);
@@ -112,8 +81,17 @@ export function readStore(): MiguelStoreV1 {
     }
     const parsed = JSON.parse(raw) as MiguelStoreV1;
     if (parsed.version !== 1) return migrateUnknown(parsed);
-    return parsed;
+    return normalizeStore(parsed);
   } catch {
+    // Preserve raw backup key when possible; do not overwrite without recovery path.
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw && !localStorage.getItem(`${STORE_KEY}.corrupt`)) {
+        localStorage.setItem(`${STORE_KEY}.corrupt`, raw);
+      }
+    } catch {
+      /* ignore */
+    }
     return createDefaultStore();
   }
 }
@@ -121,12 +99,44 @@ export function readStore(): MiguelStoreV1 {
 function migrateUnknown(data: unknown): MiguelStoreV1 {
   const base = createDefaultStore();
   if (!data || typeof data !== "object") return base;
-  return { ...base, ...(data as Partial<MiguelStoreV1>), version: 1 };
+  return normalizeStore({ ...base, ...(data as Partial<MiguelStoreV1>), version: 1 });
+}
+
+function normalizeStore(store: MiguelStoreV1): MiguelStoreV1 {
+  const dayProgress: MiguelStoreV1["dayProgress"] = {};
+  for (const [key, value] of Object.entries(store.dayProgress ?? {})) {
+    dayProgress[key] = {
+      ...createInitialDayProgress(value.day ?? Number(key)),
+      ...value,
+      reflectionText: value.reflectionText ?? null,
+      reflectionSaved: value.reflectionSaved ?? value.status === "completed",
+      xpAwarded: value.xpAwarded ?? {},
+    };
+  }
+  return { ...store, dayProgress };
+}
+
+/** Clear in-memory cache (tests / after external storage clears). */
+export function resetStoreCache() {
+  cachedStore = null;
+}
+
+/** Stable reference until the next write — required by useSyncExternalStore. */
+export function readStore(): MiguelStoreV1 {
+  if (isBrowser() && !localStorage.getItem(STORE_KEY)) {
+    cachedStore = null;
+  }
+  if (!cachedStore) {
+    cachedStore = loadFromStorage();
+  }
+  return cachedStore;
 }
 
 export function writeStore(store: MiguelStoreV1) {
-  if (!isBrowser()) return;
-  localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  cachedStore = store;
+  if (isBrowser()) {
+    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  }
   emit();
 }
 
@@ -141,16 +151,15 @@ export function exportStoreJson(): string {
 }
 
 export function importStoreJson(json: string, { overwrite }: { overwrite: boolean }) {
-  const incoming = JSON.parse(json) as MiguelStoreV1;
-  if (incoming.version !== 1) throw new Error("Unsupported backup version");
+  const parsed = parseMiguelStoreJson(json);
+  if (!parsed.ok) throw new Error(parsed.error);
   if (!overwrite && isBrowser() && localStorage.getItem(STORE_KEY)) {
     throw new Error("Existing progress found. Confirm overwrite to continue.");
   }
-  writeStore(incoming);
-  return incoming;
+  writeStore(normalizeStore(parsed.store));
+  return readStore();
 }
 
-/** Preview + map legacy miguel365_beginner_v3 checkbox style backups when present. */
 export function peekLegacyV3(): unknown | null {
   if (!isBrowser()) return null;
   const raw = localStorage.getItem(LEGACY_V3_KEY);
@@ -179,8 +188,11 @@ export function importLegacyV3(overwrite: boolean): MiguelStoreV1 {
       practiceCompleted: true,
       quizPassed: true,
       quizScore: 0,
+      reflectionSaved: true,
+      reflectionText: "Imported from legacy backup",
       completedAt: new Date().toISOString(),
       completedTeachSteps: [],
+      xpAwarded: {},
     };
   }
   const max = completed.filter((d) => typeof d === "number").sort((a, b) => b - a)[0];
@@ -193,4 +205,9 @@ export function importLegacyV3(overwrite: boolean): MiguelStoreV1 {
   }
   writeStore(store);
   return store;
+}
+
+/** Test helper: bind storage listener without waiting for a subscriber. */
+export function __bindStorageListenerForTests() {
+  ensureStorageListener();
 }

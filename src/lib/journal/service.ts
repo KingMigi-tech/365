@@ -80,38 +80,10 @@ export function addProductFeedbackEntry(input: {
   return entry;
 }
 
+/**
+ * Tester #001 seed findings belong in DISCOVERY_LOG.md / product docs —
+ * not in every new learner account. Kept as a no-op for call-site compatibility.
+ */
 export function seedInitialFindingsIfEmpty() {
-  const store = readStore();
-  if (store.productFeedback.length > 0) return;
-  const seeds: Omit<Parameters<typeof addProductFeedbackEntry>[0], never>[] = [
-    {
-      day: 2,
-      observedFriction: "Dense regulatory ETF article felt boring",
-      proposedSolution: "Short visual lessons with everyday examples and practice",
-      impact: "Engagement drop early in journey",
-      priority: "high",
-    },
-    {
-      day: 4,
-      observedFriction: "Asked to analyse a chart before learning axes",
-      proposedSolution: "Teach axes → line → candles before external tools",
-      impact: "Confusion and overwhelm",
-      priority: "high",
-    },
-    {
-      day: null,
-      observedFriction: "Switching between websites for lesson vs practice",
-      proposedSolution: "Unified lesson + practice + quiz + journal flow",
-      impact: "Context switching",
-      priority: "high",
-    },
-    {
-      day: null,
-      observedFriction: "Roadmap rewritten constantly / live site not updated",
-      proposedSolution: "Separate discovery log; verify deploy before claiming live",
-      impact: "Trust and planning friction",
-      priority: "medium",
-    },
-  ];
-  for (const seed of seeds) addProductFeedbackEntry(seed);
+  return;
 }

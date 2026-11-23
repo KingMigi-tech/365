@@ -1,15 +1,15 @@
-import type { DayLesson } from "../types";
+import { defineLesson } from "../meta";
 
-export const day07: DayLesson = {
+export const day07 = defineLesson({
   day: 7,
   title: "Weekly checkpoint and misconception review",
-  subtitle: "Prove Week 1 understanding — then journal learning and product feedback",
+  subtitle: "Prove Week 1 understanding — then write a learning journal entry",
   status: "available",
   estimatedMinutes: 55,
   learningGoals: [
     "Revisit Week 1 concepts without memorised slogans",
     "Pass a ten-question checkpoint",
-    "Log misunderstandings and product feedback in separate journals",
+    "Log misunderstandings in the learning journal (product feedback stays optional)",
   ],
   teach: [
     {
@@ -27,14 +27,15 @@ export const day07: DayLesson = {
         "Diversification removes all risk — false. Charts predict the future by themselves — false. Colour of a candle matters more than OHLC numbers — not for this week.",
         "If something still feels fuzzy, write it in your learning journal after the quiz.",
       ],
-      callout: "After the quiz, complete BOTH journals: learning journal and product discovery feedback.",
+      callout:
+        "After the quiz, complete your learning journal. Product discovery feedback is optional — never required for global learners.",
     },
     {
       id: "d7-t3",
       title: "How to use the journals",
       body: [
-        "Learning journal: what you understood, what confused you, what exercise helped.",
-        "Product feedback journal: what would make Miguel 365 clearer. Keep these separate so curriculum and product research do not get mixed.",
+        "Learning journal (required for Day 7 completion path): what you understood, what confused you, what exercise helped.",
+        "Product feedback journal (optional): what would make The Journey clearer. Keep these separate so curriculum and product research do not get mixed. You are never forced to submit product feedback to advance.",
       ],
     },
   ],
@@ -151,7 +152,7 @@ export const day07: DayLesson = {
     },
     {
       id: "d7-q10",
-      prompt: "Miguel 365 Week 1 practice uses…",
+      prompt: "The Journey Week 1 practice uses…",
       choices: [
         {
           id: "a",
@@ -165,6 +166,7 @@ export const day07: DayLesson = {
   ],
   quizPassScore: 7,
   evidencePrompt:
-    "List one misconception you corrected this week and one product improvement idea.",
+    "List one misconception you corrected this week. (Optional: note a product idea in Discovery — not required.)",
   requiresJournalOnComplete: true,
-};
+  practiceMode: "concept_only",
+});

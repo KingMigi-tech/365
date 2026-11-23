@@ -129,7 +129,7 @@ export function ProductFeedbackForm({
     >
       <h2 className="font-[family-name:var(--font-fraunces)] text-xl">Product discovery log</h2>
       <p className="text-sm text-[var(--ink-soft)]">
-        Separate from learning notes. Append-only research for Miguel 365.
+        Separate from learning notes. Append-only research for The Journey.
       </p>
       <label className="block text-sm">
         Related day (optional)
