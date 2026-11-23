@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 0.3.3-narrative-batch1 — 2026-11-23 (branch `journey/world-slice-v1`)
+
+### Added
+- Narrative schema + runtime on Life Engine (`src/domain/life/narrative/`)
+- Catalogue of **50** story IDs; **5 playable** intertwined stories (A01, A02, B01, C01, D01)
+- Scenario **Connected Lives** ($100) — Chapter 1 entry on `/world`
+- Docs: architecture, catalogue, consequence matrix, batch report
+- Tests for catalogue quotas, graph reachability, distinct outcomes, determinism
+
+### Status
+**Local / branch only — not deployed.** Awaiting playtest approval before next 10.
+
 ## 0.3.2-lab-live-tape — 2026-11-23 (branch `journey/world-slice-v1`)
 
 ### Changed

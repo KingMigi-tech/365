@@ -1,5 +1,6 @@
 import { createInitialLifeState } from "./scenarios";
 import { withActiveEvent } from "./engine";
+import { migrateLifeState } from "./migrate";
 import type { LifeState, ScenarioId } from "./types";
 import { LIFE_ENGINE_VERSION, WORLD_STORE_KEY } from "./types";
 
@@ -29,9 +30,18 @@ function load(): LifeState | null {
     const raw = localStorage.getItem(WORLD_STORE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as LifeState;
-    if (parsed.version !== 1 || !parsed.world?.seed) return null;
-    if (parsed.world.engineVersion !== LIFE_ENGINE_VERSION) {
-      // Keep scenario + seed + name; rebuild opening state (skills reset for engine bump).
+    if (!parsed.world?.seed) return null;
+    if (
+      parsed.world.engineVersion !== LIFE_ENGINE_VERSION &&
+      parsed.version === 2 &&
+      parsed.world.scenarioId === "connected_lives" &&
+      (parsed.player?.completedStories?.length ?? 0) > 0
+    ) {
+      // Soft migrate narrative saves when possible.
+      const migrated = migrateLifeState(parsed);
+      return migrated ? withActiveEvent(migrated) : null;
+    }
+    if (parsed.world.engineVersion !== LIFE_ENGINE_VERSION && parsed.version !== 2) {
       return withActiveEvent(
         createInitialLifeState({
           scenarioId: parsed.world.scenarioId,
@@ -40,7 +50,8 @@ function load(): LifeState | null {
         }),
       );
     }
-    return withActiveEvent(parsed);
+    const migrated = migrateLifeState(parsed);
+    return migrated ? withActiveEvent(migrated) : null;
   } catch {
     return null;
   }
@@ -125,13 +136,15 @@ export function parseWorldBackupJson(json: string): { ok: true; life: LifeState 
     obj.format === "miguel365.world.backup" && obj.life && typeof obj.life === "object"
       ? (obj.life as LifeState)
       : (obj as unknown as LifeState);
-  if (lifeCandidate.version !== 1 || !lifeCandidate.world?.seed || !Array.isArray(lifeCandidate.ledger)) {
-    return { ok: false, error: "Corrupt backup: missing world/ledger/version." };
+  if (!lifeCandidate.world?.seed || !Array.isArray(lifeCandidate.ledger)) {
+    return { ok: false, error: "Corrupt backup: missing world/ledger." };
   }
   if (!Number.isInteger(lifeCandidate.cashMinor) || !Number.isInteger(lifeCandidate.savingsMinor)) {
     return { ok: false, error: "Corrupt backup: cash must be integer minor units." };
   }
-  return { ok: true, life: withActiveEvent(lifeCandidate) };
+  const migrated = migrateLifeState(lifeCandidate);
+  if (!migrated) return { ok: false, error: "Corrupt backup: could not migrate life state." };
+  return { ok: true, life: withActiveEvent(migrated) };
 }
 
 export function importWorldJson(json: string, { overwrite }: { overwrite: boolean }) {

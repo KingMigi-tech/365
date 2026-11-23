@@ -1,11 +1,13 @@
+import type { NarrativeRuntime } from "./narrative/schema";
+
 /** Life Engine — fictional simulation money (integer minor units / cents). */
 export type MoneyMinor = number;
 export type CurrencyCode = "MGL"; // fictional Miguel currency unit (pegged 1:1 to display $)
 
-export const LIFE_ENGINE_VERSION = "0.1.0";
+export const LIFE_ENGINE_VERSION = "0.2.0-narrative";
 export const WORLD_STORE_KEY = "miguel365.world.v1";
 
-export type ScenarioId = "ten_dollar_start" | "new_professional";
+export type ScenarioId = "ten_dollar_start" | "new_professional" | "connected_lives";
 
 export type EconomicIndicators = {
   inflationIndex: number;
@@ -31,7 +33,6 @@ export type LedgerEntry = {
   worldId: string;
   simulatedDay: number;
   currency: CurrencyCode;
-  /** Signed amount in minor units: + increases cash when category is inflow via postings. */
   amountMinor: MoneyMinor;
   debitAccountId: AccountId;
   creditAccountId: AccountId;
@@ -53,13 +54,21 @@ export type PlayerLife = {
   nextBillDay: number;
   nextBillAmountMinor: MoneyMinor;
   nextBillLabel: string;
+  debtMinor: MoneyMinor;
+  energy: number;
+  reputation: number;
+  monthlyIncomeMinor: MoneyMinor;
+  monthlyExpensesMinor: MoneyMinor;
+  ownedBusinesses: string[];
+  storyFlags: Record<string, boolean | number | string>;
+  completedStories: string[];
+  decisionHistory: string[];
 };
 
 export type StoryChoice = {
   id: string;
   label: string;
   summary: string;
-  /** Known cost now (cash out), 0 if none. */
   costMinor: MoneyMinor;
   hoursCost: number;
   riskNote: string;
@@ -80,17 +89,17 @@ export type DayExplanation = {
 };
 
 export type LifeState = {
-  version: 1;
+  version: 2;
   world: WorldState;
   player: PlayerLife;
   ledger: LedgerEntry[];
-  /** Derived caches refreshed after each tick — source of truth remains ledger. */
   cashMinor: MoneyMinor;
   savingsMinor: MoneyMinor;
   lastExplanation: DayExplanation | null;
   activeEvent: ActiveEvent | null;
   history: { day: number; choiceId: string; eventId: string }[];
   appliedRequestIds: string[];
+  narrative: NarrativeRuntime;
 };
 
 export type LifeAction =

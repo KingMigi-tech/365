@@ -19,7 +19,7 @@ export function WorldClient() {
   const life = useWorldStore();
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [scenario, setScenario] = useState<ScenarioId>("ten_dollar_start");
+  const [scenario, setScenario] = useState<ScenarioId>("connected_lives");
   const [backupText, setBackupText] = useState("");
   const [backupMsg, setBackupMsg] = useState<string | null>(null);
 
@@ -111,11 +111,12 @@ export function WorldClient() {
             Cash <span className="text-lg font-semibold">{formatMoneyMinor(life.cashMinor)}</span>
           </p>
           <p className="text-[var(--ink-soft)]">
-            Savings {formatMoneyMinor(life.savingsMinor)} · NW {formatMoneyMinor(nw)}
+            Savings {formatMoneyMinor(life.savingsMinor)} · Debt{" "}
+            {formatMoneyMinor(life.player.debtMinor)} · NW {formatMoneyMinor(nw - life.player.debtMinor)}
           </p>
           <p className="text-xs text-[var(--ink-soft)]">
-            Hours left today: {life.player.hoursAvailableToday} · Fuel index{" "}
-            {life.world.economicIndicators.fuelPriceIndex}
+            Hours {life.player.hoursAvailableToday} · Energy {life.player.energy} · Rep{" "}
+            {life.player.reputation} · Stories {life.player.completedStories.length}/5 playable
           </p>
         </div>
       </header>
@@ -133,6 +134,16 @@ export function WorldClient() {
           Next obligation (day {life.player.nextBillDay}): {life.player.nextBillLabel} — $
           {(life.player.nextBillAmountMinor / 100).toFixed(2)}
         </p>
+        {life.player.completedStories.length ? (
+          <p className="mt-2 text-xs text-[var(--teal)]">
+            Completed beats: {life.player.completedStories.join(", ")}
+            {life.narrative.activeStoryId
+              ? ` · Now: ${life.narrative.activeStoryId}`
+              : ""}
+          </p>
+        ) : life.narrative.activeStoryId ? (
+          <p className="mt-2 text-xs text-[var(--teal)]">Active story: {life.narrative.activeStoryId}</p>
+        ) : null}
       </section>
 
       <p className="text-xs text-[var(--success)]">

@@ -1,5 +1,10 @@
 import { cashFromLedger, createLedgerEntry, savingsFromLedger } from "./ledger";
 import { pickActiveEvent } from "./events";
+import {
+  applyNarrativeChoice,
+  processPendingStories,
+  projectNarrativeEvent,
+} from "./narrative/runtime";
 import type {
   DayExplanation,
   LedgerEntry,
@@ -171,8 +176,18 @@ function effectsForChoice(state: LifeState, choice: StoryChoice): {
 }
 
 function ensureEvent(state: LifeState): LifeState {
-  if (state.activeEvent) return state;
-  return { ...state, activeEvent: pickActiveEvent(state) };
+  let next = processPendingStories(state);
+  if (next.activeEvent) return next;
+  if (next.narrative.activeStoryId) {
+    return { ...next, activeEvent: projectNarrativeEvent(next) };
+  }
+  if (next.world.scenarioId === "connected_lives") {
+    next = processPendingStories(next);
+    if (next.narrative.activeStoryId) {
+      return { ...next, activeEvent: projectNarrativeEvent(next) };
+    }
+  }
+  return { ...next, activeEvent: pickActiveEvent(next) };
 }
 
 /**
@@ -195,14 +210,22 @@ export function applyLifeAction(state: LifeState, action: LifeAction): LifeState
       throw new Error("Not enough hours left today for that choice.");
     }
 
-    const applied = effectsForChoice(next, choice);
-    next = applied.state;
+    let notes: string[] = [];
+    if (next.narrative.activeStoryId) {
+      const narrated = applyNarrativeChoice(next, action.choiceId, action.requestId);
+      next = narrated.state;
+      notes = narrated.notes;
+    } else {
+      const applied = effectsForChoice(next, choice);
+      next = applied.state;
+      notes = applied.notes;
+    }
 
     const explanation: DayExplanation = {
       headline: `You chose: ${choice.label}`,
       details: [
-        ...applied.notes,
-        `Cash now $${(cashFromLedger(next.ledger) / 100).toFixed(2)}; savings $${(savingsFromLedger(next.ledger) / 100).toFixed(2)}.`,
+        ...notes,
+        `Cash now $${(cashFromLedger(next.ledger) / 100).toFixed(2)}; savings $${(savingsFromLedger(next.ledger) / 100).toFixed(2)}; debt $${(next.player.debtMinor / 100).toFixed(2)}.`,
         "Outcome reflects what was knowable at decision time plus this tick’s rules — not a hidden punishment.",
         event.educationalObjective,
       ],
@@ -266,7 +289,12 @@ function tickWorldDay(state: LifeState, tickRequestId: string): LifeState {
   };
 
   next = refreshDerived(next);
-  next = { ...next, activeEvent: pickActiveEvent(next) };
+  next = processPendingStories(next);
+  if (next.narrative.activeStoryId) {
+    next = { ...next, activeEvent: projectNarrativeEvent(next) };
+  } else {
+    next = { ...next, activeEvent: pickActiveEvent(next) };
+  }
   return next;
 }
 
