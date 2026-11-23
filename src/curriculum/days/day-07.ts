@@ -35,7 +35,7 @@ export const day07 = defineLesson({
       title: "How to use the journals",
       body: [
         "Learning journal (required for Day 7 completion path): what you understood, what confused you, what exercise helped.",
-        "Product feedback journal (optional): what would make Miguel 365 clearer. Keep these separate so curriculum and product research do not get mixed. You are never forced to submit product feedback to advance.",
+        "Product feedback journal (optional): what would make The Journey clearer. Keep these separate so curriculum and product research do not get mixed. You are never forced to submit product feedback to advance.",
       ],
     },
   ],
@@ -152,7 +152,7 @@ export const day07 = defineLesson({
     },
     {
       id: "d7-q10",
-      prompt: "Miguel 365 Week 1 practice uses…",
+      prompt: "The Journey Week 1 practice uses…",
       choices: [
         {
           id: "a",

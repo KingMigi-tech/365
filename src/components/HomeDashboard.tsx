@@ -42,10 +42,16 @@ export function HomeDashboard() {
             {completed > 0 ? "Continue today’s lesson" : "Start Day 1"}
           </Link>
           <Link
+            href="/world"
+            className="inline-flex min-h-11 items-center rounded-full border border-[var(--border)] bg-[var(--paper)] px-5 text-sm font-medium text-[var(--ink)]"
+          >
+            Enter Life
+          </Link>
+          <Link
             href="/lab"
             className="inline-flex min-h-11 items-center rounded-full border border-[var(--border)] px-5 text-sm text-[var(--ink)]"
           >
-            Practice Lab
+            Market Lab
           </Link>
         </div>
         <p className="mt-4 text-xs text-[var(--ink-soft)]">
@@ -62,17 +68,17 @@ export function HomeDashboard() {
           <p className="mt-2 text-sm text-[var(--ink)]">
             {completed === 0
               ? "No days completed yet — begin with what a stock is."
-              : `${completed} day${completed === 1 ? "" : "s"} completed. Replay any finished lesson from Journey.`}
+              : `${completed} day${completed === 1 ? "" : "s"} completed. Replay finished lessons from Academy.`}
           </p>
           <p className="mt-3 text-sm text-[var(--ink-soft)]">
-            Learning goal: understand before charts; charts before candles; orders before simulated
-            trades.
+            Learning goal: understand money in life context; charts and trading unlock after
+            foundations.
           </p>
           <Link
             href="/progress"
             className="mt-5 inline-flex rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-medium text-[var(--lime)]"
           >
-            Open journey map
+            Open Academy map
           </Link>
         </div>
         <div className="flex items-center justify-between gap-4 rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-5">
@@ -88,10 +94,10 @@ export function HomeDashboard() {
       </section>
 
       <section className="rounded-3xl border border-[var(--border)] bg-[var(--ink)] px-6 py-8 text-[var(--paper)]">
-        <h2 className="font-[family-name:var(--font-fraunces)] text-2xl">Miguel 365</h2>
-        <p className="mt-2 max-w-xl text-[color-mix(in_oklab,var(--paper)_78%,transparent)]">
-          Learn. Understand. Practise. Improve. — a global beginner-first education product. No
-          earnings claims, no forced trades for streaks.
+        <h2 className="font-[family-name:var(--font-fraunces)] text-2xl">The Journey</h2>
+        <p className="mt-2 max-w-xl text-[color-mix(in_oklab,var(--paper)_88%,transparent)]">
+          Live a life. Make decisions. Understand money. Work, budgets, business, taxes, and Market
+          Lab — fictional balances only. No earnings claims, no forced trades for streaks.
         </p>
       </section>
     </div>

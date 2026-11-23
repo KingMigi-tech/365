@@ -1,40 +1,49 @@
 @import "tailwindcss";
 
+/*
+  The Journey — accessibility-first palette
+  Targets ~WCAG AA for body/UI text on paper surfaces.
+*/
 :root {
-  --ink: #07111f;
-  --ink-soft: #9db0c7;
-  --paper: #f3f7fb;
+  --ink: #0b1524;
+  --ink-soft: #4a5d73; /* was too light (#9db0c7) on white */
+  --paper: #f4f7fb;
   --paper-elevated: #ffffff;
-  --teal: #0f6e7c;
-  --teal-deep: #0a4f59;
-  --lime: #c8f135;
-  --lime-ink: #14200a;
-  --cyan: #6ec8ff;
-  --warn: #f0b429;
-  --success: #3ecf8e;
-  --danger: #ff6b7a;
-  --border: color-mix(in oklab, var(--ink) 12%, transparent);
-  --glow: color-mix(in oklab, var(--lime) 28%, transparent);
+  --teal: #0b6570;
+  --teal-deep: #084851;
+  --lime: #c4e82e;
+  --lime-ink: #152008;
+  --cyan: #1277a8; /* darker for links/labels on light bg */
+  --warn: #a35b00;
+  --success: #0f7a4e;
+  --danger: #c6283d;
+  --border: color-mix(in oklab, var(--ink) 18%, transparent);
+  --glow: color-mix(in oklab, var(--lime) 22%, transparent);
   --background: var(--paper);
   --foreground: var(--ink);
-  --chart-grid: color-mix(in oklab, var(--teal) 14%, transparent);
+  --chart-grid: color-mix(in oklab, var(--teal) 12%, transparent);
+  --surface-muted: color-mix(in oklab, var(--ink) 4%, var(--paper-elevated));
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ink: #e8f1ff;
-    --ink-soft: #8fa3bd;
+    --ink: #eef3fa;
+    --ink-soft: #b4c2d4; /* brighter soft text on navy */
     --paper: #07111f;
-    --paper-elevated: #0d1a2c;
-    --teal: #2aa8b8;
-    --teal-deep: #1a7f8c;
+    --paper-elevated: #111e31;
+    --teal: #3ec4d4;
+    --teal-deep: #2494a3;
     --lime: #d4ff4f;
     --lime-ink: #10180a;
-    --cyan: #7ad0ff;
-    --border: color-mix(in oklab, white 12%, transparent);
+    --cyan: #8ad4ff;
+    --warn: #f0b429;
+    --success: #4ade9b;
+    --danger: #ff7a88;
+    --border: color-mix(in oklab, white 16%, transparent);
     --background: var(--paper);
     --foreground: var(--ink);
-    --chart-grid: color-mix(in oklab, var(--cyan) 16%, transparent);
+    --chart-grid: color-mix(in oklab, var(--cyan) 14%, transparent);
+    --surface-muted: color-mix(in oklab, white 5%, var(--paper-elevated));
   }
 }
 
@@ -70,9 +79,9 @@ body {
   min-height: 100dvh;
   color: var(--foreground);
   background:
-    radial-gradient(1200px 600px at 10% -10%, color-mix(in oklab, var(--teal) 22%, transparent), transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, color-mix(in oklab, var(--lime) 12%, transparent), transparent 50%),
-    linear-gradient(180deg, color-mix(in oklab, var(--paper) 92%, var(--teal)), var(--paper));
+    radial-gradient(1200px 600px at 10% -10%, color-mix(in oklab, var(--teal) 16%, transparent), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, color-mix(in oklab, var(--lime) 8%, transparent), transparent 50%),
+    linear-gradient(180deg, color-mix(in oklab, var(--paper) 94%, var(--teal)), var(--paper));
   background-attachment: fixed;
   font-family: var(--font-source-sans), system-ui, sans-serif;
 }
@@ -87,7 +96,7 @@ body::before {
     linear-gradient(90deg, var(--chart-grid) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: radial-gradient(circle at 50% 20%, black, transparent 75%);
-  opacity: 0.35;
+  opacity: 0.22;
   z-index: 0;
 }
 
@@ -97,7 +106,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--teal);
   outline-offset: 3px;
 }
 

@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 0.3.1-journey-ui — 2026-11-23 (branch `journey/world-slice-v1`)
+
+### Changed
+- Public brand: **The Journey** (nav mark TJ, layout/manifest, home, Lab title, curriculum copy)
+- Contrast pass: darker soft text on light, brighter soft text on dark; danger token AA-safe
+- Home CTAs: Enter Life + Market Lab + Academy map wording
+- Weekly collab guide: `docs/WEEKLY_COLLAB.md`
+
+### Status
+**Local / branch** — storage keys remain `miguel365.*` until a planned migration.
+
 ## 0.3.0-journey-world-slice — 2026-11-22 (branch `journey/world-slice-v1`)
 
 ### Added

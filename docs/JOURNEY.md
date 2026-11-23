@@ -1,6 +1,8 @@
 # The Journey — product north star (working brand)
 
-Public-facing working name for the life + money simulation. Internal code and storage remain `miguel365.*` until a tested migration.
+Public-facing working name for the **get-and-stay-rich life simulation**. Internal code and storage remain `miguel365.*` until a tested migration.
+
+Vision: every real-world money arena the rich use — work, business, markets, banks, taxes, philanthropy, **casinos/betting**, and more — enters the world weekly as an honest system on one ledger. See `docs/WEEKLY_COLLAB.md`.
 
 ## Verified in repo (this branch)
 

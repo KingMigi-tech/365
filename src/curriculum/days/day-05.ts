@@ -35,7 +35,7 @@ export const day05 = defineLesson({
       title: "Keep language honest",
       body: [
         "Say: “In this example window, price rose.” Do not say: “It must keep rising.”",
-        "Miguel 365 trains observation first. Prediction systems come much later — if at all — and never as promises.",
+        "The Journey trains observation first. Prediction systems come much later — if at all — and never as promises.",
       ],
     },
   ],

@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 const nav = [
   { href: "/", label: "Today" },
   { href: "/world", label: "Life" },
-  { href: "/progress", label: "Journey" },
+  { href: "/progress", label: "Academy" },
   { href: "/lab", label: "Lab" },
   { href: "/journal", label: "Journal" },
   { href: "/feedback", label: "Discovery" },
@@ -31,14 +31,14 @@ export function AppShell({
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_oklab,var(--paper)_82%,transparent)] backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_oklab,var(--paper)_88%,transparent)] backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <Link href="/" className="group flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--ink)] text-sm font-bold text-[var(--lime)] shadow-[0_0_24px_var(--glow)]">
-              365
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--teal-deep)] text-xs font-bold tracking-tight text-[var(--lime)] shadow-[0_0_20px_var(--glow)]">
+              TJ
             </span>
             <span className="font-[family-name:var(--font-fraunces)] text-lg tracking-tight text-[var(--ink)]">
-              Miguel <span className="text-[var(--teal)]">365</span>
+              The <span className="text-[var(--teal)]">Journey</span>
             </span>
           </Link>
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
@@ -66,7 +66,7 @@ export function AppShell({
           </nav>
           <p className="hidden text-[10px] uppercase tracking-[0.14em] text-[var(--ink-soft)] md:block">
             {process.env.NEXT_PUBLIC_RELEASE_STATUS ?? "Built locally"} · v
-            {process.env.NEXT_PUBLIC_APP_VERSION ?? "0.2.0-market-lab"}
+            {process.env.NEXT_PUBLIC_APP_VERSION ?? "0.3.0-journey"}
           </p>
         </div>
         <nav
@@ -84,7 +84,7 @@ export function AppShell({
                 href={item.href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "shrink-0 rounded-full px-3 py-1.5 text-xs",
+                  "shrink-0 rounded-full px-3 py-1.5 text-xs font-medium",
                   current
                     ? "bg-[var(--lime)] font-semibold text-[var(--lime-ink)]"
                     : "bg-[var(--paper-elevated)] text-[var(--ink)]",
@@ -103,7 +103,8 @@ export function AppShell({
         {children}
       </main>
       <footer className="border-t border-[var(--border)] px-4 py-6 text-center text-xs text-[var(--ink-soft)]">
-        Educational simulated practice only. No real-money trading, leverage, or investment advice.
+        The Journey — educational life & money simulation. Fictional balances only. No real-money
+        trading, gambling deposits, or investment advice.
       </footer>
     </div>
   );

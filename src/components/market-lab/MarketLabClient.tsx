@@ -111,7 +111,7 @@ export function MarketLabClient() {
       <header className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--teal)]">
-            Miguel Market Lab
+            Market Lab
           </p>
           <h1 className="truncate font-[family-name:var(--font-fraunces)] text-2xl text-[var(--ink)] sm:text-3xl">
             {lab.meta.symbol}{" "}
