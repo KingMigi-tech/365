@@ -610,8 +610,8 @@ export function FictionalPriceChart({
         <p>
           {livePrinting || (forming && loopTape)
             ? loopTape
-              ? "Continuous tape: this session’s seeded path keeps printing (TradingView-style). Turn Stream on to auto-advance bars."
-              : "Live tape: printing this session’s seeded path. Future sessions stay hidden until Stream or Reveal."
+              ? "Continuous tape: this path keeps looping so the chart never freezes. Turn Stream on to auto-advance into new bars."
+              : "Streaming: printing this bar, then auto-advancing to the next session — market keeps moving."
             : structure
               ? structure.summary
               : tf === "1W"
