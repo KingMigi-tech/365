@@ -37,6 +37,8 @@ export function MarketLabClient() {
   const [playhead, setPlayhead] = useState<number | null>(null);
   const [coachOpen, setCoachOpen] = useState(false);
   const [newsReaction, setNewsReaction] = useState<"confirm" | "ignore" | "reverse" | null>(null);
+  const [livePriceCents, setLivePriceCents] = useState<number | null>(null);
+  const [tapeLive, setTapeLive] = useState(false);
 
   const maxDay = useMemo(() => {
     const completed = Object.values(progress.dayProgress).filter((p) => p.status === "completed");
@@ -51,7 +53,8 @@ export function MarketLabClient() {
   const ordersUnlocked = level >= 3;
   const candlesUnlocked = level >= 1 || maxDay >= 6;
   const lastClose = visible.lastCloseCents;
-  const equity = lab.portfolio.cashCents + lab.portfolio.shares * lastClose;
+  const markPrice = livePriceCents ?? lastClose;
+  const equity = lab.portfolio.cashCents + lab.portfolio.shares * markPrice;
 
   function commitPlanAndReveal() {
     try {
@@ -119,7 +122,12 @@ export function MarketLabClient() {
           </h1>
         </div>
         <p className="font-mono text-2xl font-semibold tabular-nums text-[var(--ink)]">
-          {formatMoney(lastClose)}
+          {formatMoney(markPrice)}
+          {tapeLive ? (
+            <span className="ml-2 align-middle text-[10px] font-semibold uppercase tracking-wider text-[var(--cyan)]">
+              Live
+            </span>
+          ) : null}
         </p>
         <div className="flex flex-wrap gap-2">
           <button
@@ -131,7 +139,7 @@ export function MarketLabClient() {
           </button>
           <button
             type="button"
-            className="rounded-full btn-inverse rounded-full px-3 py-1.5 text-xs"
+            className="btn-inverse rounded-full px-3 py-1.5 text-xs"
             onClick={() => {
               startNewScenario();
               setPlan(defaultPlan());
@@ -157,6 +165,10 @@ export function MarketLabClient() {
             symbol={lab.meta.symbol}
             playheadIndex={playhead ?? visible.candles.length - 1}
             onPlayheadChange={setPlayhead}
+            onLivePrice={(cents, live) => {
+              setLivePriceCents(cents);
+              setTapeLive(live);
+            }}
           />
         </div>
 
@@ -168,7 +180,7 @@ export function MarketLabClient() {
             plan={plan}
             onChange={setPlan}
             equityCents={equity}
-            lastCloseCents={lastClose}
+            lastCloseCents={markPrice}
           />
           {error ? (
             <p className="text-sm text-[var(--danger)]" role="alert">

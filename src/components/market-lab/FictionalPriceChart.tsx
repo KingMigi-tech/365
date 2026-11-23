@@ -1,10 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Candle, TimeframeId } from "@/lib/market-lab/types";
-import { aggregateCandles, formatMoney, structureForSession } from "@/lib/market-lab/engine";
+import {
+  aggregateCandles,
+  formatMoney,
+  formingCandleFromPath,
+  structureForSession,
+} from "@/lib/market-lab/engine";
 
 type ChartMode = "candles" | "line";
+
+const TICK_MS = 180;
 
 function pctChange(from: number, to: number) {
   if (from <= 0) return 0;
@@ -17,6 +24,7 @@ export function FictionalPriceChart({
   onSelect,
   playheadIndex,
   onPlayheadChange,
+  onLivePrice,
 }: {
   candles: Candle[];
   symbol?: string;
@@ -24,17 +32,60 @@ export function FictionalPriceChart({
   /** Controlled scrub index into session candles (0..n-1). */
   playheadIndex?: number;
   onPlayheadChange?: (index: number) => void;
+  /** Last printed price while the forming session animates. */
+  onLivePrice?: (priceCents: number, live: boolean) => void;
 }) {
   const [mode, setMode] = useState<ChartMode>("candles");
   const [tf, setTf] = useState<TimeframeId>("1S");
   const [showMa, setShowMa] = useState(true);
   const [localIndex, setLocalIndex] = useState<number | null>(null);
+  const [liveOn, setLiveOn] = useState(true);
+  const [tick, setTick] = useState(0);
+  const [replayKey, setReplayKey] = useState(0);
 
   const sessionCandles = candles;
-  const displayCandles = useMemo(
-    () => (tf === "1W" ? aggregateCandles(sessionCandles, 5) : sessionCandles),
-    [sessionCandles, tf],
-  );
+  const lastSession = sessionCandles[sessionCandles.length - 1] ?? null;
+  const pathLen = lastSession?.path.length ?? 0;
+  const forming = liveOn && tf === "1S" && lastSession != null && pathLen > 1;
+  const livePrinting = forming && tick < pathLen - 1;
+
+  useEffect(() => {
+    if (!forming || !lastSession) {
+      if (lastSession) setTick(Math.max(0, lastSession.path.length - 1));
+      return;
+    }
+    const reduce =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      setTick(lastSession.path.length - 1);
+      return;
+    }
+
+    setTick(0);
+    let step = 0;
+    const id = window.setInterval(() => {
+      step += 1;
+      if (step >= lastSession.path.length - 1) {
+        setTick(lastSession.path.length - 1);
+        window.clearInterval(id);
+        return;
+      }
+      setTick(step);
+    }, TICK_MS);
+
+    return () => window.clearInterval(id);
+  }, [forming, lastSession?.session, pathLen, replayKey, lastSession]);
+
+  const displayCandles = useMemo(() => {
+    if (tf === "1W") return aggregateCandles(sessionCandles, 5);
+    if (!sessionCandles.length) return [];
+    if (!forming || !lastSession) return sessionCandles;
+    return [
+      ...sessionCandles.slice(0, -1),
+      formingCandleFromPath(lastSession, tick),
+    ];
+  }, [sessionCandles, tf, forming, lastSession, tick]);
 
   /** Simple MA(9) on closes — educational overlay, not a signal. */
   const ma9 = useMemo(() => {
@@ -129,12 +180,31 @@ export function FictionalPriceChart({
         )
       : null;
 
+  useEffect(() => {
+    if (!last) return;
+    onLivePrice?.(last.closeCents, livePrinting);
+  }, [last, livePrinting, onLivePrice]);
+
   function selectIndex(i: number) {
     setLocalIndex(i);
     const c = displayCandles[i];
     if (c) onSelect?.(c);
     if (tf === "1S") onPlayheadChange?.(i);
   }
+
+  const trail =
+    forming && lastSession && last
+      ? last.path
+          .map((p, i) => {
+            const lastI = displayCandles.length - 1;
+            const denom = Math.max(1, pathLen - 1);
+            const x =
+              layout.xCenter(lastI) - layout.slot * 0.42 + (layout.slot * 0.84 * i) / denom;
+            const y = layout.yPrice(p.priceCents);
+            return `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
+          })
+          .join(" ")
+      : null;
 
   return (
     <figure className="flex h-full min-h-[320px] flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0b121b] text-[#d1d4dc] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
@@ -146,6 +216,17 @@ export function FictionalPriceChart({
         <span className="rounded bg-[#26a69a]/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#26a69a]">
           Fictional · Virtual · No real money
         </span>
+        {forming ? (
+          <span
+            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+              livePrinting
+                ? "animate-pulse bg-[#2962ff]/25 text-[#5b9cff]"
+                : "bg-white/10 text-[#b2b5be]"
+            }`}
+          >
+            {livePrinting ? "Live tape" : "Session closed"} · tick {tick + 1}/{pathLen}
+          </span>
+        ) : null}
         {selected ? (
           <span className="flex flex-wrap items-center gap-x-2 font-mono tabular-nums">
             <span>
@@ -212,15 +293,37 @@ export function FictionalPriceChart({
           >
             MA9
           </button>
+          <button
+            type="button"
+            className={`rounded px-2 py-0.5 text-[10px] uppercase tracking-wider ${
+              liveOn ? "bg-[#2962ff]/30 text-[#8ab4ff]" : "text-[#787b86] hover:text-white"
+            }`}
+            aria-pressed={liveOn}
+            onClick={() => setLiveOn((v) => !v)}
+            title="Replay the seeded intraday path as a forming candle"
+          >
+            Live
+          </button>
+          <button
+            type="button"
+            className="rounded px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#787b86] hover:text-white"
+            onClick={() => {
+              setLiveOn(true);
+              setReplayKey((k) => k + 1);
+            }}
+            title="Replay this session’s ticks from the open"
+          >
+            Replay
+          </button>
         </span>
       </figcaption>
 
       <div className="relative min-h-0 flex-1">
         {last ? (
           <div
-            className={`pointer-events-none absolute right-16 top-2 z-10 rounded px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
+            className={`pointer-events-none absolute right-16 top-2 z-10 rounded px-2 py-0.5 font-mono text-xs font-semibold tabular-nums transition-colors ${
               lastUp ? "bg-[#26a69a] text-[#0b121b]" : "bg-[#ef5350] text-white"
-            }`}
+            } ${livePrinting ? "ring-2 ring-[#2962ff]/50" : ""}`}
           >
             {formatMoney(last.closeCents)}
           </div>
@@ -232,7 +335,9 @@ export function FictionalPriceChart({
             width="100%"
             height="100%"
             role="img"
-            aria-label={`${symbol} fictional ${mode} chart at ${tf}. Use the scrubber or arrow keys to move the playhead.`}
+            aria-label={`${symbol} fictional ${mode} chart at ${tf}. ${
+              livePrinting ? "Live tape printing the current session." : ""
+            } Use the scrubber or arrow keys to move the playhead.`}
             className="min-h-[280px] min-w-[320px] select-none"
           >
             <rect x={0} y={0} width={layout.width} height={layout.priceBottom + 4} fill="#0b121b" />
@@ -280,6 +385,17 @@ export function FictionalPriceChart({
               );
             })}
 
+            {trail ? (
+              <path
+                d={trail}
+                fill="none"
+                stroke="#2962ff"
+                strokeWidth={1.25}
+                opacity={0.85}
+                pointerEvents="none"
+              />
+            ) : null}
+
             {mode === "line" ? (
               <path
                 d={displayCandles
@@ -303,6 +419,7 @@ export function FictionalPriceChart({
                 const yLow = layout.yPrice(c.lowCents);
                 const bodyTop = Math.min(yOpen, yClose);
                 const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
+                const isForming = forming && i === displayCandles.length - 1 && livePrinting;
                 return (
                   <g key={`${c.session}-${c.label}`}>
                     <line x1={x} y1={yHigh} x2={x} y2={yLow} stroke={stroke} strokeWidth={1.4} />
@@ -313,8 +430,19 @@ export function FictionalPriceChart({
                       height={bodyH}
                       fill={up ? stroke : "#0b121b"}
                       stroke={stroke}
-                      strokeWidth={1.25}
+                      strokeWidth={isForming ? 1.75 : 1.25}
+                      opacity={isForming ? 0.95 : 1}
                     />
+                    {isForming ? (
+                      <circle
+                        cx={x}
+                        cy={yClose}
+                        r={3.2}
+                        fill="#2962ff"
+                        stroke="#fff"
+                        strokeWidth={1}
+                      />
+                    ) : null}
                   </g>
                 );
               })
@@ -428,7 +556,6 @@ export function FictionalPriceChart({
         </div>
       </div>
 
-      {/* Replay scrubber — single focusable control */}
       {tf === "1S" && sessionCandles.length > 1 ? (
         <div className="flex items-center gap-3 border-t border-white/10 px-3 py-2">
           <input
@@ -450,13 +577,15 @@ export function FictionalPriceChart({
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-3 py-1.5 text-[11px] text-[#787b86]">
         <p>
-          {structure
-            ? structure.summary
-            : tf === "1W"
-              ? "Weekly bars aggregate five sessions from the same seeded path."
-              : showMa
-                ? "MA9 follows closes only — a teaching overlay, not a buy/sell signal."
-                : "Scrub history · future sessions stay hidden until Reveal."}
+          {livePrinting
+            ? "Live tape: printing this session’s seeded path (like a forming TradingView bar). Future sessions stay hidden until Reveal."
+            : structure
+              ? structure.summary
+              : tf === "1W"
+                ? "Weekly bars aggregate five sessions from the same seeded path."
+                : showMa
+                  ? "MA9 follows closes only — a teaching overlay, not a buy/sell signal."
+                  : "Scrub history · future sessions stay hidden until Reveal."}
         </p>
         {last ? (
           <p className="font-mono tabular-nums">
