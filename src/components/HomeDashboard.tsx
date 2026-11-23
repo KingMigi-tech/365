@@ -76,7 +76,7 @@ export function HomeDashboard() {
           </p>
           <Link
             href="/progress"
-            className="mt-5 inline-flex rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-medium text-[var(--lime)]"
+            className="btn-secondary mt-5 inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold"
           >
             Open Academy map
           </Link>
@@ -93,9 +93,11 @@ export function HomeDashboard() {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--ink)] px-6 py-8 text-[var(--paper)]">
-        <h2 className="font-[family-name:var(--font-fraunces)] text-2xl">The Journey</h2>
-        <p className="mt-2 max-w-xl text-[color-mix(in_oklab,var(--paper)_88%,transparent)]">
+      <section className="panel-inverse rounded-3xl border border-[var(--border)] px-6 py-8">
+        <h2 className="font-[family-name:var(--font-fraunces)] text-2xl text-[var(--on-inverse)]">
+          The Journey
+        </h2>
+        <p className="mt-2 max-w-xl text-[color-mix(in_oklab,var(--on-inverse)_82%,transparent)]">
           Live a life. Make decisions. Understand money. Work, budgets, business, taxes, and Market
           Lab — fictional balances only. No earnings claims, no forced trades for streaks.
         </p>

@@ -95,7 +95,7 @@ export function EducationalLineChart({
             className={cn(
               "rounded-full px-3 py-1.5 text-xs font-medium",
               view === "line"
-                ? "bg-[var(--ink)] text-[var(--lime)]"
+                ? "btn-inverse"
                 : "border border-[var(--border)] text-[var(--ink)]",
             )}
             aria-pressed={view === "line"}
@@ -108,7 +108,7 @@ export function EducationalLineChart({
             className={cn(
               "rounded-full px-3 py-1.5 text-xs font-medium",
               view === "candle"
-                ? "bg-[var(--ink)] text-[var(--lime)]"
+                ? "btn-inverse"
                 : "border border-[var(--border)] text-[var(--ink)]",
             )}
             aria-pressed={view === "candle"}
@@ -276,7 +276,7 @@ export function EducationalLineChart({
                   className={cn(
                     "rounded-full px-3 py-1 text-xs",
                     i === ohlcStep
-                      ? "bg-[var(--ink)] text-[var(--lime)]"
+                      ? "btn-inverse"
                       : "border border-[var(--border)]",
                   )}
                   onClick={() => setOhlcStep(i)}

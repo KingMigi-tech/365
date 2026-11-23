@@ -18,6 +18,9 @@
   --warn: #a35b00;
   --success: #0f7a4e;
   --danger: #c6283d;
+  /* Always-dark surfaces — never use --ink as a background (it flips light in dark mode) */
+  --inverse: #0b1524;
+  --on-inverse: #f4f7fb;
   --border: color-mix(in oklab, var(--ink) 18%, transparent);
   --glow: color-mix(in oklab, var(--lime) 22%, transparent);
   --background: var(--paper);
@@ -40,6 +43,8 @@
     --warn: #f0b429;
     --success: #4ade9b;
     --danger: #ff7a88;
+    --inverse: #02080f; /* stay near-black; do not follow light --ink */
+    --on-inverse: #f4f7fb;
     --border: color-mix(in oklab, white 16%, transparent);
     --background: var(--paper);
     --foreground: var(--ink);
@@ -59,6 +64,8 @@
   --color-teal-deep: var(--teal-deep);
   --color-lime: var(--lime);
   --color-lime-ink: var(--lime-ink);
+  --color-inverse: var(--inverse);
+  --color-on-inverse: var(--on-inverse);
   --color-cyan: var(--cyan);
   --color-warn: var(--warn);
   --color-success: var(--success);
@@ -117,10 +124,26 @@
   }
 }
 
-/* Explicit on-lime text — survives any link inherit / theme ink flip */
+/* Contrast-safe control styles — survive theme ink flip + link inherit */
 @layer components {
   .on-lime {
     color: var(--lime-ink);
+  }
+
+  .btn-inverse {
+    background-color: var(--inverse);
+    color: var(--lime);
+  }
+
+  .btn-secondary {
+    background-color: var(--paper-elevated);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+
+  .panel-inverse {
+    background-color: var(--inverse);
+    color: var(--on-inverse);
   }
 }
 

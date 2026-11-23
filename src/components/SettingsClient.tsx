@@ -107,7 +107,7 @@ export function SettingsClient() {
         </p>
         <button
           type="button"
-          className="mt-4 rounded-full bg-[var(--ink)] px-4 py-2 text-sm text-[var(--lime)]"
+          className="btn-inverse mt-4 rounded-full px-4 py-2 text-sm font-semibold"
           onClick={() => {
             const blob = new Blob([exportStoreJson()], { type: "application/json" });
             const url = URL.createObjectURL(blob);

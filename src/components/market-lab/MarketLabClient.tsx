@@ -131,7 +131,7 @@ export function MarketLabClient() {
           </button>
           <button
             type="button"
-            className="rounded-full bg-[var(--ink)] px-3 py-1.5 text-xs text-[var(--lime)]"
+            className="rounded-full btn-inverse rounded-full px-3 py-1.5 text-xs"
             onClick={() => {
               startNewScenario();
               setPlan(defaultPlan());
@@ -279,7 +279,7 @@ export function MarketLabClient() {
         </section>
 
         {lab.lastFeedback ? (
-          <section className="rounded-xl border border-[var(--border)] bg-[var(--ink)] p-4 text-[var(--paper)]">
+          <section className="panel-inverse rounded-xl border border-[var(--border)] p-4">
             <h2 className="font-[family-name:var(--font-fraunces)] text-xl">Reveal</h2>
             <p className="mt-2 text-sm text-[color-mix(in_oklab,var(--paper)_85%,transparent)]">
               {lab.lastFeedback}

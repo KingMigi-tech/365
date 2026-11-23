@@ -299,7 +299,7 @@ function SingleChoicePractice({
   return (
     <div className="mt-4 space-y-2">
       {"diagram" in item ? (
-        <pre className="overflow-x-auto rounded-xl bg-[var(--ink)] p-3 text-xs text-[var(--lime)]">
+        <pre className="btn-inverse overflow-x-auto rounded-xl p-3 text-xs">
           {item.diagram}
         </pre>
       ) : null}

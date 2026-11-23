@@ -76,7 +76,7 @@ export function WorldClient() {
           </label>
           <button
             type="button"
-            className="mt-4 rounded-full bg-[var(--ink)] px-5 py-2.5 text-sm font-semibold text-[var(--lime)]"
+            className="btn-inverse mt-4 rounded-full px-5 py-2.5 text-sm font-semibold"
             onClick={() => {
               startWorld({ scenarioId: scenario, displayName: name || undefined, seed: 365010 });
               setError(null);
@@ -141,7 +141,7 @@ export function WorldClient() {
       </p>
 
       {life.lastExplanation ? (
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--ink)] p-4 text-[var(--paper)]">
+        <section className="panel-inverse rounded-2xl border border-[var(--border)] p-4">
           <h2 className="font-[family-name:var(--font-fraunces)] text-lg">Why did this happen?</h2>
           <p className="mt-1 font-semibold">{life.lastExplanation.headline}</p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[color-mix(in_oklab,var(--paper)_88%,transparent)]">

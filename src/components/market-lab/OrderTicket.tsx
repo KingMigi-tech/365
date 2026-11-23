@@ -53,14 +53,14 @@ export function OrderTicket({ state, unlocked }: { state: MarketLabState; unlock
         </button>
         <button
           type="button"
-          className={`rounded-full px-3 py-1.5 text-xs ${type === "market" ? "bg-[var(--ink)] text-[var(--lime)]" : "border border-[var(--border)]"}`}
+          className={`rounded-full px-3 py-1.5 text-xs ${type === "market" ? "btn-inverse" : "border border-[var(--border)]"}`}
           onClick={() => setType("market")}
         >
           Market
         </button>
         <button
           type="button"
-          className={`rounded-full px-3 py-1.5 text-xs ${type === "limit" ? "bg-[var(--ink)] text-[var(--lime)]" : "border border-[var(--border)]"}`}
+          className={`rounded-full px-3 py-1.5 text-xs ${type === "limit" ? "btn-inverse" : "border border-[var(--border)]"}`}
           onClick={() => setType("limit")}
         >
           Limit
