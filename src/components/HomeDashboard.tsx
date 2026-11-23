@@ -37,7 +37,7 @@ export function HomeDashboard() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href={`/learn/${resume}`}
-            className="inline-flex min-h-11 items-center rounded-full bg-[var(--lime)] px-5 text-sm font-semibold text-[var(--lime-ink)]"
+            className="on-lime inline-flex min-h-11 items-center rounded-full bg-[var(--lime)] px-5 text-sm font-semibold text-[var(--lime-ink)]"
           >
             {completed > 0 ? "Continue today’s lesson" : "Start Day 1"}
           </Link>

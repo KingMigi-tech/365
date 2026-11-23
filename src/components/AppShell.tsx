@@ -55,7 +55,7 @@ export function AppShell({
                   className={cn(
                     "rounded-full px-3 py-1.5 text-sm transition",
                     current
-                      ? "bg-[var(--lime)] font-semibold text-[var(--lime-ink)]"
+                      ? "on-lime bg-[var(--lime)] font-semibold text-[var(--lime-ink)]"
                       : "text-[var(--ink-soft)] hover:bg-[var(--paper-elevated)] hover:text-[var(--ink)]",
                   )}
                 >
@@ -86,7 +86,7 @@ export function AppShell({
                 className={cn(
                   "shrink-0 rounded-full px-3 py-1.5 text-xs font-medium",
                   current
-                    ? "bg-[var(--lime)] font-semibold text-[var(--lime-ink)]"
+                    ? "on-lime bg-[var(--lime)] font-semibold text-[var(--lime-ink)]"
                     : "bg-[var(--paper-elevated)] text-[var(--ink)]",
                 )}
               >
