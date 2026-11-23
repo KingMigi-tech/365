@@ -3,12 +3,13 @@
 ## 0.3.2-lab-live-tape — 2026-11-23 (branch `journey/world-slice-v1`)
 
 ### Changed
-- Market Lab chart prints each revealed session’s seeded **intraday path** as a forming candle (TradingView-style live tape)
-- Header mark price tracks the live tick; Live / Replay toggles on the chart
-- Contrast-safe secondary/inverse buttons sitewide (earlier in branch)
+- Market Lab chart prints each revealed session’s seeded **intraday path** as a forming candle
+- **Stream on** (default): when a bar finishes printing, auto-reveal the next session so the tape keeps moving
+- When Stream is off (or at the last session): **loop** the current path so the chart never freezes
+- Header mark price tracks the live tick; Live / Replay on the chart toolbar
 
 ### Status
-**Deploying** — future sessions still unlock only via Wait/Reveal (no look-ahead).
+**Deployed** — Wait/Reveal still available for deliberate practice; Stream is the continuous market mode.
 
 ## 0.3.1-journey-ui — 2026-11-23 (branch `journey/world-slice-v1`)
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Candle, TimeframeId } from "@/lib/market-lab/types";
 import {
   aggregateCandles,
@@ -11,7 +11,9 @@ import {
 
 type ChartMode = "candles" | "line";
 
-const TICK_MS = 180;
+/** ~5s per session path — readable motion, not a flash. */
+const TICK_MS = 220;
+const LOOP_PAUSE_MS = 500;
 
 function pctChange(from: number, to: number) {
   if (from <= 0) return 0;
@@ -25,6 +27,9 @@ export function FictionalPriceChart({
   playheadIndex,
   onPlayheadChange,
   onLivePrice,
+  onTapeComplete,
+  /** When true, restarts the path after a short pause so the tape never freezes. */
+  loopTape = true,
 }: {
   candles: Candle[];
   symbol?: string;
@@ -34,6 +39,9 @@ export function FictionalPriceChart({
   onPlayheadChange?: (index: number) => void;
   /** Last printed price while the forming session animates. */
   onLivePrice?: (priceCents: number, live: boolean) => void;
+  /** Fires once when the current session path finishes printing. */
+  onTapeComplete?: () => void;
+  loopTape?: boolean;
 }) {
   const [mode, setMode] = useState<ChartMode>("candles");
   const [tf, setTf] = useState<TimeframeId>("1S");
@@ -42,12 +50,15 @@ export function FictionalPriceChart({
   const [liveOn, setLiveOn] = useState(true);
   const [tick, setTick] = useState(0);
   const [replayKey, setReplayKey] = useState(0);
+  const onTapeCompleteRef = useRef(onTapeComplete);
+  onTapeCompleteRef.current = onTapeComplete;
 
   const sessionCandles = candles;
   const lastSession = sessionCandles[sessionCandles.length - 1] ?? null;
+  const lastSessionId = lastSession?.session ?? -1;
   const pathLen = lastSession?.path.length ?? 0;
   const forming = liveOn && tf === "1S" && lastSession != null && pathLen > 1;
-  const livePrinting = forming && tick < pathLen - 1;
+  const livePrinting = Boolean(forming && tick < pathLen - 1);
 
   useEffect(() => {
     if (!forming || !lastSession) {
@@ -59,23 +70,39 @@ export function FictionalPriceChart({
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
       setTick(lastSession.path.length - 1);
+      onTapeCompleteRef.current?.();
       return;
     }
 
     setTick(0);
     let step = 0;
+    let finished = false;
+    let loopTimer: number | undefined;
     const id = window.setInterval(() => {
       step += 1;
       if (step >= lastSession.path.length - 1) {
         setTick(lastSession.path.length - 1);
         window.clearInterval(id);
+        if (!finished) {
+          finished = true;
+          // Stream mode (loopTape=false) advances the scenario; loop mode just replays.
+          if (!loopTape) onTapeCompleteRef.current?.();
+        }
+        if (loopTape) {
+          loopTimer = window.setTimeout(() => {
+            setReplayKey((k) => k + 1);
+          }, LOOP_PAUSE_MS);
+        }
         return;
       }
       setTick(step);
     }, TICK_MS);
 
-    return () => window.clearInterval(id);
-  }, [forming, lastSession?.session, pathLen, replayKey, lastSession]);
+    return () => {
+      window.clearInterval(id);
+      if (loopTimer != null) window.clearTimeout(loopTimer);
+    };
+  }, [forming, lastSessionId, pathLen, replayKey, loopTape, lastSession]);
 
   const displayCandles = useMemo(() => {
     if (tf === "1W") return aggregateCandles(sessionCandles, 5);
@@ -219,12 +246,16 @@ export function FictionalPriceChart({
         {forming ? (
           <span
             className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-              livePrinting
+              livePrinting || loopTape
                 ? "animate-pulse bg-[#2962ff]/25 text-[#5b9cff]"
                 : "bg-white/10 text-[#b2b5be]"
             }`}
           >
-            {livePrinting ? "Live tape" : "Session closed"} · tick {tick + 1}/{pathLen}
+            {livePrinting
+              ? `Live tape · tick ${tick + 1}/${pathLen}`
+              : loopTape
+                ? "Looping tape…"
+                : `Session closed · ${pathLen} ticks`}
           </span>
         ) : null}
         {selected ? (
@@ -577,8 +608,10 @@ export function FictionalPriceChart({
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-3 py-1.5 text-[11px] text-[#787b86]">
         <p>
-          {livePrinting
-            ? "Live tape: printing this session’s seeded path (like a forming TradingView bar). Future sessions stay hidden until Reveal."
+          {livePrinting || (forming && loopTape)
+            ? loopTape
+              ? "Continuous tape: this session’s seeded path keeps printing (TradingView-style). Turn Stream on to auto-advance bars."
+              : "Live tape: printing this session’s seeded path. Future sessions stay hidden until Stream or Reveal."
             : structure
               ? structure.summary
               : tf === "1W"

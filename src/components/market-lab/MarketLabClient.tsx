@@ -39,6 +39,8 @@ export function MarketLabClient() {
   const [newsReaction, setNewsReaction] = useState<"confirm" | "ignore" | "reverse" | null>(null);
   const [livePriceCents, setLivePriceCents] = useState<number | null>(null);
   const [tapeLive, setTapeLive] = useState(false);
+  /** Auto-advance to the next session when the live tape finishes printing. */
+  const [streamOn, setStreamOn] = useState(true);
 
   const maxDay = useMemo(() => {
     const completed = Object.values(progress.dayProgress).filter((p) => p.status === "completed");
@@ -108,6 +110,18 @@ export function MarketLabClient() {
     }
   }
 
+  function streamAdvance() {
+    try {
+      updateLabState((s) => revealNextSession(s));
+      setError(null);
+      setPlayhead(null);
+    } catch {
+      /* at end of scenario — chart will loop the last path */
+    }
+  }
+
+  const canStreamMore = lab.revealedSession < lab.candles.length - 1;
+
   return (
     <div className="relative pb-28 lg:pb-6">
       {/* Compact terminal header */}
@@ -149,6 +163,19 @@ export function MarketLabClient() {
           </button>
           <button
             type="button"
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+              streamOn
+                ? "on-lime bg-[var(--lime)] text-[var(--lime-ink)]"
+                : "border border-[var(--border)]"
+            }`}
+            aria-pressed={streamOn}
+            onClick={() => setStreamOn((v) => !v)}
+            title="When on, each finished bar auto-reveals the next session so the market keeps moving"
+          >
+            {streamOn ? "Stream on" : "Stream off"}
+          </button>
+          <button
+            type="button"
             className="rounded-full border border-[var(--border)] px-3 py-1.5 text-xs lg:hidden"
             onClick={() => setCoachOpen(true)}
           >
@@ -165,9 +192,13 @@ export function MarketLabClient() {
             symbol={lab.meta.symbol}
             playheadIndex={playhead ?? visible.candles.length - 1}
             onPlayheadChange={setPlayhead}
+            loopTape={!streamOn || !canStreamMore}
             onLivePrice={(cents, live) => {
               setLivePriceCents(cents);
               setTapeLive(live);
+            }}
+            onTapeComplete={() => {
+              if (streamOn && canStreamMore) streamAdvance();
             }}
           />
         </div>
