@@ -41,6 +41,9 @@ yarn-error.log*
 .env.*
 !.env.example
 
+# seed-skill runtime outputs (may contain founder email / SEC user-agent)
+/seed/
+
 # vercel
 .vercel
 
