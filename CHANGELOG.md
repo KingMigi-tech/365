@@ -9,7 +9,7 @@
 - Weekly collab guide: `docs/WEEKLY_COLLAB.md`
 
 ### Status
-**Local / branch** — storage keys remain `miguel365.*` until a planned migration.
+**Deployed** — https://miguel-365.miguel365.workers.dev · Version `28022e08-a7c4-41e7-9094-b99d1c31f1f8` (The Journey UI + contrast). Storage keys remain `miguel365.*` until a planned migration.
 
 ## 0.3.0-journey-world-slice — 2026-11-22 (branch `journey/world-slice-v1`)
 
