@@ -30,14 +30,14 @@ Premium, cinematic, **semi-realistic 2D illustrated** narrative-game art:
 
 | ID | Asset | Stories |
 |---|---|---|
-| `player_default` | `characters/player-sheet.jpg` | A01, A02 |
+| `player_default` | `characters/player-portrait.jpg` (user-supplied) + `player-sheet.jpg` | A01, A02 |
 | `npc_pawn_broker` | `characters/npc-pawn-broker.jpg` | A01 |
 | `npc_strip_supervisor` | `characters/npc-strip-supervisor.jpg` | A02 |
 | `npc_collector_cousin` | `characters/npc-collector-cousin.jpg` | A02 |
 
 Review: `/world/characters` · Registry: `src/domain/life/visual/characters.ts`
 
-Player DNA: dark wavy hair pulled back; olive oversized hoodie; blue jeans; expressions worried / relieved / tired / determined.
+Player DNA (from your portrait): short rounded afro + taper fade; neat beard/mustache; stud earring; olive crew-neck in scenes; expressions on sheet.
 
 ### Environment bible — room share (scene plate only so far)
 

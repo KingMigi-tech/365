@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.3.8-player-portrait — 2026-11-24 (branch `journey/world-slice-v1`)
+
+### Changed
+- Main character is the **user-supplied portrait**; expression sheet + A01 open plate regenerated to match
+- Characters review shows player once (portrait + sheet), then NPCs
+
 ## 0.3.7-characters-a01-a02 — 2026-11-24 (branch `journey/world-slice-v1`)
 
 ### Added

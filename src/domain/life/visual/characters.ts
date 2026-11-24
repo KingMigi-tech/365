@@ -1,6 +1,6 @@
 /**
  * Locked character bible for Connected Lives — A01 + A02 first.
- * Environments come later; identity must stay stable across plates.
+ * Player identity comes from the user-supplied portrait.
  */
 
 export type JourneyCharacterId =
@@ -15,8 +15,10 @@ export type JourneyCharacterDef = {
   role: string;
   /** Stories that may show this character. */
   stories: Array<"A01" | "A02">;
-  /** Public path under /journey-art/characters/ */
+  /** Hero / primary public path. */
   imageSrc: string;
+  /** Optional expression sheet or secondary view. */
+  sheetSrc?: string;
   continuityNotes: string;
 };
 
@@ -24,11 +26,12 @@ export const JOURNEY_CHARACTERS: JourneyCharacterDef[] = [
   {
     id: "player_default",
     displayName: "Player",
-    role: "Protagonist — same face across A01 and A02",
+    role: "Protagonist — your portrait; same face across A01 and A02",
     stories: ["A01", "A02"],
-    imageSrc: "/journey-art/characters/player-sheet.jpg",
+    imageSrc: "/journey-art/characters/player-portrait.jpg",
+    sheetSrc: "/journey-art/characters/player-sheet.jpg",
     continuityNotes:
-      "Dark wavy hair pulled back with loose strands; olive oversized hoodie; blue jeans; tan skin. Expressions: worried / relieved / tired / determined.",
+      "Short rounded afro with taper fade; neat beard + mustache; stud earring; olive crew-neck in-world wardrobe. Expressions on sheet: worried / relieved / tired / determined.",
   },
   {
     id: "npc_pawn_broker",
@@ -58,4 +61,8 @@ export const JOURNEY_CHARACTERS: JourneyCharacterDef[] = [
 
 export function charactersForStory(storyId: "A01" | "A02"): JourneyCharacterDef[] {
   return JOURNEY_CHARACTERS.filter((c) => c.stories.includes(storyId));
+}
+
+export function getPlayerCharacter(): JourneyCharacterDef {
+  return JOURNEY_CHARACTERS.find((c) => c.id === "player_default")!;
 }
