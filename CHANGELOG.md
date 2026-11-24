@@ -8,7 +8,7 @@
 - Docs: `docs/VISUAL_ENGINE.md`
 
 ### Status
-**Deployed** — https://miguel-365.miguel365.workers.dev/world (visuals: A01 + A02 only)
+**Deployed** — https://miguel-365.miguel365.workers.dev/world · Version `41ac14d9-3d2e-4814-8f6b-0673ffcd2036` (visuals: A01 + A02 only)
 
 ## 0.3.4-settings-world-backup — 2026-11-24 (branch `journey/world-slice-v1`)
 
