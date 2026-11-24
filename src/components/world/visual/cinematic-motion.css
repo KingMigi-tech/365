@@ -1,41 +1,59 @@
-/* Premium cinematic 2D motion — transform/opacity only for mobile perf.
-   Disabled under prefers-reduced-motion. */
+/* Premium cinematic 2D / subtle 2.5D — transform & opacity only.
+   Honors prefers-reduced-motion. */
 
-@keyframes journey-kenburns {
+@keyframes journey-parallax-far {
   0% {
-    transform: scale(1.04) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: scale(1.08) translate3d(-1.2%, 0.6%, 0);
+    transform: scale(1.06) translate3d(0.6%, 0, 0);
   }
   100% {
-    transform: scale(1.04) translate3d(0.4%, -0.4%, 0);
+    transform: scale(1.1) translate3d(-1.4%, 0.5%, 0);
+  }
+}
+
+@keyframes journey-parallax-mid {
+  0% {
+    transform: scale(1.03) translate3d(-0.4%, 0.2%, 0);
+  }
+  100% {
+    transform: scale(1.07) translate3d(0.9%, -0.5%, 0);
   }
 }
 
 @keyframes journey-breathe {
   0%,
   100% {
-    transform: scale(1);
+    transform: scale(1) translate3d(0, 0, 0);
   }
   50% {
-    transform: scale(1.012);
+    transform: scale(1.014) translate3d(0, -0.25%, 0);
+  }
+}
+
+@keyframes journey-blink {
+  0%,
+  92%,
+  100% {
+    opacity: 0;
+  }
+  94%,
+  96% {
+    opacity: 0.55;
   }
 }
 
 @keyframes journey-lamp {
   0%,
   100% {
-    opacity: 0.22;
+    opacity: 0.24;
   }
-  40% {
+  42% {
+    opacity: 0.34;
+  }
+  58% {
+    opacity: 0.16;
+  }
+  72% {
     opacity: 0.3;
-  }
-  55% {
-    opacity: 0.18;
-  }
-  70% {
-    opacity: 0.28;
   }
 }
 
@@ -44,49 +62,61 @@
     background-position: 0 0, 40px 20px;
   }
   100% {
-    background-position: 0 120px, 40px 140px;
+    background-position: 0 140px, 40px 160px;
   }
 }
 
 @keyframes journey-city-twinkle {
   0%,
   100% {
-    opacity: 0.15;
+    opacity: 0.14;
   }
   50% {
-    opacity: 0.35;
+    opacity: 0.38;
   }
 }
 
-.journey-cinematic-plate {
-  animation: journey-kenburns 28s ease-in-out infinite alternate;
+.journey-layer-far {
+  animation: journey-parallax-far 32s ease-in-out infinite alternate;
   will-change: transform;
-  transform-origin: 45% 40%;
+}
+
+.journey-layer-mid {
+  animation: journey-parallax-mid 22s ease-in-out infinite alternate;
+  will-change: transform;
+  transform-origin: 42% 48%;
 }
 
 .journey-cinematic-breathe {
-  animation: journey-breathe 4.5s ease-in-out infinite;
+  animation: journey-breathe 4.6s ease-in-out infinite;
   will-change: transform;
-  transform-origin: 42% 55%;
+  transform-origin: 40% 58%;
+}
+
+.journey-cinematic-blink {
+  animation: journey-blink 5.5s ease-in-out infinite;
+  will-change: opacity;
 }
 
 .journey-cinematic-lamp {
-  animation: journey-lamp 3.8s ease-in-out infinite;
+  animation: journey-lamp 3.6s ease-in-out infinite;
   will-change: opacity;
 }
 
 .journey-cinematic-rain {
-  animation: journey-rain 1.1s linear infinite;
+  animation: journey-rain 1.05s linear infinite;
   will-change: background-position;
 }
 
 .journey-cinematic-twinkle {
-  animation: journey-city-twinkle 5s ease-in-out infinite;
+  animation: journey-city-twinkle 4.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .journey-cinematic-plate,
+  .journey-layer-far,
+  .journey-layer-mid,
   .journey-cinematic-breathe,
+  .journey-cinematic-blink,
   .journey-cinematic-lamp,
   .journey-cinematic-rain,
   .journey-cinematic-twinkle {

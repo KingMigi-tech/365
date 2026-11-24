@@ -14,10 +14,23 @@ Premium, cinematic, **semi-realistic 2D** narrative-game art with **subtle 2.5D 
 - Environmental storytelling carries money stress; **no** in-world HUD props (“$80” floating signs)
 - Benchmark: polished indie narrative game — not vector cartoons or code-drawn peeps
 
-## Polished demo (**approved**)
+## Polished demo (awaiting your review)
 
-**Live:** `/world/demo` · also wired into Life for A01 open / phone / food plates  
-Opening plate + **two** decision outcomes (phone vs food).
+**URL:** `/world/demo` (also on Cloudflare from a prior ship — say if you want it rolled back)  
+Opening + **two** outcomes (phone vs food). Motion: parallax, breathe, blink shutter, lamp, rain.
+
+| Req | Status |
+|---|---|
+| 1 Consistent expressive character | Met (same protagonist across 3 plates) |
+| 2 Atmospheric environments | Met |
+| 3 Recognisable across stories | Met for A01 demo; A02+ not plated yet |
+| 4 Consequences via room/lighting | Met (phone glow vs groceries) |
+| 5 Subtle motion | Met (CSS 2.5D; not full sprite blink layers) |
+| 6 No geometric SVG finals | Met in demo / Life fallback is portrait |
+| 7 Generated plates, not code-drawn peeps | Met |
+| 8 Mobile-friendly motion | Met (transform/opacity + reduced-motion) |
+| 9 State-driven plate selection | Met (catalogue + demo beats) |
+| 10 Keep sim / branching | Met (demo is visual; Life engine unchanged) |
 
 ## Separation of layers
 
