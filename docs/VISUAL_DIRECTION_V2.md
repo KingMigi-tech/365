@@ -14,9 +14,9 @@ Premium, cinematic, **semi-realistic 2D** narrative-game art with **subtle 2.5D 
 - Environmental storytelling carries money stress; **no** in-world HUD props (“$80” floating signs)
 - Benchmark: polished indie narrative game — not vector cartoons or code-drawn peeps
 
-## Polished demo (awaiting your review)
+## Polished demo (**approved** 2026-11-24)
 
-**URL:** `/world/demo` (also on Cloudflare from a prior ship — say if you want it rolled back)  
+**Live:** https://miguel-365.miguel365.workers.dev/world/demo  
 Opening + **two** outcomes (phone vs food). Motion: parallax, breathe, blink shutter, lamp, rain.
 
 | Req | Status |
