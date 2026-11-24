@@ -13,14 +13,14 @@ export function ArtReviewClient() {
     <div className="mx-auto max-w-5xl space-y-6 pb-12">
       <header className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--teal)]">
-          Art direction review · not deployed as final
+          Approved visual direction · A01 open plate
         </p>
         <h1 className="font-[family-name:var(--font-fraunces)] text-3xl text-[var(--ink)] sm:text-4xl">
           One scene: rent pressure
         </h1>
         <p className="max-w-2xl text-sm text-[var(--ink-soft)]">
-          Illustrated world plate only — cash and day sit in UI chrome. Geometric SVG prototype is
-          retired for this direction. Approve before we extend plates or deploy.
+          Illustrated world plate with cash/day in UI chrome. Later story beats still use the old
+          placeholder until we approve more plates.
         </p>
       </header>
 

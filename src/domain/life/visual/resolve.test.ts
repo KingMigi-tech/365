@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { applyLifeAction, withActiveEvent } from "../engine";
 import { startStory } from "../narrative/runtime";
@@ -103,6 +105,21 @@ describe("Journey Visual Engine resolve", () => {
   it("catalogue covers at most two approved stories (A01, A02)", () => {
     const stories = [...new Set(SCENE_BINDINGS.map((b) => b.storyId))].sort();
     expect(stories).toEqual(["A01", "A02"]);
+  });
+
+  it("every catalogue imageSrc file exists under public/", () => {
+    const plated = SCENE_BINDINGS.filter((b) => b.imageSrc);
+    expect(plated.length).toBeGreaterThanOrEqual(1);
+    for (const b of plated) {
+      const rel = b.imageSrc!.replace(/^\//, "");
+      const disk = path.join(process.cwd(), "public", rel);
+      expect(existsSync(disk), `missing asset for ${b.id}: ${disk}`).toBe(true);
+    }
+  });
+
+  it("only A01 open has a cinematic plate; other bindings intentionally unplated", () => {
+    const plated = SCENE_BINDINGS.filter((b) => b.imageSrc).map((b) => b.id);
+    expect(plated).toEqual(["A01.open.baseline"]);
   });
 
   it("A02 transit choices change gate/bus layers; same character kit", () => {
