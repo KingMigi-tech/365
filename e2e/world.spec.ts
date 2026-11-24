@@ -19,6 +19,8 @@ test.describe("The Journey /world slice", () => {
     expect(raw).toBeTruthy();
     expect(JSON.parse(raw!).world.scenarioId).toBe("ten_dollar_start");
 
+    await page.goto("/settings");
+    await expect(page.getByRole("heading", { name: /Backup \(world only\)/i })).toBeVisible();
     await page.getByRole("button", { name: /Export life/i }).click();
     const backup = page.getByRole("textbox", { name: /World backup JSON/i });
     await expect(backup).not.toHaveValue("");

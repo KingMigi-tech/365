@@ -1,18 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { clearWorldState, exportWorldJson, importWorldJson } from "@/domain/life/store";
+import { useWorldStore } from "@/domain/life/use-world-store";
 import { exportStoreJson } from "@/lib/progress/local-store";
 import { updateProfile } from "@/lib/progress/service";
 import { useMiguelStore } from "@/lib/progress/use-store";
 
 export function SettingsClient() {
   const store = useMiguelStore();
+  const life = useWorldStore();
   const [overrides, setOverrides] = useState<{
     displayName?: string;
     challengeStartDate?: string;
     timezone?: string;
   }>({});
   const [message, setMessage] = useState<string | null>(null);
+  const [worldBackupText, setWorldBackupText] = useState("");
+  const [worldBackupMsg, setWorldBackupMsg] = useState<string | null>(null);
+  const hasWorld = !!life;
 
   const name = overrides.displayName ?? store.profile.displayName ?? "";
   const startDate = overrides.challengeStartDate ?? store.profile.challengeStartDate;
@@ -99,11 +106,10 @@ export function SettingsClient() {
       </form>
 
       <section className="rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-5">
-        <h2 className="font-[family-name:var(--font-fraunces)] text-xl">Data & privacy</h2>
+        <h2 className="font-[family-name:var(--font-fraunces)] text-xl">Academy backup</h2>
         <p className="mt-2 text-sm text-[var(--ink-soft)]">
-          Export creates a JSON backup of progress and journals. Delete by clearing site data in your
-          browser, or replace via Journey → Import. Authenticated cloud accounts and delete-across-devices
-          arrive after Supabase auth is configured and verified.
+          Export creates a JSON backup of Academy progress and journals only. Does not include Life or
+          Market Lab. Authenticated cloud sync arrives after Supabase auth is configured.
         </p>
         <button
           type="button"
@@ -116,11 +122,88 @@ export function SettingsClient() {
             a.download = "miguel365-backup.json";
             a.click();
             URL.revokeObjectURL(url);
-            setMessage("Backup downloaded.");
+            setMessage("Academy backup downloaded.");
           }}
         >
-          Export backup JSON
+          Export Academy JSON
         </button>
+      </section>
+
+      <section className="rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-5">
+        <h2 className="font-[family-name:var(--font-fraunces)] text-xl">Backup (world only)</h2>
+        <p className="mt-2 text-sm text-[var(--ink-soft)]">
+          Versioned JSON envelope <code className="text-[var(--ink)]">miguel365.world.backup</code>.
+          Does not export Academy or Market Lab.
+          {!hasWorld ? (
+            <>
+              {" "}
+              No life in progress — start one in{" "}
+              <Link href="/world" className="text-[var(--teal)] underline">
+                Life
+              </Link>
+              .
+            </>
+          ) : null}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="rounded-full border border-[var(--border)] px-4 py-2 text-sm disabled:opacity-50"
+            disabled={!hasWorld}
+            onClick={() => {
+              try {
+                const json = exportWorldJson();
+                setWorldBackupText(json);
+                void navigator.clipboard?.writeText(json);
+                setWorldBackupMsg("Exported (copied when clipboard available).");
+              } catch (e) {
+                setWorldBackupMsg(e instanceof Error ? e.message : "Export failed");
+              }
+            }}
+          >
+            Export life
+          </button>
+          <button
+            type="button"
+            className="rounded-full border border-[var(--border)] px-4 py-2 text-sm"
+            onClick={() => {
+              try {
+                importWorldJson(worldBackupText, { overwrite: true });
+                setWorldBackupMsg("Imported world backup.");
+              } catch (e) {
+                setWorldBackupMsg(e instanceof Error ? e.message : "Import failed");
+              }
+            }}
+          >
+            Import overwrite
+          </button>
+          <button
+            type="button"
+            className="rounded-full border border-[var(--danger)] px-4 py-2 text-sm text-[var(--danger)] disabled:opacity-50"
+            disabled={!hasWorld}
+            onClick={() => {
+              if (confirm("Reset this fictional life? Academy progress is kept separate.")) {
+                clearWorldState();
+                setWorldBackupText("");
+                setWorldBackupMsg("Life reset on this device.");
+              }
+            }}
+          >
+            Reset life
+          </button>
+        </div>
+        <textarea
+          className="mt-3 min-h-24 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 font-mono text-[11px]"
+          placeholder="Paste world backup JSON here to restore…"
+          value={worldBackupText}
+          onChange={(e) => setWorldBackupText(e.target.value)}
+          aria-label="World backup JSON"
+        />
+        {worldBackupMsg ? (
+          <p className="mt-2 text-xs text-[var(--ink-soft)]" role="status">
+            {worldBackupMsg}
+          </p>
+        ) : null}
       </section>
 
       <section className="rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-5 text-sm text-[var(--ink-soft)]">

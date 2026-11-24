@@ -5,13 +5,7 @@ import Link from "next/link";
 import { applyLifeAction } from "@/domain/life/engine";
 import { formatMoneyMinor, netWorthPreview } from "@/domain/life/ledger";
 import { SCENARIO_PRESETS } from "@/domain/life/scenarios";
-import {
-  clearWorldState,
-  exportWorldJson,
-  importWorldJson,
-  startWorld,
-  updateWorldState,
-} from "@/domain/life/store";
+import { clearWorldState, startWorld, updateWorldState } from "@/domain/life/store";
 import type { ScenarioId } from "@/domain/life/types";
 import { useWorldStore } from "@/domain/life/use-world-store";
 
@@ -20,8 +14,6 @@ export function WorldClient() {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [scenario, setScenario] = useState<ScenarioId>("connected_lives");
-  const [backupText, setBackupText] = useState("");
-  const [backupMsg, setBackupMsg] = useState<string | null>(null);
 
   if (!life) {
     return (
@@ -252,65 +244,15 @@ export function WorldClient() {
         </ul>
       </section>
 
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--paper-elevated)] p-4">
-        <h2 className="font-[family-name:var(--font-fraunces)] text-lg">Backup (world only)</h2>
-        <p className="mt-1 text-xs text-[var(--ink-soft)]">
-          Versioned JSON envelope <code>miguel365.world.backup</code>. Does not export Academy or Market
-          Lab.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="rounded-full border border-[var(--border)] px-4 py-2 text-sm"
-            onClick={() => {
-              try {
-                const json = exportWorldJson();
-                setBackupText(json);
-                void navigator.clipboard?.writeText(json);
-                setBackupMsg("Exported (copied when clipboard available).");
-              } catch (e) {
-                setBackupMsg(e instanceof Error ? e.message : "Export failed");
-              }
-            }}
-          >
-            Export life
-          </button>
-          <button
-            type="button"
-            className="rounded-full border border-[var(--border)] px-4 py-2 text-sm"
-            onClick={() => {
-              try {
-                importWorldJson(backupText, { overwrite: true });
-                setBackupMsg("Imported world backup.");
-                setError(null);
-              } catch (e) {
-                setBackupMsg(e instanceof Error ? e.message : "Import failed");
-              }
-            }}
-          >
-            Import overwrite
-          </button>
-        </div>
-        <textarea
-          className="mt-3 min-h-24 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 font-mono text-[11px]"
-          placeholder="Paste world backup JSON here to restore…"
-          value={backupText}
-          onChange={(e) => setBackupText(e.target.value)}
-          aria-label="World backup JSON"
-        />
-        {backupMsg ? (
-          <p className="mt-2 text-xs text-[var(--ink-soft)]" role="status">
-            {backupMsg}
-          </p>
-        ) : null}
-      </section>
-
       <div className="flex flex-wrap gap-2">
         <Link href="/lab" className="rounded-full border border-[var(--border)] px-4 py-2 text-sm">
           Market Lab
         </Link>
         <Link href="/" className="rounded-full border border-[var(--border)] px-4 py-2 text-sm">
           Today / Academy
+        </Link>
+        <Link href="/settings" className="rounded-full border border-[var(--border)] px-4 py-2 text-sm">
+          Backup &amp; reset in Settings
         </Link>
         <button
           type="button"

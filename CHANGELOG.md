@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 0.3.4-settings-world-backup — 2026-11-24 (branch `journey/world-slice-v1`)
+
+### Changed
+- Moved **Backup (world only)** export/import/reset from `/world` into **Settings**
+- `/world` links to Settings for backup; quick Reset remains on Life
+
+### Status
+**Deployed** — https://miguel-365.miguel365.workers.dev/settings · Version `6c348dd6-a758-45d7-9428-73607ef88486`
+
 ## 0.3.3-narrative-batch1 — 2026-11-23 (branch `journey/world-slice-v1`)
 
 ### Added
