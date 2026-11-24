@@ -8,6 +8,8 @@ import { SCENARIO_PRESETS } from "@/domain/life/scenarios";
 import { clearWorldState, startWorld, updateWorldState } from "@/domain/life/store";
 import type { ScenarioId } from "@/domain/life/types";
 import { useWorldStore } from "@/domain/life/use-world-store";
+import { resolveScene } from "@/domain/life/visual/resolve";
+import { SceneStage } from "@/components/world/visual/SceneStage";
 
 export function WorldClient() {
   const life = useWorldStore();
@@ -83,6 +85,7 @@ export function WorldClient() {
 
   const event = life.activeEvent;
   const nw = netWorthPreview(life.cashMinor, life.savingsMinor);
+  const scene = resolveScene(life);
 
   return (
     <div className="space-y-4 pb-8">
@@ -162,6 +165,8 @@ export function WorldClient() {
           ) : null}
         </section>
       ) : null}
+
+      {scene ? <SceneStage scene={scene} /> : null}
 
       {event ? (
         <section className="rounded-2xl border border-[var(--border)] bg-[var(--paper-elevated)] p-4 sm:p-5">

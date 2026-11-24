@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 0.3.5-visual-a01-a02 — 2026-11-24 (branch `journey/world-slice-v1`)
+
+### Added
+- Journey Visual Engine: catalogue + `resolveScene` + SVG `SceneStage`
+- Approved art for **A01** (room share) and **A02** (bus turnstile) — consequence layers from saved flags
+- Docs: `docs/VISUAL_ENGINE.md`
+
+### Status
+**Deployed** — https://miguel-365.miguel365.workers.dev/world (visuals: A01 + A02 only)
+
 ## 0.3.4-settings-world-backup — 2026-11-24 (branch `journey/world-slice-v1`)
 
 ### Changed
