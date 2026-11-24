@@ -1,4 +1,5 @@
 export { SCENE_BINDINGS, A01_EVENING_BY_PATH, A02_WORKDOOR_BY_TRANSIT } from "./catalogue";
+export { JOURNEY_CHARACTERS, charactersForStory } from "./characters";
 export { resolveScene, listCatalogueStoryIds } from "./resolve";
 export type {
   CharacterExpression,
@@ -8,3 +9,4 @@ export type {
   ResolvedScene,
   SceneBinding,
 } from "./types";
+export type { JourneyCharacterDef, JourneyCharacterId } from "./characters";

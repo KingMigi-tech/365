@@ -80,9 +80,13 @@ export function WorldClient() {
             Enter the fictional city
           </button>
           <p className="mt-3 text-xs text-[var(--ink-soft)]">
-            Visual direction under review —{" "}
+            Art:{" "}
             <Link href="/world/art-review" className="text-[var(--teal)] underline">
-              open cinematic scene
+              scene
+            </Link>
+            {" · "}
+            <Link href="/world/characters" className="text-[var(--teal)] underline">
+              A01/A02 characters
             </Link>
             .
           </p>
@@ -155,10 +159,10 @@ export function WorldClient() {
       </p>
 
       {life.lastExplanation ? (
-        <section className="panel-inverse rounded-2xl border border-[var(--border)] p-4">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--paper-elevated)] p-4 text-[var(--ink)]">
           <h2 className="font-[family-name:var(--font-fraunces)] text-lg">Why did this happen?</h2>
           <p className="mt-1 font-semibold">{life.lastExplanation.headline}</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[color-mix(in_oklab,var(--paper)_88%,transparent)]">
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--ink-soft)]">
             {life.lastExplanation.details.map((d) => (
               <li key={d}>{d}</li>
             ))}

@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 0.3.7-characters-a01-a02 — 2026-11-24 (branch `journey/world-slice-v1`)
+
+### Added
+- Character bible for **A01 + A02**: player expression sheet + pawn broker, strip supervisor, collector cousin
+- Review page `/world/characters`
+- Readable contrast fix on “Why did this happen?” panel
+
 ## 0.3.6-cinematic-a01-open — 2026-11-24 (branch `journey/world-slice-v1`)
 
 ### Added

@@ -26,26 +26,34 @@ Premium, cinematic, **semi-realistic 2D illustrated** narrative-game art:
 **Asset:** `public/journey-art/scenes/a01-room-rent-worry.jpg`  
 **Live:** https://miguel-365.miguel365.workers.dev/world/art-review
 
-### Character bible (from approved plate)
+### Character bible — A01 + A02 (locked assets)
 
-- Young adult; dark hair pulled back, loose strands
-- Olive / muted green oversized hoodie, blue jeans
-- Natural proportions; worried / tired expression language
-- Keep this DNA across later scenes unless a story explicitly changes wardrobe
+| ID | Asset | Stories |
+|---|---|---|
+| `player_default` | `characters/player-sheet.jpg` | A01, A02 |
+| `npc_pawn_broker` | `characters/npc-pawn-broker.jpg` | A01 |
+| `npc_strip_supervisor` | `characters/npc-strip-supervisor.jpg` | A02 |
+| `npc_collector_cousin` | `characters/npc-collector-cousin.jpg` | A02 |
 
-### Environment bible — room share
+Review: `/world/characters` · Registry: `src/domain/life/visual/characters.ts`
+
+Player DNA: dark wavy hair pulled back; olive oversized hoodie; blue jeans; expressions worried / relieved / tired / determined.
+
+### Environment bible — room share (scene plate only so far)
 
 - Worn wallpaper, thrift furniture, warm desk lamp + cool dusk window
 - Rent stress via fridge note, bills, sparse cupboard — never via painted HUD money
+- **More environments deferred** until characters are approved
 
 ## Continuity rules
 
-- Fixed character DNA sheet before any second scene
+- Fixed character DNA before new scene plates
 - Location variants are discrete approved plates, keyed to `LifeState` flags
 - Generation stays offline; runtime only serves approved files
+- Do **not** vendor third-party character repos
 
 ## Next (only when asked)
 
-- Consequence variants of this room (phone / food / pawn)
-- Matching plates for later stories — not bulk 50-story generation
-- No return to geometric SVG as final presentation
+- Approve these four character assets
+- Then environment plates for A01/A02 beats using the same faces
+- No geometric SVG as final presentation
