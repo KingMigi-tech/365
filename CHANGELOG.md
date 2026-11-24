@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.3.9-cinematic-demo — 2026-11-24 (branch `journey/world-slice-v1`)
+
+### Added
+- Polished A01 cinematic demo (`/world/demo`): open + phone + food plates with CSS 2.5D motion
+- Catalogue `imageSrc` for A01 evening phone/food; Life uses plates when available
+
 ## 0.3.8-player-portrait — 2026-11-24 (branch `journey/world-slice-v1`)
 
 ### Changed

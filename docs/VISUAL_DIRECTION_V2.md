@@ -14,10 +14,10 @@ Premium, cinematic, **semi-realistic 2D** narrative-game art with **subtle 2.5D 
 - Environmental storytelling carries money stress; **no** in-world HUD props (“$80” floating signs)
 - Benchmark: polished indie narrative game — not vector cartoons or code-drawn peeps
 
-## Polished demo (review before deploy)
+## Polished demo (**approved**)
 
-**Local:** `/world/demo`  
-Opening plate + **two** decision outcomes (phone vs food). Not Cloudflare-published until you approve.
+**Live:** `/world/demo` · also wired into Life for A01 open / phone / food plates  
+Opening plate + **two** decision outcomes (phone vs food).
 
 ## Separation of layers
 

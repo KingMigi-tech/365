@@ -56,7 +56,7 @@ export function CinematicDemoClient() {
     <div className="mx-auto max-w-5xl space-y-6 pb-14">
       <header className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--teal)]">
-          Cinematic 2D demo · not deployed as production default
+          Cinematic 2D demo · A01 phone vs food
         </p>
         <h1 className="font-[family-name:var(--font-fraunces)] text-3xl text-[var(--ink)] sm:text-4xl">
           Two decisions. Two rooms. One face.
