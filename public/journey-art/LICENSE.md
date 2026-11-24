@@ -1,11 +1,11 @@
 # Journey art licenses
 
-Prototype scene art lives as versioned SVG in `src/components/world/visual/SceneStage.tsx` (original Journey work).
-
-When static files are added under this folder, record each pack here:
+## Active review plate (v2 cinematic)
 
 | Path | Source | License | Notes |
 |---|---|---|---|
-| *(none yet)* | — | — | — |
+| `scenes/a01-room-rent-worry.jpg` | AI-assisted generation for The Journey, art-directed + human approved 2026-11-24 | Original project asset | Locked v2 direction + character/room bible seed |
 
-Do not copy assets from PeepStudio, TaleWeaver, Continuity, or third-party packs until license and style review is logged in this file.
+Geometric SVG in `SceneStage.tsx` is **legacy / rejected** as final presentation.
+
+Do not vendor PeepStudio, TaleWeaver, Continuity, or third-party packs without a license row here.

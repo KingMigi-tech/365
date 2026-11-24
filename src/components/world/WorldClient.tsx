@@ -9,6 +9,7 @@ import { clearWorldState, startWorld, updateWorldState } from "@/domain/life/sto
 import type { ScenarioId } from "@/domain/life/types";
 import { useWorldStore } from "@/domain/life/use-world-store";
 import { resolveScene } from "@/domain/life/visual/resolve";
+import { CinematicSceneFrame } from "@/components/world/visual/CinematicSceneFrame";
 import { SceneStage } from "@/components/world/visual/SceneStage";
 
 export function WorldClient() {
@@ -78,6 +79,13 @@ export function WorldClient() {
           >
             Enter the fictional city
           </button>
+          <p className="mt-3 text-xs text-[var(--ink-soft)]">
+            Visual direction under review —{" "}
+            <Link href="/world/art-review" className="text-[var(--teal)] underline">
+              open cinematic scene
+            </Link>
+            .
+          </p>
         </section>
       </div>
     );
@@ -166,7 +174,32 @@ export function WorldClient() {
         </section>
       ) : null}
 
-      {scene ? <SceneStage scene={scene} /> : null}
+      {scene?.imageSrc ? (
+        <CinematicSceneFrame
+          imageSrc={scene.imageSrc}
+          imageAlt={scene.caption}
+          hud={{
+            dayLabel: `World day ${life.world.simulatedDay}`,
+            cashLabel: formatMoneyMinor(life.cashMinor),
+            debtLabel:
+              life.player.debtMinor > 0
+                ? `Debt ${formatMoneyMinor(life.player.debtMinor)}`
+                : undefined,
+            caption: scene.caption,
+          }}
+        />
+      ) : scene ? (
+        <div className="space-y-2">
+          <p className="text-xs text-[var(--ink-soft)]">
+            Illustrated plate pending review —{" "}
+            <Link href="/world/art-review" className="text-[var(--teal)] underline">
+              view cinematic direction
+            </Link>
+            . Legacy geometric stage is not final art.
+          </p>
+          <SceneStage scene={scene} />
+        </div>
+      ) : null}
 
       {event ? (
         <section className="rounded-2xl border border-[var(--border)] bg-[var(--paper-elevated)] p-4 sm:p-5">

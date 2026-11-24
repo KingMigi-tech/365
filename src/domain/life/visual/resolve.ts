@@ -60,6 +60,7 @@ export function resolveScene(state: LifeState): ResolvedScene | null {
     activeLayers: resolveLayers(state, binding),
     caption: binding.caption,
     matchedFromFlags: { ...flags },
+    imageSrc: binding.imageSrc,
   };
 }
 

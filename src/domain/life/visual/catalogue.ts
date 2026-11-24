@@ -14,7 +14,9 @@ export const SCENE_BINDINGS: SceneBinding[] = [
     characterId: "player_default",
     expression: "worried",
     priority: 10,
-    caption: "Room share — last hundred, dark phone, rent note on the counter.",
+    caption:
+      "The room share is due soon. Stress lives in the room — the balance lives in the UI.",
+    imageSrc: "/journey-art/scenes/a01-room-rent-worry.jpg",
     layers: [
       { layerId: "base_room" },
       { layerId: "kitchen_empty" },

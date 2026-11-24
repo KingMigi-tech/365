@@ -45,6 +45,11 @@ export type SceneBinding = {
   caption: string;
   /** Priority when multiple bindings match (higher wins). */
   priority: number;
+  /**
+   * Optional approved illustrated plate (public URL).
+   * When set, UI prefers cinematic frame over legacy geometric SVG.
+   */
+  imageSrc?: string;
 };
 
 export type ResolvedScene = {
@@ -58,6 +63,7 @@ export type ResolvedScene = {
   caption: string;
   /** Provenance for QA — which flags drove the pick. */
   matchedFromFlags: Record<string, boolean | number | string>;
+  imageSrc?: string;
 };
 
 export type VisualResolveInput = Pick<LifeState, "narrative" | "player">;

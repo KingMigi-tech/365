@@ -2,12 +2,13 @@
 
 Lightweight, catalogue-driven scene composition for Connected Lives. **Money and story logic never generate images.**
 
-## Art direction — Ledger Peeps
+## Art direction — v2 Cinematic (**approved**)
 
-- Flat documentary peeps: soft paper walls, teal window light, ink outlines
-- One fixed player character kit (`player_default`) across all stories
-- Environments change via **approved discrete layers**, not regenerated faces/rooms
-- No photoreal skin, no AI at playtime
+See `docs/VISUAL_DIRECTION_V2.md`. Geometric SVG is rejected as final art.
+
+- Illustrated plates (`imageSrc`) + UI chrome overlays
+- Locked plate: `/world/art-review` · `public/journey-art/scenes/a01-room-rent-worry.jpg`
+- Extend only with matching character/room bible; no bulk 50-story generation
 
 ## Architecture
 

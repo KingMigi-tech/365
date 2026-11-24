@@ -42,6 +42,7 @@ describe("Journey Visual Engine resolve", () => {
     expect(scene!.bindingId).toBe("A01.open.baseline");
     expect(scene!.characterId).toBe("player_default");
     expect(scene!.locationId).toBe("room_share_evening");
+    expect(scene!.imageSrc).toBe("/journey-art/scenes/a01-room-rent-worry.jpg");
     expect(scene!.activeLayers).toEqual(
       expect.arrayContaining(["base_room", "phone_dead", "kitchen_empty", "radio_present", "character"]),
     );

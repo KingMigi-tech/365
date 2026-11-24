@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 0.3.6-cinematic-a01-open — 2026-11-24 (branch `journey/world-slice-v1`)
+
+### Added
+- Approved cinematic plate for A01 open (`a01-room-rent-worry.jpg`) + `CinematicSceneFrame` HUD
+- Art review page `/world/art-review`; direction locked in `docs/VISUAL_DIRECTION_V2.md`
+
+### Changed
+- Geometric SVG no longer treated as final art; used only as fallback when no plate exists
+
 ## 0.3.5-visual-a01-a02 — 2026-11-24 (branch `journey/world-slice-v1`)
 
 ### Added
