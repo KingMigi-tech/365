@@ -10,7 +10,7 @@ import type { ScenarioId } from "@/domain/life/types";
 import { useWorldStore } from "@/domain/life/use-world-store";
 import { resolveScene } from "@/domain/life/visual/resolve";
 import { CinematicSceneFrame } from "@/components/world/visual/CinematicSceneFrame";
-import { SceneStage } from "@/components/world/visual/SceneStage";
+import { PortraitFallback } from "@/components/world/visual/PortraitFallback";
 
 export function WorldClient() {
   const life = useWorldStore();
@@ -193,16 +193,16 @@ export function WorldClient() {
           }}
         />
       ) : scene ? (
-        <div className="space-y-2">
-          <p className="text-xs text-[var(--ink-soft)]">
-            Illustrated plate pending review —{" "}
-            <Link href="/world/art-review" className="text-[var(--teal)] underline">
-              view cinematic direction
-            </Link>
-            . Legacy geometric stage is not final art.
-          </p>
-          <SceneStage scene={scene} />
-        </div>
+        <PortraitFallback
+          scene={scene}
+          dayLabel={`World day ${life.world.simulatedDay}`}
+          cashLabel={formatMoneyMinor(life.cashMinor)}
+          debtLabel={
+            life.player.debtMinor > 0
+              ? `Debt ${formatMoneyMinor(life.player.debtMinor)}`
+              : undefined
+          }
+        />
       ) : null}
 
       {event ? (

@@ -8,7 +8,8 @@ See `docs/VISUAL_DIRECTION_V2.md`. Geometric SVG is rejected as final art.
 
 - Illustrated plates (`imageSrc`) + UI chrome overlays
 - Locked plate: `/world/art-review` · `public/journey-art/scenes/a01-room-rent-worry.jpg`
-- Extend only with matching character/room bible; no bulk 50-story generation
+- **Geometric SVG `SceneStage` is retired from gameplay** — never show stick figures
+- Missing plates use the locked player portrait fallback until a real scene exists
 
 ## Architecture
 
