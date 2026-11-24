@@ -19,21 +19,33 @@ Premium, cinematic, **semi-realistic 2D illustrated** narrative-game art:
 | **World plate** | Illustrated scene only (characters, rooms, props that belong in the fiction) |
 | **Game UI** | Cash, debt, day, choices — polished overlays *outside* the painting |
 
-## Review scene (only)
+## Locked hero plate
 
 **ID:** `a01-room-rent-worry`  
 **Beat:** Player in a modest apartment, worried about upcoming rent.  
-**Asset:** `public/journey-art/scenes/a01-room-rent-worry.png`  
-**Preview:** `/world/art-review` (local) — not for production deploy until approved.
+**Asset:** `public/journey-art/scenes/a01-room-rent-worry.jpg`  
+**Live:** https://miguel-365.miguel365.workers.dev/world/art-review
 
-## Continuity rules (unchanged intent)
+### Character bible (from approved plate)
 
-- Fixed character DNA sheet (face, hair, wardrobe) before any second scene
+- Young adult; dark hair pulled back, loose strands
+- Olive / muted green oversized hoodie, blue jeans
+- Natural proportions; worried / tired expression language
+- Keep this DNA across later scenes unless a story explicitly changes wardrobe
+
+### Environment bible — room share
+
+- Worn wallpaper, thrift furniture, warm desk lamp + cool dusk window
+- Rent stress via fridge note, bills, sparse cupboard — never via painted HUD money
+
+## Continuity rules
+
+- Fixed character DNA sheet before any second scene
 - Location variants are discrete approved plates, keyed to `LifeState` flags
 - Generation stays offline; runtime only serves approved files
 
-## Explicitly out of scope until approval
+## Next (only when asked)
 
-- Other stories’ plates
-- Cloudflare deploy of this art pass
-- Returning to geometric SVG as final presentation
+- Consequence variants of this room (phone / food / pawn)
+- Matching plates for later stories — not bulk 50-story generation
+- No return to geometric SVG as final presentation
