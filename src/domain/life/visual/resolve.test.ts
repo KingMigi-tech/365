@@ -117,9 +117,13 @@ describe("Journey Visual Engine resolve", () => {
     }
   });
 
-  it("only A01 open has a cinematic plate; other bindings intentionally unplated", () => {
+  it("A01 open + phone + food have cinematic plates for the polished demo", () => {
     const plated = SCENE_BINDINGS.filter((b) => b.imageSrc).map((b) => b.id);
-    expect(plated).toEqual(["A01.open.baseline"]);
+    expect(plated).toEqual([
+      "A01.open.baseline",
+      "A01.evening.phone",
+      "A01.evening.food",
+    ]);
   });
 
   it("A02 transit choices change gate/bus layers; same character kit", () => {

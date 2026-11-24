@@ -4,13 +4,20 @@
 
 ## Target look
 
-Premium, cinematic, **semi-realistic 2D illustrated** narrative-game art:
+Premium, cinematic, **semi-realistic 2D** narrative-game art with **subtle 2.5D depth/motion**:
 
 - Expressive characters with natural anatomy, clothing, and body language
 - Environments with furniture, texture, depth, and motivated lighting
 - Soft film grade: warm practical lamps + cool window light; muted ochre / dusty teal / ink
 - Subtle paint grain — not plastic, glossy, generic AI polish
+- CSS motion: camera drift, lamp flicker, optional rain, city twinkle (respects reduced-motion)
 - Environmental storytelling carries money stress; **no** in-world HUD props (“$80” floating signs)
+- Benchmark: polished indie narrative game — not vector cartoons or code-drawn peeps
+
+## Polished demo (review before deploy)
+
+**Local:** `/world/demo`  
+Opening plate + **two** decision outcomes (phone vs food). Not Cloudflare-published until you approve.
 
 ## Separation of layers
 

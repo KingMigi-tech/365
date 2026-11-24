@@ -35,6 +35,7 @@ export const SCENE_BINDINGS: SceneBinding[] = [
     expression: "relieved",
     priority: 20,
     caption: "Same room — phone topped up; kitchen still bare.",
+    imageSrc: "/journey-art/scenes/a01-evening-phone.jpg",
     layers: [
       { layerId: "base_room" },
       { layerId: "kitchen_empty" },
@@ -53,6 +54,7 @@ export const SCENE_BINDINGS: SceneBinding[] = [
     expression: "relieved",
     priority: 20,
     caption: "Same room — staples on the counter; phone still dark.",
+    imageSrc: "/journey-art/scenes/a01-evening-food.jpg",
     layers: [
       { layerId: "base_room" },
       { layerId: "kitchen_stocked" },

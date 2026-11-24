@@ -81,12 +81,12 @@ export function WorldClient() {
           </button>
           <p className="mt-3 text-xs text-[var(--ink-soft)]">
             Art:{" "}
-            <Link href="/world/art-review" className="text-[var(--teal)] underline">
-              scene
+            <Link href="/world/demo" className="text-[var(--teal)] underline">
+              cinematic demo
             </Link>
             {" · "}
             <Link href="/world/characters" className="text-[var(--teal)] underline">
-              A01/A02 characters
+              characters
             </Link>
             .
           </p>
