@@ -51,7 +51,6 @@ export function FictionalPriceChart({
   const [tick, setTick] = useState(0);
   const [replayKey, setReplayKey] = useState(0);
   const onTapeCompleteRef = useRef(onTapeComplete);
-  onTapeCompleteRef.current = onTapeComplete;
 
   const sessionCandles = candles;
   const lastSession = sessionCandles[sessionCandles.length - 1] ?? null;
@@ -59,22 +58,34 @@ export function FictionalPriceChart({
   const pathLen = lastSession?.path.length ?? 0;
   const forming = liveOn && tf === "1S" && lastSession != null && pathLen > 1;
   const livePrinting = Boolean(forming && tick < pathLen - 1);
+  const pathEnd = Math.max(0, pathLen - 1);
+  const tapeSyncKey = `${lastSessionId}|${forming ? 1 : 0}|${replayKey}`;
+  const [prevTapeSyncKey, setPrevTapeSyncKey] = useState(tapeSyncKey);
 
   useEffect(() => {
-    if (!forming || !lastSession) {
-      if (lastSession) setTick(Math.max(0, lastSession.path.length - 1));
-      return;
-    }
+    onTapeCompleteRef.current = onTapeComplete;
+  }, [onTapeComplete]);
+
+  // Reset the playhead when the session / forming / replay key changes.
+  if (prevTapeSyncKey !== tapeSyncKey) {
+    setPrevTapeSyncKey(tapeSyncKey);
+    setTick(forming && pathLen > 1 ? 0 : pathEnd);
+  }
+
+  useEffect(() => {
+    if (!forming || !lastSession || pathLen <= 1) return;
+
     const reduce =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
-      setTick(lastSession.path.length - 1);
-      onTapeCompleteRef.current?.();
-      return;
+      const t = window.setTimeout(() => {
+        setTick(lastSession.path.length - 1);
+        onTapeCompleteRef.current?.();
+      }, 0);
+      return () => window.clearTimeout(t);
     }
 
-    setTick(0);
     let step = 0;
     let finished = false;
     let loopTimer: number | undefined;
