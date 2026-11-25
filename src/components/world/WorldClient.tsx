@@ -5,7 +5,7 @@ import Link from "next/link";
 import { applyLifeAction } from "@/domain/life/engine";
 import { formatMoneyMinor, netWorthPreview } from "@/domain/life/ledger";
 import { SCENARIO_PRESETS } from "@/domain/life/scenarios";
-import { clearWorldState, startWorld, updateWorldState } from "@/domain/life/store";
+import { startWorld, updateWorldState } from "@/domain/life/store";
 import type { ScenarioId } from "@/domain/life/types";
 import { useWorldStore } from "@/domain/life/use-world-store";
 import { resolveScene } from "@/domain/life/visual/resolve";
@@ -296,17 +296,6 @@ export function WorldClient() {
         <Link href="/settings" className="rounded-full border border-[var(--border)] px-4 py-2 text-sm">
           Backup &amp; reset in Settings
         </Link>
-        <button
-          type="button"
-          className="rounded-full border border-[var(--danger)] px-4 py-2 text-sm text-[var(--danger)]"
-          onClick={() => {
-            if (confirm("Reset this fictional life? Academy progress is kept separate.")) {
-              clearWorldState();
-            }
-          }}
-        >
-          Reset life
-        </button>
       </div>
     </div>
   );
