@@ -4,7 +4,7 @@ import { seedCompletedDays } from "./helpers";
 test("guest export contains miguel365 version in local store", async ({ page }) => {
   await seedCompletedDays(page, [1]);
   await page.goto("/settings");
-  await expect(page.getByRole("button", { name: /Export backup JSON/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Export Academy JSON/i })).toBeVisible();
   const raw = await page.evaluate(() => localStorage.getItem("miguel365.v1"));
   expect(raw).toBeTruthy();
   expect(raw!).toContain('"version":1');

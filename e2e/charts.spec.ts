@@ -19,9 +19,11 @@ test("Day 4 chart practice answers via plotted points", async ({ page }) => {
 test("Day 6 OHLC builder enforces invariant in lab", async ({ page }) => {
   await seedCompletedDays(page, [1, 2, 3, 4, 5, 6]);
   await page.goto("/lab");
-  await expect(page.getByText(/OHLC candle builder/i)).toBeVisible();
+  const builder = page.getByText(/OHLC candle builder/i);
+  await expect(builder).toBeVisible();
+  await builder.scrollIntoViewIfNeeded();
   await page.getByLabel(/^Low$/i).fill("30");
-  await expect(page.getByText(/Invalid/i)).toBeVisible();
+  await expect(page.getByRole("status", { name: "Invalid" })).toBeVisible();
   await page.getByLabel(/^Low$/i).fill("20");
-  await expect(page.getByText(/Valid OHLC/i)).toBeVisible();
+  await expect(page.getByRole("status", { name: "Valid OHLC" })).toBeVisible();
 });
