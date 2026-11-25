@@ -117,7 +117,7 @@ describe("Journey Visual Engine resolve", () => {
     }
   });
 
-  it("A01 open + phone + food have cinematic plates for the polished demo", () => {
+  it("only the historically approved A01 demo plates are used in gameplay", () => {
     const plated = SCENE_BINDINGS.filter((b) => b.imageSrc).map((b) => b.id);
     expect(plated).toEqual([
       "A01.open.baseline",

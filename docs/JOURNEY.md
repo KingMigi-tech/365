@@ -30,8 +30,4 @@ Vision: every real-world money arena the rich use — work, business, markets, b
 
 ## Next vertical slices
 
-1. Founder playtest Connected Lives → next 10 playable stories  
-2. Days 4–10 legacy events + bill settlement polish  
-3. Fictional tax day (E06) with transparent calc  
-4. Wire Academy concept links from explanations  
-5. Optional Market Lab training account flag (isolated from life cash)  
+Follow the [current Journey priorities](JOURNEY_CONTINUITY.md#current-implementation-and-next-work). Review the five existing Connected Lives stories before expanding. Legacy event and bill-settlement polish, fictional tax day, Academy concept links and an optional isolated Market Lab training flag remain future ideas.

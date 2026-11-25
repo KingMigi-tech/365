@@ -76,5 +76,6 @@ export function migrateLifeState(raw: unknown): LifeState | null {
     history: s.history ?? [],
     appliedRequestIds: s.appliedRequestIds ?? [],
     narrative: s.narrative ?? emptyNarrative(),
+    episodePlayback: s.episodePlayback,
   };
 }

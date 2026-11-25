@@ -63,10 +63,11 @@ export function readWorldState(): LifeState | null {
 }
 
 export function writeWorldState(state: LifeState) {
-  cached = state;
   if (isBrowser()) {
     localStorage.setItem(WORLD_STORE_KEY, JSON.stringify(state));
   }
+  // Failed persistence must not advance the in-memory story.
+  cached = state;
   emit();
 }
 

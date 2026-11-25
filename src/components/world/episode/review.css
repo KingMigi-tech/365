@@ -1,0 +1,43 @@
+.episode-review { background:#0b1519; color:#e8ede7; min-height:100vh; padding:30px max(6vw,20px) 60px; font-family:var(--font-source-sans),sans-serif; }
+.episode-review header,.episode-review footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:20px; font-size:14px; color:#b4c5be; }
+.episode-review a { color:#e5c393; text-decoration:underline; text-underline-offset:5px; }
+.review-intro { margin:70px 0 50px; max-width:760px; }
+.review-intro > p:first-child,.review-kicker { color:#daba88; font-size:12px; letter-spacing:.2em; }
+.review-intro h1 { font:400 clamp(42px,6vw,78px)/1.1 var(--font-fraunces),serif; margin:20px 0; }
+.episode-review p { line-height:1.65; font-size:18px; color:#bbc9c4; }
+.episode-review h2 { font:32px var(--font-fraunces),serif; margin:24px 0; }
+.review-storyboard { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+.review-storyboard figure { background:#132329; border:1px solid #2d4046; }
+.review-thumb { position:relative; aspect-ratio:16/9; overflow:hidden; }
+.review-thumb img { object-fit:cover; }
+.review-thumb--reaction img { transform:scale(1.18); transform-origin:55% 30%; }
+.review-storyboard figcaption { padding:20px; }
+.review-storyboard h3 { font-size:21px; margin-bottom:10px; }
+.review-storyboard p { font-size:16px; }
+.review-storyboard small { display:block; font-size:13px; color:#e0bd85; margin-top:14px; }
+.review-message { position:absolute; right:20px; top:20px; font-size:12px; padding:12px 18px; background:#14252deb; color:#e9d7b9; }
+.review-choice-preview { position:absolute; bottom:20px; inset-inline:20px; display:flex; gap:10px; }
+.review-choice-preview span { flex:1; padding:12px; border:1px solid #baaa91; background:#13232be6; font-size:13px; }
+.review-coda { margin:30px 0 70px; max-width:900px; }
+.review-motion-section > p { max-width:900px; margin:20px 0; }
+.review-motion { position:relative; aspect-ratio:16/9; width:100%; overflow:hidden; background:#0c1315; margin:30px 0 20px; }
+.review-motion > img { object-fit:cover; }
+.review-character { position:absolute; width:54%; aspect-ratio:1278/1230; bottom:-7%; left:31%; background-image:url('/journey-art/staging/episode01/player-blink-v1.png'); background-size:200% 200%; background-repeat:no-repeat; background-position:0 0; }
+.review-character[data-frame="1"] { background-position:100% 0; }
+.review-character[data-frame="2"] { background-position:0 100%; }
+.review-character[data-frame="3"] { background-position:100% 100%; }
+.review-motion[data-playing="true"] .review-character { animation:review-blink 4.5s steps(1,end) infinite; }
+@keyframes review-blink { 0%,82%,94%,100% { background-position:0 0; } 84%,90% { background-position:100% 0; } 86% { background-position:0 100%; } }
+.review-rain { position:absolute; top:0; right:0; width:15%; height:58%; overflow:hidden; opacity:.65; }
+.review-rain i { position:absolute; width:1px; height:12%; top:-12%; background:linear-gradient(transparent,#b3d6f2); animation:review-rain var(--speed) var(--delay) linear infinite; }
+@keyframes review-rain { to { transform:translate(-20px,650px); } }
+.review-motion[data-environment="false"] .review-rain { display:none; }
+.review-motion-badge { position:absolute; left:15px; top:15px; padding:7px 10px; background:#0a151dbd; color:#f5ddb7; font-size:11px; letter-spacing:.08em; }
+.review-controls { display:flex; flex-wrap:wrap; gap:10px; }
+.review-controls button { padding:12px 16px; border:1px solid #6a7b79; font-size:14px; background:none; color:#d5dfd8; cursor:pointer; }
+.review-controls button[aria-pressed="true"] { background:#d8bc90; color:#152022; border-color:#d8bc90; }
+.episode-review button:focus-visible { outline:2px solid #f6d9a9; outline-offset:4px; }
+.review-limit { font-size:15px!important; border-left:2px solid #bd965f; padding-left:18px; }
+.review-decision { margin:60px 0; max-width:860px; }
+@media(max-width:650px) { .review-storyboard { grid-template-columns:1fr; } .review-intro { margin-top:45px; } .review-motion-badge { font-size:8px; left:6px; top:6px; } }
+@media(prefers-reduced-motion:reduce) { .review-character,.review-rain i { animation:none!important; } .review-rain { display:none; } }

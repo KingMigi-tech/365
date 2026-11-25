@@ -1,0 +1,32 @@
+[
+  {
+    "id": "phoneV2",
+    "references": [
+      "public/journey-art/scenes/a01-room-rent-worry.jpg",
+      "public/journey-art/characters/player-portrait.jpg"
+    ],
+    "prompt": "Use case: precise-object-edit, identity-preserve. Edit input 1 into the phone-credit consequence for The Journey; input 2 is the supporting canonical face. Preserve EXACT apartment, camera, composition and furniture: lamp far left, cupboard and fridge left behind man, window far right, same table in lower left, same cup and wallet. Same protagonist, same recognizable face/afro taper/beard/earring and LONG-SLEEVE olive crew-neck. Change only the phone on the table: screen softly lit cyan with a few small generic light indicators, no letters or numbers. His same supporting hand at cheek stays, but his eyes glance toward the phone and his brow softens very slightly. No smile. No groceries. No new objects. Preserve original room pixel positions, camera, clothes, texture and warm-left/cool-right light. Wide 16:9 semi-realistic painterly 2D. Do not restage or redesign or shorten sleeves. Keep the world subtle and realistic; financial UI will be outside the image.",
+    "output": "public/journey-art/staging/episode01/phone-v2.png",
+    "transparent": false
+  },
+  {
+    "id": "foodV2",
+    "references": [
+      "public/journey-art/scenes/a01-room-rent-worry.jpg",
+      "public/journey-art/characters/player-portrait.jpg"
+    ],
+    "prompt": "Use case: precise-object-edit, identity-preserve. Edit input 1 into the food-basics consequence for The Journey; input 2 is supporting canonical face identity. Preserve EXACT apartment, camera, composition and furniture: lamp far left, cupboard and fridge left behind man, window far right, same small table at lower left. Same protagonist, same recognizable face/afro taper/beard/stud and LONG-SLEEVE olive crew-neck. Keep the same supporting hand at cheek pose, slightly soften the brow only. On the table at lower left, add a small plain paper bag of rice, a small carton with four eggs, and a plain soap bar, fitting naturally without obscuring his face. The existing black smartphone remains dark and remains on the same table, visible next to the existing wallet. Keep the mug and lamp. No writing or labels on groceries, no money, no new furniture, no other objects. Preserve original camera and layout, light direction and painterly texture. Wide 16:9 cinematic semi-realistic 2D. Do not redesign the kitchen, move the fridge or window, change character identity, or shorten sleeves.",
+    "output": "public/journey-art/staging/episode01/food-v2.png",
+    "transparent": false
+  },
+  {
+    "id": "pawnV3",
+    "references": [
+      "public/journey-art/staging/episode01/pawn-v2.png",
+      "public/journey-art/scenes/a01-room-rent-worry.jpg"
+    ],
+    "prompt": "Use case: precise-object-edit. Input 1 is the edit target, a pawn-radio consequence painting. Input 2 is the original apartment continuity reference. Correct ONLY the accidentally missing smartphone: restore the original small black, screen-dark smartphone on the tabletop to the LEFT of the protagonist's hand and wallet, near the mug, matching its location/perspective in input 2. Keep all other pixels/composition of input 1 unchanged as closely as possible: same protagonist lowered hand and weary face, long-sleeve olive top, beard, afro taper, stud, lamp, fridge, window, wallet, cup, lighting and painterly texture. No radio anywhere, no groceries, no currency or text. Do not modify the character or move his hand. One small phone restoration only. Wide 16:9.",
+    "output": "public/journey-art/staging/episode01/pawn-v3.png",
+    "transparent": false
+  }
+]

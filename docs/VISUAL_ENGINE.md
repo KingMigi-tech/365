@@ -1,5 +1,7 @@
 # Journey Visual Engine
 
+Current episode implementation (25 November 2026): [audit](EPISODE_PLAYER_AUDIT.md) and [proof](EPISODE_PROOF.md). Gameplay uses the historically approved opening/phone/food set only; new sprite/background/pawn edits are review-only. The legacy CSS named breathe/blink is not character animation. The episode's separate review route uses actual drawn eyelid frames. No new art approval is implied.
+
 Lightweight, catalogue-driven scene composition for Connected Lives. **Money and story logic never generate images.**
 
 ## Art direction — v2 Cinematic (**approved**)
@@ -18,26 +20,27 @@ See `docs/VISUAL_DIRECTION_V2.md`. Geometric SVG is rejected as final art.
 | `src/domain/life/visual/types.ts` | Character / location / layer IDs, bindings |
 | `src/domain/life/visual/catalogue.ts` | Approved scene bindings only |
 | `src/domain/life/visual/resolve.ts` | Pure: `LifeState` → `ResolvedScene \| null` |
-| `src/components/world/visual/SceneStage.tsx` | SVG layer compositor |
-| `public/journey-art/LICENSE.md` | License notes for future static files |
+| `src/components/world/visual/CinematicSceneFrame.tsx` | Gameplay plate and separate HUD |
+| `src/components/world/visual/PortraitFallback.tsx` | Gameplay presentation for resolved bindings without a plate |
+| `src/components/world/visual/SceneStage.tsx` | Retired SVG compositor |
+| `public/journey-art/LICENSE.md` | Art provenance and license notes |
 
 Resolver reads `narrative.activeStoryId`, `nodeId`, and `player.storyFlags`. It does not call the ledger.
 
 ## Prototype scope
 
-**Two stories only (deployed cap):**
+Scene bindings cover two stories:
 
 | Story | Location | Decision visuals |
 |---|---|---|
-| **A01** — The Last Hundred | `room_share_evening` | phone / food / pawn layers |
-| **A02** — Bus Pass Dilemma | `bus_turnstile_morning` | pass / single / walk → gate, bus, path; close shows work props |
+| **A01** — The Last Hundred | `room_share_evening` | Illustrated opening, phone and food. Pawn and close use the portrait fallback. |
+| **A02** — Bus Pass Dilemma | `bus_turnstile_morning` | Fare, walking and work details are represented in bindings. Bound beats use the portrait fallback. |
 
 Same `player_default` character kit across both.
 
 ## Asset formats
 
-- **Now:** inline SVG layers (versioned in git) — approved prototype art
-- **Later:** WebP/SVG under `public/journey-art/{characters,locations,layers}/` referenced by the same layer IDs
+Current gameplay plates are static JPEGs under `public/journey-art/scenes/`. See the [character and environment references](JOURNEY_VISUAL_CONTINUITY.md) for continuity rules and missing plates.
 
 ## Licensing
 

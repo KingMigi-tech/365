@@ -73,6 +73,7 @@ export const SCENE_BINDINGS: SceneBinding[] = [
     expression: "tired",
     priority: 20,
     caption: "Same room — radio gone for cash; phone still dark.",
+    // Existing pawn plate is unapproved and still depicts a radio. Review only.
     layers: [
       { layerId: "base_room" },
       { layerId: "kitchen_empty" },

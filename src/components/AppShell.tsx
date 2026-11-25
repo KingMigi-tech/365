@@ -23,6 +23,10 @@ export function AppShell({
 }) {
   const pathname = usePathname();
 
+  if (pathname.startsWith("/world/episode")) {
+    return <main id="main-content">{children}</main>;
+  }
+
   return (
     <div className="relative z-10 flex min-h-dvh flex-col">
       <a

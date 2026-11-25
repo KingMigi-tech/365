@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { applyLifeAction } from "@/domain/life/engine";
 import { formatMoneyMinor, netWorthPreview } from "@/domain/life/ledger";
 import { SCENARIO_PRESETS } from "@/domain/life/scenarios";
@@ -13,6 +14,7 @@ import { CinematicSceneFrame } from "@/components/world/visual/CinematicSceneFra
 import { PortraitFallback } from "@/components/world/visual/PortraitFallback";
 
 export function WorldClient() {
+  const router = useRouter();
   const life = useWorldStore();
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -75,14 +77,19 @@ export function WorldClient() {
             onClick={() => {
               startWorld({ scenarioId: scenario, displayName: name || undefined, seed: 365010 });
               setError(null);
+              if (scenario === "connected_lives") router.push("/world/episode");
             }}
           >
             Enter the fictional city
           </button>
           <p className="mt-3 text-xs text-[var(--ink-soft)]">
-            Art:{" "}
+            Play:{" "}
+            <Link href="/world/episode" className="text-[var(--teal)] underline">
+              Episode 01
+            </Link>
+            {" · "}
             <Link href="/world/demo" className="text-[var(--teal)] underline">
-              cinematic demo
+              plate demo
             </Link>
             {" · "}
             <Link href="/world/characters" className="text-[var(--teal)] underline">
@@ -101,6 +108,13 @@ export function WorldClient() {
 
   return (
     <div className="space-y-4 pb-8">
+      {life.narrative.activeStoryId === "A01" && (
+        <Link href="/world/episode" className="block rounded-2xl border border-[var(--teal)] bg-[var(--teal-deep)] p-6 text-white">
+          <span className="text-xs uppercase tracking-[.2em]">Continue Episode 01</span>
+          <h2 className="mt-2 font-[family-name:var(--font-fraunces)] text-3xl">The Last Hundred</h2>
+          <p className="mt-2">Return to the room. Your choices and your place in the story are saved.</p>
+        </Link>
+      )}
       <header className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--paper-elevated)] p-4">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--teal)]">

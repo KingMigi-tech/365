@@ -100,6 +100,8 @@ export type LifeState = {
   history: { day: number; choiceId: string; eventId: string }[];
   appliedRequestIds: string[];
   narrative: NarrativeRuntime;
+  /** Presentation only; travels with world backups. Never authorizes an engine action. */
+  episodePlayback?: { version: 1; anchor: string; beatId: string; lineIndex: number };
 };
 
 export type LifeAction =
