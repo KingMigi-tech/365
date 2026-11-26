@@ -99,6 +99,7 @@ export function OhlcCandleBuilder({
       <p
         className={cn("text-sm", valid ? "text-[var(--success)]" : "text-[var(--danger)]")}
         role="status"
+        aria-label={valid ? "Valid OHLC" : "Invalid"}
       >
         {valid
           ? "Valid OHLC — invariant holds."

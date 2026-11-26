@@ -4,6 +4,7 @@ import {
   askBidFromMid,
   createInitialLabState,
   feeForNotional,
+  formingCandleFromPath,
   generateScenario,
   placeOrder,
   processPendingOrders,
@@ -143,6 +144,22 @@ describe("market quality (engine 1.1)", () => {
 });
 
 describe("timeframe + structure", () => {
+  it("forms a live candle from a path prefix without peeking ahead", () => {
+    const { candles } = generateScenario({ ...DEFAULT_SCENARIO, seed: 55 }, 5);
+    const full = candles[2]!;
+    const mid = formingCandleFromPath(full, 5);
+    expect(mid.path).toHaveLength(6);
+    expect(mid.openCents).toBe(full.path[0]!.priceCents);
+    expect(mid.closeCents).toBe(full.path[5]!.priceCents);
+    expect(mid.highCents).toBe(Math.max(...full.path.slice(0, 6).map((p) => p.priceCents)));
+    expect(mid.lowCents).toBe(Math.min(...full.path.slice(0, 6).map((p) => p.priceCents)));
+    expect(mid.highCents).toBeLessThanOrEqual(full.highCents);
+    expect(mid.lowCents).toBeGreaterThanOrEqual(full.lowCents);
+    const done = formingCandleFromPath(full, full.path.length - 1);
+    expect(done.closeCents).toBe(full.closeCents);
+    expect(done.highCents).toBe(full.highCents);
+  });
+
   it("aggregates weekly bars from the same session path", () => {
     const { candles } = generateScenario({ ...DEFAULT_SCENARIO, seed: 11 }, 10);
     const weekly = aggregateCandles(candles, 5);

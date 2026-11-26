@@ -74,7 +74,7 @@ export function TradePlanCard({
               type="button"
               className={`rounded-full px-3 py-1 text-xs ${
                 plan.kind === k
-                  ? "bg-[var(--ink)] text-[var(--lime)]"
+                  ? "btn-inverse"
                   : "border border-[var(--border)]"
               }`}
               aria-pressed={plan.kind === k}

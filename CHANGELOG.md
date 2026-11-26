@@ -1,5 +1,75 @@
 # CHANGELOG
 
+## 0.3.9-cinematic-demo — 2026-11-24 (branch `journey/world-slice-v1`)
+
+### Added
+- Polished A01 cinematic demo (`/world/demo`): open + phone + food plates with CSS 2.5D motion
+- Catalogue `imageSrc` for A01 evening phone/food; Life uses plates when available
+
+## 0.3.8-player-portrait — 2026-11-24 (branch `journey/world-slice-v1`)
+
+### Changed
+- Main character is the **user-supplied portrait**; expression sheet + A01 open plate regenerated to match
+- Characters review shows player once (portrait + sheet), then NPCs
+
+## 0.3.7-characters-a01-a02 — 2026-11-24 (branch `journey/world-slice-v1`)
+
+### Added
+- Character bible for **A01 + A02**: player expression sheet + pawn broker, strip supervisor, collector cousin
+- Review page `/world/characters`
+- Readable contrast fix on “Why did this happen?” panel
+
+## 0.3.6-cinematic-a01-open — 2026-11-24 (branch `journey/world-slice-v1`)
+
+### Added
+- Approved cinematic plate for A01 open (`a01-room-rent-worry.jpg`) + `CinematicSceneFrame` HUD
+- Art review page `/world/art-review`; direction locked in `docs/VISUAL_DIRECTION_V2.md`
+
+### Changed
+- Geometric SVG no longer treated as final art; used only as fallback when no plate exists
+
+## 0.3.5-visual-a01-a02 — 2026-11-24 (branch `journey/world-slice-v1`)
+
+### Added
+- Journey Visual Engine: catalogue + `resolveScene` + SVG `SceneStage`
+- Approved art for **A01** (room share) and **A02** (bus turnstile) — consequence layers from saved flags
+- Docs: `docs/VISUAL_ENGINE.md`
+
+### Status
+**Deployed** — https://miguel-365.miguel365.workers.dev/world · Version `41ac14d9-3d2e-4814-8f6b-0673ffcd2036` (visuals: A01 + A02 only)
+
+## 0.3.4-settings-world-backup — 2026-11-24 (branch `journey/world-slice-v1`)
+
+### Changed
+- Moved **Backup (world only)** export/import/reset from `/world` into **Settings**
+- `/world` links to Settings for backup; quick Reset remains on Life
+
+### Status
+**Deployed** — https://miguel-365.miguel365.workers.dev/settings · Version `6c348dd6-a758-45d7-9428-73607ef88486`
+
+## 0.3.3-narrative-batch1 — 2026-11-23 (branch `journey/world-slice-v1`)
+
+### Added
+- Narrative schema + runtime on Life Engine (`src/domain/life/narrative/`)
+- Catalogue of **50** story IDs; **5 playable** intertwined stories (A01, A02, B01, C01, D01)
+- Scenario **Connected Lives** ($100) — Chapter 1 entry on `/world`
+- Docs: architecture, catalogue, consequence matrix, batch report
+- Tests for catalogue quotas, graph reachability, distinct outcomes, determinism
+
+### Status
+**Deployed** — https://miguel-365.miguel365.workers.dev/world · Version `551375a9-7928-4d76-bc3a-8ecbb7cdbe8a` (5 playable Connected Lives stories live).
+
+## 0.3.2-lab-live-tape — 2026-11-23 (branch `journey/world-slice-v1`)
+
+### Changed
+- Market Lab chart prints each revealed session’s seeded **intraday path** as a forming candle
+- **Stream on** (default): when a bar finishes printing, auto-reveal the next session so the tape keeps moving
+- When Stream is off (or at the last session): **loop** the current path so the chart never freezes
+- Header mark price tracks the live tick; Live / Replay on the chart toolbar
+
+### Status
+**Deployed** — Wait/Reveal still available for deliberate practice; Stream is the continuous market mode.
+
 ## 0.3.1-journey-ui — 2026-11-23 (branch `journey/world-slice-v1`)
 
 ### Changed
@@ -9,7 +79,7 @@
 - Weekly collab guide: `docs/WEEKLY_COLLAB.md`
 
 ### Status
-**Local / branch** — storage keys remain `miguel365.*` until a planned migration.
+**Deployed** — https://miguel-365.miguel365.workers.dev · Version `28022e08-a7c4-41e7-9094-b99d1c31f1f8` (The Journey UI + contrast). Storage keys remain `miguel365.*` until a planned migration.
 
 ## 0.3.0-journey-world-slice — 2026-11-22 (branch `journey/world-slice-v1`)
 

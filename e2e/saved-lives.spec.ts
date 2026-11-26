@@ -1,0 +1,32 @@
+import { expect, test } from "@playwright/test";
+import { withActiveEvent } from "../src/domain/life/engine";
+import { createInitialLifeState } from "../src/domain/life/scenarios";
+
+test("existing life can play Episode 01 and return without losing either save", async ({ page }, info) => {
+  const life = withActiveEvent(createInitialLifeState({ scenarioId: "new_professional", seed: 65 }));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/world");
+  await page.evaluate(s => localStorage.setItem("miguel365.world.v1", JSON.stringify(s)), life);
+  await page.reload();
+  await page.getByRole("button", { name: "Play The Last Hundred", exact: true }).click();
+  await expect(page.getByTestId("episode-player")).toHaveAttribute("data-beat", "opening");
+  await page.getByRole("button", { name: "Skip dialogue" }).click();
+  await page.locator('[data-choice="a01_keep_phone"]').click();
+  await expect(page.getByTestId("episode-player")).toHaveAttribute("data-beat", "consequence");
+  const episode = await page.evaluate(() => JSON.parse(localStorage.getItem("miguel365.world.v1")!));
+  expect(episode.cashMinor).toBe(8500);
+  await page.getByRole("link", { name: "Records & saved lives" }).click();
+  await page.getByRole("button", { name: "Open New Professional", exact: true }).click();
+  await page.reload();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("miguel365.world.v1")!))).toEqual(life);
+  await page.goto("/world/episode");
+  await expect(page.getByText("Your life is saved.", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Play The Last Hundred", exact: true }).click();
+  await expect(page.getByTestId("episode-player")).toHaveAttribute("data-beat", "consequence");
+  await page.reload();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("miguel365.world.v1")!))).toEqual(episode);
+  await page.getByRole("link", { name: "Records & saved lives" }).click();
+  await expect(page.getByRole("region", { name: "Your lives" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath("saved-lives.png"), fullPage: true });
+});

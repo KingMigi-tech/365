@@ -37,6 +37,10 @@ export function MarketLabClient() {
   const [playhead, setPlayhead] = useState<number | null>(null);
   const [coachOpen, setCoachOpen] = useState(false);
   const [newsReaction, setNewsReaction] = useState<"confirm" | "ignore" | "reverse" | null>(null);
+  const [livePriceCents, setLivePriceCents] = useState<number | null>(null);
+  const [tapeLive, setTapeLive] = useState(false);
+  /** Auto-advance to the next session when the live tape finishes printing. */
+  const [streamOn, setStreamOn] = useState(true);
 
   const maxDay = useMemo(() => {
     const completed = Object.values(progress.dayProgress).filter((p) => p.status === "completed");
@@ -51,7 +55,8 @@ export function MarketLabClient() {
   const ordersUnlocked = level >= 3;
   const candlesUnlocked = level >= 1 || maxDay >= 6;
   const lastClose = visible.lastCloseCents;
-  const equity = lab.portfolio.cashCents + lab.portfolio.shares * lastClose;
+  const markPrice = livePriceCents ?? lastClose;
+  const equity = lab.portfolio.cashCents + lab.portfolio.shares * markPrice;
 
   function commitPlanAndReveal() {
     try {
@@ -105,6 +110,18 @@ export function MarketLabClient() {
     }
   }
 
+  function streamAdvance() {
+    try {
+      updateLabState((s) => revealNextSession(s));
+      setError(null);
+      setPlayhead(null);
+    } catch {
+      /* at end of scenario — chart will loop the last path */
+    }
+  }
+
+  const canStreamMore = lab.revealedSession < lab.candles.length - 1;
+
   return (
     <div className="relative pb-28 lg:pb-6">
       {/* Compact terminal header */}
@@ -119,7 +136,12 @@ export function MarketLabClient() {
           </h1>
         </div>
         <p className="font-mono text-2xl font-semibold tabular-nums text-[var(--ink)]">
-          {formatMoney(lastClose)}
+          {formatMoney(markPrice)}
+          {tapeLive ? (
+            <span className="ml-2 align-middle text-[10px] font-semibold uppercase tracking-wider text-[var(--cyan)]">
+              Live
+            </span>
+          ) : null}
         </p>
         <div className="flex flex-wrap gap-2">
           <button
@@ -131,13 +153,26 @@ export function MarketLabClient() {
           </button>
           <button
             type="button"
-            className="rounded-full bg-[var(--ink)] px-3 py-1.5 text-xs text-[var(--lime)]"
+            className="btn-inverse rounded-full px-3 py-1.5 text-xs"
             onClick={() => {
               startNewScenario();
               setPlan(defaultPlan());
             }}
           >
             New random seed
+          </button>
+          <button
+            type="button"
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+              streamOn
+                ? "on-lime bg-[var(--lime)] text-[var(--lime-ink)]"
+                : "border border-[var(--border)]"
+            }`}
+            aria-pressed={streamOn}
+            onClick={() => setStreamOn((v) => !v)}
+            title="When on, each finished bar auto-reveals the next session so the market keeps moving"
+          >
+            {streamOn ? "Stream on" : "Stream off"}
           </button>
           <button
             type="button"
@@ -157,6 +192,14 @@ export function MarketLabClient() {
             symbol={lab.meta.symbol}
             playheadIndex={playhead ?? visible.candles.length - 1}
             onPlayheadChange={setPlayhead}
+            loopTape={!streamOn || !canStreamMore}
+            onLivePrice={(cents, live) => {
+              setLivePriceCents(cents);
+              setTapeLive(live);
+            }}
+            onTapeComplete={() => {
+              if (streamOn && canStreamMore) streamAdvance();
+            }}
           />
         </div>
 
@@ -168,7 +211,7 @@ export function MarketLabClient() {
             plan={plan}
             onChange={setPlan}
             equityCents={equity}
-            lastCloseCents={lastClose}
+            lastCloseCents={markPrice}
           />
           {error ? (
             <p className="text-sm text-[var(--danger)]" role="alert">
@@ -279,7 +322,7 @@ export function MarketLabClient() {
         </section>
 
         {lab.lastFeedback ? (
-          <section className="rounded-xl border border-[var(--border)] bg-[var(--ink)] p-4 text-[var(--paper)]">
+          <section className="panel-inverse rounded-xl border border-[var(--border)] p-4">
             <h2 className="font-[family-name:var(--font-fraunces)] text-xl">Reveal</h2>
             <p className="mt-2 text-sm text-[color-mix(in_oklab,var(--paper)_85%,transparent)]">
               {lab.lastFeedback}

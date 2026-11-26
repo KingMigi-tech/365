@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "scope": "A01 only",
+  "assets": [
+    {
+      "path": "public/journey-art/scenes/a01-room-rent-worry.jpg",
+      "sha256": "1bd7b65276fff2f8aaaea42ec87abae1fc720cd6f242a929d992f72c4222724a",
+      "width": 1280,
+      "height": 720,
+      "alpha": false,
+      "status": "historical-demo-approval",
+      "evidence": "docs/VISUAL_DIRECTION_V2.md; commits 8b6d61e and 0b9b899 (demo scope)",
+      "generator": "existing project asset",
+      "model": null,
+      "generatedDate": null,
+      "promptJob": null,
+      "references": [],
+      "founderApprovalForNewAsset": null
+    },
+    {
+      "path": "public/journey-art/scenes/a01-evening-phone.jpg",
+      "sha256": "7c82d4ac3459a10aa5f90f2e6356309420f9ea704fd92103c19babc84a3f15b6",
+      "width": 1280,
+      "height": 720,
+      "alpha": false,
+      "status": "historical-demo-approval",
+      "evidence": "docs/VISUAL_DIRECTION_V2.md; commits 8b6d61e and 0b9b899 (demo scope)",
+      "generator": "existing project asset",
+      "model": null,
+      "generatedDate": null,
+      "promptJob": null,
+      "references": [],
+      "founderApprovalForNewAsset": null
+    },
+    {
+      "path": "public/journey-art/scenes/a01-evening-food.jpg",
+      "sha256": "d2c258a8c0f9dc8db6b41262294334fd121be408118b90232c1f09a0c032639c",
+      "width": 1280,
+      "height": 720,
+      "alpha": false,
+      "status": "historical-demo-approval",
+      "evidence": "docs/VISUAL_DIRECTION_V2.md; commits 8b6d61e and 0b9b899 (demo scope)",
+      "generator": "existing project asset",
+      "model": null,
+      "generatedDate": null,
+      "promptJob": null,
+      "references": [],
+      "founderApprovalForNewAsset": null
+    },
+    {
+      "path": "public/journey-art/staging/episode01/player-blink-v1.png",
+      "sha256": "4ff34166e538072da0a6ff5449674fc588d73aac4662b09c23e6dda446916dd1",
+      "width": 1278,
+      "height": 1230,
+      "alpha": true,
+      "status": "review-only",
+      "evidence": null,
+      "generator": "built-in image_gen reference edit",
+      "model": null,
+      "generatedDate": "2026-11-25",
+      "promptJob": "blink",
+      "references": [
+        {
+          "path": "public/journey-art/scenes/a01-room-rent-worry.jpg",
+          "sha256": "1bd7b65276fff2f8aaaea42ec87abae1fc720cd6f242a929d992f72c4222724a"
+        },
+        {
+          "path": "public/journey-art/characters/player-portrait.jpg",
+          "sha256": "94ae2c694eea32356f2cd9f7a42e3c95f485d73c444c7f86fe40bd7dbc385ebd"
+        }
+      ],
+      "founderApprovalForNewAsset": null
+    },
+    {
+      "path": "public/journey-art/staging/episode01/apartment-clean-v1.png",
+      "sha256": "7b955fa4588fc148afca9290a817efaac57ac760cfe3cb4dc73d9444a553a0f4",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "status": "review-only",
+      "evidence": null,
+      "generator": "built-in image_gen reference edit",
+      "model": null,
+      "generatedDate": "2026-11-25",
+      "promptJob": "apartment",
+      "references": [
+        {
+          "path": "public/journey-art/scenes/a01-room-rent-worry.jpg",
+          "sha256": "1bd7b65276fff2f8aaaea42ec87abae1fc720cd6f242a929d992f72c4222724a"
+        }
+      ],
+      "founderApprovalForNewAsset": null
+    },
+    {
+      "path": "public/journey-art/staging/episode01/pawn-v2.png",
+      "sha256": "5c841beea993aaad045bc0986b0110370f195fd717cf4d9f6280e0a59da40216",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "status": "review-only",
+      "evidence": null,
+      "generator": "built-in image_gen reference edit",
+      "model": null,
+      "generatedDate": "2026-11-25",
+      "promptJob": "pawn",
+      "references": [
+        {
+          "path": "public/journey-art/scenes/a01-room-rent-worry.jpg",
+          "sha256": "1bd7b65276fff2f8aaaea42ec87abae1fc720cd6f242a929d992f72c4222724a"
+        },
+        {
+          "path": "public/journey-art/characters/player-portrait.jpg",
+          "sha256": "94ae2c694eea32356f2cd9f7a42e3c95f485d73c444c7f86fe40bd7dbc385ebd"
+        }
+      ],
+      "founderApprovalForNewAsset": null
+    },
+    {
+      "path": "public/journey-art/staging/episode01/phone-v2.png",
+      "sha256": "d6abaf7e668b6d6858a6b1fa05d89e9b1907bbde2e331dceb9fcc35b3e1de8c6",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "status": "review-only",
+      "evidence": null,
+      "generator": "built-in image_gen reference edit",
+      "model": null,
+      "generatedDate": "2026-11-25",
+      "promptJob": "phoneV2",
+      "references": [
+        {
+          "path": "public/journey-art/scenes/a01-room-rent-worry.jpg",
+          "sha256": "1bd7b65276fff2f8aaaea42ec87abae1fc720cd6f242a929d992f72c4222724a"
+        },
+        {
+          "path": "public/journey-art/characters/player-portrait.jpg",
+          "sha256": "94ae2c694eea32356f2cd9f7a42e3c95f485d73c444c7f86fe40bd7dbc385ebd"
+        }
+      ],
+      "founderApprovalForNewAsset": null
+    },
+    {
+      "path": "public/journey-art/staging/episode01/food-v2.png",
+      "sha256": "00df2f6e5dfe7b4bad21552106f0091a3fbc5467061eebac38ef082f824a5023",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "status": "review-only",
+      "evidence": null,
+      "generator": "built-in image_gen reference edit",
+      "model": null,
+      "generatedDate": "2026-11-25",
+      "promptJob": "foodV2",
+      "references": [
+        {
+          "path": "public/journey-art/scenes/a01-room-rent-worry.jpg",
+          "sha256": "1bd7b65276fff2f8aaaea42ec87abae1fc720cd6f242a929d992f72c4222724a"
+        },
+        {
+          "path": "public/journey-art/characters/player-portrait.jpg",
+          "sha256": "94ae2c694eea32356f2cd9f7a42e3c95f485d73c444c7f86fe40bd7dbc385ebd"
+        }
+      ],
+      "founderApprovalForNewAsset": null
+    },
+    {
+      "path": "public/journey-art/staging/episode01/pawn-v3.png",
+      "sha256": "4d2d4075cf866a55407a71f42a4c39de044ea1021d1198a543060bda6df89e64",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "status": "review-only",
+      "evidence": null,
+      "generator": "built-in image_gen reference edit",
+      "model": null,
+      "generatedDate": "2026-11-25",
+      "promptJob": "pawnV3",
+      "references": [
+        {
+          "path": "public/journey-art/staging/episode01/pawn-v2.png",
+          "sha256": "5c841beea993aaad045bc0986b0110370f195fd717cf4d9f6280e0a59da40216"
+        },
+        {
+          "path": "public/journey-art/scenes/a01-room-rent-worry.jpg",
+          "sha256": "1bd7b65276fff2f8aaaea42ec87abae1fc720cd6f242a929d992f72c4222724a"
+        }
+      ],
+      "founderApprovalForNewAsset": null
+    }
+  ]
+}

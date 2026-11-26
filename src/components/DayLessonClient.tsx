@@ -299,7 +299,7 @@ export function DayLessonClient({ lesson }: { lesson: DayLesson }) {
             {lesson.day < 365 ? (
               <Link
                 href={`/learn/${lesson.day + 1}`}
-                className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm text-[var(--lime)]"
+                className="btn-inverse rounded-full px-4 py-2 text-sm font-semibold"
               >
                 Next day
               </Link>

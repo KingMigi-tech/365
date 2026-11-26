@@ -2,26 +2,24 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { applyLifeAction } from "@/domain/life/engine";
 import { formatMoneyMinor, netWorthPreview } from "@/domain/life/ledger";
 import { SCENARIO_PRESETS } from "@/domain/life/scenarios";
-import {
-  clearWorldState,
-  exportWorldJson,
-  importWorldJson,
-  startWorld,
-  updateWorldState,
-} from "@/domain/life/store";
+import { switchWorldScenario, updateWorldState } from "@/domain/life/store";
 import type { ScenarioId } from "@/domain/life/types";
 import { useWorldStore } from "@/domain/life/use-world-store";
+import { resolveScene } from "@/domain/life/visual/resolve";
+import { CinematicSceneFrame } from "@/components/world/visual/CinematicSceneFrame";
+import { PortraitFallback } from "@/components/world/visual/PortraitFallback";
+import { SavedLives } from "./SavedLives";
 
 export function WorldClient() {
+  const router = useRouter();
   const life = useWorldStore();
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [scenario, setScenario] = useState<ScenarioId>("ten_dollar_start");
-  const [backupText, setBackupText] = useState("");
-  const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const [scenario, setScenario] = useState<ScenarioId>("connected_lives");
 
   if (!life) {
     return (
@@ -76,14 +74,33 @@ export function WorldClient() {
           </label>
           <button
             type="button"
-            className="mt-4 rounded-full bg-[var(--ink)] px-5 py-2.5 text-sm font-semibold text-[var(--lime)]"
+            className="btn-inverse mt-4 rounded-full px-5 py-2.5 text-sm font-semibold"
             onClick={() => {
-              startWorld({ scenarioId: scenario, displayName: name || undefined, seed: 365010 });
-              setError(null);
+              try {
+                switchWorldScenario(scenario, { displayName: name || undefined, seed: 365010 });
+                setError(null);
+                if (scenario === "connected_lives") router.push("/world/episode");
+              } catch (e) { setError(e instanceof Error ? e.message : "Could not open this life."); }
             }}
           >
             Enter the fictional city
           </button>
+          {error && <p role="alert">{error}</p>}
+          <p className="mt-3 text-xs text-[var(--ink-soft)]">
+            Play:{" "}
+            <Link href="/world/episode" className="text-[var(--teal)] underline">
+              Episode 01
+            </Link>
+            {" · "}
+            <Link href="/world/demo" className="text-[var(--teal)] underline">
+              plate demo
+            </Link>
+            {" · "}
+            <Link href="/world/characters" className="text-[var(--teal)] underline">
+              characters
+            </Link>
+            .
+          </p>
         </section>
       </div>
     );
@@ -91,9 +108,18 @@ export function WorldClient() {
 
   const event = life.activeEvent;
   const nw = netWorthPreview(life.cashMinor, life.savingsMinor);
+  const scene = resolveScene(life);
 
   return (
     <div className="space-y-4 pb-8">
+      <SavedLives current={life.world.scenarioId} />
+      {life.narrative.activeStoryId === "A01" && (
+        <Link href="/world/episode" className="block rounded-2xl border border-[var(--teal)] bg-[var(--teal-deep)] p-6 text-white">
+          <span className="text-xs uppercase tracking-[.2em]">Continue Episode 01</span>
+          <h2 className="mt-2 font-[family-name:var(--font-fraunces)] text-3xl">The Last Hundred</h2>
+          <p className="mt-2">Return to the room. Your choices and your place in the story are saved.</p>
+        </Link>
+      )}
       <header className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--paper-elevated)] p-4">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--teal)]">
@@ -111,11 +137,12 @@ export function WorldClient() {
             Cash <span className="text-lg font-semibold">{formatMoneyMinor(life.cashMinor)}</span>
           </p>
           <p className="text-[var(--ink-soft)]">
-            Savings {formatMoneyMinor(life.savingsMinor)} · NW {formatMoneyMinor(nw)}
+            Savings {formatMoneyMinor(life.savingsMinor)} · Debt{" "}
+            {formatMoneyMinor(life.player.debtMinor)} · NW {formatMoneyMinor(nw - life.player.debtMinor)}
           </p>
           <p className="text-xs text-[var(--ink-soft)]">
-            Hours left today: {life.player.hoursAvailableToday} · Fuel index{" "}
-            {life.world.economicIndicators.fuelPriceIndex}
+            Hours {life.player.hoursAvailableToday} · Energy {life.player.energy} · Rep{" "}
+            {life.player.reputation} · Stories {life.player.completedStories.length}/5 playable
           </p>
         </div>
       </header>
@@ -133,6 +160,16 @@ export function WorldClient() {
           Next obligation (day {life.player.nextBillDay}): {life.player.nextBillLabel} — $
           {(life.player.nextBillAmountMinor / 100).toFixed(2)}
         </p>
+        {life.player.completedStories.length ? (
+          <p className="mt-2 text-xs text-[var(--teal)]">
+            Completed beats: {life.player.completedStories.join(", ")}
+            {life.narrative.activeStoryId
+              ? ` · Now: ${life.narrative.activeStoryId}`
+              : ""}
+          </p>
+        ) : life.narrative.activeStoryId ? (
+          <p className="mt-2 text-xs text-[var(--teal)]">Active story: {life.narrative.activeStoryId}</p>
+        ) : null}
       </section>
 
       <p className="text-xs text-[var(--success)]">
@@ -141,10 +178,10 @@ export function WorldClient() {
       </p>
 
       {life.lastExplanation ? (
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--ink)] p-4 text-[var(--paper)]">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--paper-elevated)] p-4 text-[var(--ink)]">
           <h2 className="font-[family-name:var(--font-fraunces)] text-lg">Why did this happen?</h2>
           <p className="mt-1 font-semibold">{life.lastExplanation.headline}</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[color-mix(in_oklab,var(--paper)_88%,transparent)]">
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--ink-soft)]">
             {life.lastExplanation.details.map((d) => (
               <li key={d}>{d}</li>
             ))}
@@ -158,6 +195,33 @@ export function WorldClient() {
             </p>
           ) : null}
         </section>
+      ) : null}
+
+      {scene?.imageSrc ? (
+        <CinematicSceneFrame
+          imageSrc={scene.imageSrc}
+          imageAlt={scene.caption}
+          hud={{
+            dayLabel: `World day ${life.world.simulatedDay}`,
+            cashLabel: formatMoneyMinor(life.cashMinor),
+            debtLabel:
+              life.player.debtMinor > 0
+                ? `Debt ${formatMoneyMinor(life.player.debtMinor)}`
+                : undefined,
+            caption: scene.caption,
+          }}
+        />
+      ) : scene ? (
+        <PortraitFallback
+          scene={scene}
+          dayLabel={`World day ${life.world.simulatedDay}`}
+          cashLabel={formatMoneyMinor(life.cashMinor)}
+          debtLabel={
+            life.player.debtMinor > 0
+              ? `Debt ${formatMoneyMinor(life.player.debtMinor)}`
+              : undefined
+          }
+        />
       ) : null}
 
       {event ? (
@@ -241,59 +305,6 @@ export function WorldClient() {
         </ul>
       </section>
 
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--paper-elevated)] p-4">
-        <h2 className="font-[family-name:var(--font-fraunces)] text-lg">Backup (world only)</h2>
-        <p className="mt-1 text-xs text-[var(--ink-soft)]">
-          Versioned JSON envelope <code>miguel365.world.backup</code>. Does not export Academy or Market
-          Lab.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="rounded-full border border-[var(--border)] px-4 py-2 text-sm"
-            onClick={() => {
-              try {
-                const json = exportWorldJson();
-                setBackupText(json);
-                void navigator.clipboard?.writeText(json);
-                setBackupMsg("Exported (copied when clipboard available).");
-              } catch (e) {
-                setBackupMsg(e instanceof Error ? e.message : "Export failed");
-              }
-            }}
-          >
-            Export life
-          </button>
-          <button
-            type="button"
-            className="rounded-full border border-[var(--border)] px-4 py-2 text-sm"
-            onClick={() => {
-              try {
-                importWorldJson(backupText, { overwrite: true });
-                setBackupMsg("Imported world backup.");
-                setError(null);
-              } catch (e) {
-                setBackupMsg(e instanceof Error ? e.message : "Import failed");
-              }
-            }}
-          >
-            Import overwrite
-          </button>
-        </div>
-        <textarea
-          className="mt-3 min-h-24 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 font-mono text-[11px]"
-          placeholder="Paste world backup JSON here to restore…"
-          value={backupText}
-          onChange={(e) => setBackupText(e.target.value)}
-          aria-label="World backup JSON"
-        />
-        {backupMsg ? (
-          <p className="mt-2 text-xs text-[var(--ink-soft)]" role="status">
-            {backupMsg}
-          </p>
-        ) : null}
-      </section>
-
       <div className="flex flex-wrap gap-2">
         <Link href="/lab" className="rounded-full border border-[var(--border)] px-4 py-2 text-sm">
           Market Lab
@@ -301,17 +312,9 @@ export function WorldClient() {
         <Link href="/" className="rounded-full border border-[var(--border)] px-4 py-2 text-sm">
           Today / Academy
         </Link>
-        <button
-          type="button"
-          className="rounded-full border border-[var(--danger)] px-4 py-2 text-sm text-[var(--danger)]"
-          onClick={() => {
-            if (confirm("Reset this fictional life? Academy progress is kept separate.")) {
-              clearWorldState();
-            }
-          }}
-        >
-          Reset life
-        </button>
+        <Link href="/settings" className="rounded-full border border-[var(--border)] px-4 py-2 text-sm">
+          Backup &amp; reset in Settings
+        </Link>
       </div>
     </div>
   );

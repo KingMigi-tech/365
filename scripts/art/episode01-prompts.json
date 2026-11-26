@@ -1,0 +1,28 @@
+{
+  "blink": {
+    "references": [
+      "public/journey-art/scenes/a01-room-rent-worry.jpg",
+      "public/journey-art/characters/player-portrait.jpg"
+    ],
+    "output": "public/journey-art/staging/episode01/player-blink-v1.png",
+    "transparent": true,
+    "prompt": "Use case: identity-preserve. Create a production REVIEW sprite sheet for a cinematic semi-realistic 2D narrative game, not approved final art. Input image 1 is the exact illustrated protagonist, wardrobe and warm-left/cool-right lighting reference; image 2 is supporting canonical face identity. Produce ONE transparent PNG sheet with precisely 2 columns and 2 rows of equally sized cells, no gaps, no text, no borders, all four cells same size. Each cell contains an identically positioned, same-scale waist-up cutout of the SAME seated illustrated man from input 1, olive LONG-SLEEVE crew-neck, rounded afro taper, neat beard/mustache, stud earring. No furniture, no background, alpha transparent. Keep shoulders and torso still, near-front 3/4 view, hands below frame. Four successive real eyelid/face animation drawings: top-left eyes fully open with worried downward gaze; top-right same pose eyes half closed; bottom-left same pose eyes fully naturally closed (actual eyelids drawn, not black patches); bottom-right eyes open with a very slight head turn to his right and softened brow, an attentive reaction. Head centers and body origins must match precisely between cells. No zooming or shifting torso or changing costume or identity. Full hair and shoulders within each cell with ample transparent margin. Natural anatomy, detailed painterly texture, reference face recognizable. Sheet will be sliced on exact halves. No shadows outside character, no letters or checkerboard painted into transparency."
+  },
+  "apartment": {
+    "references": [
+      "public/journey-art/scenes/a01-room-rent-worry.jpg"
+    ],
+    "output": "public/journey-art/staging/episode01/apartment-clean-v1.png",
+    "transparent": false,
+    "prompt": "Use case: precise-object-edit. Asset: clean background layer for the EXACT supplied apartment illustration, for review in The Journey Episode 01. Remove only the seated man and his chair, naturally reconstructing the wall/floor where he was. Keep the exact original 16:9 1280x720 composition, camera, apartment architecture, fridge on left, cupboard, peeling wallpaper, desk lamp at far left, table corner at bottom left with cup, wallet and phone, right window and same city skyline, all colors and painterly texture. Do not redesign or move furniture. Do not add people or objects or text. This is an inpainted clean plate for compositing a separate animated character later. No financial UI. Preserve all areas outside the removed person/chair as closely as possible."
+  },
+  "pawn": {
+    "references": [
+      "public/journey-art/scenes/a01-room-rent-worry.jpg",
+      "public/journey-art/characters/player-portrait.jpg"
+    ],
+    "output": "public/journey-art/staging/episode01/pawn-v2.png",
+    "transparent": false,
+    "prompt": "Use case: identity-preserve and precise-object-edit. Create a review version of Episode 01 pawn-radio consequence. Image 1 is the exact scene to EDIT, image 2 is supporting identity reference only. Keep image 1's apartment layout, fridge on left behind man, lamp far left, window far right, exact table, camera and framing, warm/cool lighting, texture. Keep the same protagonist's recognizable face, rounded afro/taper, stud, neat beard and LONG-SLEEVE olive crew-neck. Change only his acting: he has lowered his supporting hand onto the tabletop near the wallet, eyes looking at the empty tabletop, weary and regretful. The radio has been pawned: absolutely NO radio anywhere in the room, shelves, table or background. No groceries, no phone glow, no banknotes, no readable text or painted interface. No new objects. This is the very same room, same man, same long sleeves as the supplied opening, several moments later; do not restage or redesign. Painterly cinematic semi-realistic 2D. Wide 16:9."
+  }
+}

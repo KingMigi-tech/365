@@ -92,7 +92,7 @@ export function FeedbackPageClient() {
             className="rounded-2xl border border-[var(--border)] bg-[var(--paper-elevated)] p-4"
           >
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-[var(--lime)]">
+              <span className="btn-inverse rounded-full px-2 py-0.5 text-xs">
                 {e.findingCode}
               </span>
               <span className="text-[var(--ink-soft)]">{e.status}</span>

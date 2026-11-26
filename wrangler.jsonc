@@ -23,8 +23,8 @@
     "enabled": true
   },
   "vars": {
-    "NEXT_PUBLIC_APP_NAME": "Miguel 365",
-    "NEXT_PUBLIC_APP_VERSION": "0.1.0-phase1",
+    "NEXT_PUBLIC_APP_NAME": "The Journey",
+    "NEXT_PUBLIC_APP_VERSION": "0.3.3-narrative",
     "NEXT_PUBLIC_RELEASE_STATUS": "Deployed on Cloudflare Workers",
     "NEXT_PUBLIC_SITE_URL": "https://miguel-365.miguel365.workers.dev",
     "NEXTJS_ENV": "production"

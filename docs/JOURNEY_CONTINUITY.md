@@ -1,0 +1,34 @@
+# The Journey project continuity
+
+The Journey is an independent, global financial-life simulation. Work, entrepreneurship, savings, banking, debt, investing, taxes, housing, relationships, family responsibilities and economic shocks should interact in one fictional world. Players should be able to experience setbacks and recover through decisions that change what happens next. Academy and Market Lab remain complementary experiences with separate clocks and saves.
+
+## Where to start
+
+| Question | Reference |
+|---|---|
+| What is the product direction? | [Blueprint pointer](../THE_JOURNEY_MASTER_PRODUCT_BLUEPRINT.md), [Journey overview](JOURNEY.md), [weekly collaboration guide](WEEKLY_COLLAB.md) |
+| How do money, time and saving work? | [Life Engine](LIFE_ENGINE_DESIGN.md), [repository architecture](ARCHITECTURE.md) |
+| How do stories and choices connect? | [Narrative architecture](NARRATIVE_ARCHITECTURE.md), [50-story catalogue](STORY_CATALOGUE_50.md), [batch report](NARRATIVE_BATCH1_REPORT.md), [consequence matrix](CONSEQUENCE_MATRIX_BATCH1.md) |
+| How should the world look? | [Visual direction](VISUAL_DIRECTION_V2.md), [visual engine](VISUAL_ENGINE.md), [character and environment references](JOURNEY_VISUAL_CONTINUITY.md), [art provenance](../public/journey-art/LICENSE.md) |
+| Where are the companion experiences planned? | [Academy roadmap](ROADMAP.md), [Market Lab](MARKET_LAB.md) |
+
+Use story definitions and the Life Engine to check current behavior. Keep historical reports as dated records. This page carries the founder's November 24, 2026 priorities forward. Where older notes propose expanding directly into another story batch, follow the quality gate below.
+
+## Current implementation and next work
+
+26 November visual-default update: the founder requested "i dont want the text be the default but the story picture we did". `/world` now directly renders the cinematic EpisodePlayer in the full-screen shell. Existing legacy saves see a clearly labelled featured Last Hundred cover without any automatic save changes. The former dashboard and scenario manager are at `/world/records`, reached by Records & saved lives. Refresh stays on the visual route. Other scenarios retain their original gameplay under records; the cover does not claim their missing art has been produced. See [proof](EPISODE_PROOF.md).
+
+26 November update: Episode 01 and the normal-browser saved-lives switcher are deployed with founder authorization. See [deployment evidence](EPISODE_PROOF.md). `/world` now lets an existing player open Connected Lives, New Professional or The $10 Start while preserving each scenario's progress. Episode 01 also offers this entry for legacy saves; private browsing is no longer needed. Single-life backups remain compatible and export the active life only. Other scenarios still use their existing presentation and have not acquired cinematic art through this change.
+
+November 25 episode work: see [Episode 01 proof](EPISODE_PROOF.md) for the local full A01 player, state/persistence tests, art and motion review, and unresolved limitations. `/world/episode` now includes rent and closing choices; `/world/episode/review` contains unapproved reference edits and a real eyelid-frame proof. New art is not founder-approved and no deployment was performed. Preserve the exact dialogue cursor in world backups. The pre-existing pawn staging plate remains excluded from gameplay because its props conflict with the branch.
+
+The local-first `/world` includes the legacy $10 Start and New Professional scenarios and the Connected Lives chapter. Connected Lives has five playable stories: A01 The Last Hundred, A02 The Bus Pass Dilemma, B01 The Warehouse Offer, C01 The Side Stall and D01 The First Virtual Share. The other 45 stories are catalogue entries. The world has a ledger, story flags, scheduled events and versioned backup and restore. The polished A01 cinematic demo has recorded founder approval. Gameplay renders the opening, phone and food plates from story state and uses a portrait fallback on bound beats without plates.
+
+1. Resolve the reported GitHub CI typecheck failure in a clean checkout. The workflow runs typecheck before build and the package script runs `tsc --noEmit`. Capture the failing output, check whether generated Next.js route types are available at that step, and verify the fix in the workflow order.
+2. Confirm the character and location references and record asset-specific approvals. Complete the A01 gameplay art coverage, starting with the pawn outcome and then the closing beats. Review the existing choices and obligations before altering their presentation.
+3. Play every reachable A01 path. Check that phone credit, food and pawning change both the ledger and the room as intended. Verify rent and loan outcomes against the recorded obligations, including the loan's $40 draw and $55 repayment due in seven days. Refresh, restore from a backup and advance into follow-on stories. Confirm the same consequences, opportunities and visual state survive.
+4. Review all five playable stories before opening another batch. Verify distinct outcomes, story reachability, correct obligations, repeat-action protection and unchanged Academy and Market Lab progress.
+
+## How to carry work forward
+
+Before implementing a substantial change, inspect the relevant source and explain its current behavior, the problem and the smallest testable change. Document decisions where future contributors will look for them. Preserve existing saves and explain why when revising an earlier decision. Run relevant automated checks and verify visual flows on desktop and mobile. Record which behavior was implemented and tested, which art received explicit founder approval, and which version was deployed if authorized.

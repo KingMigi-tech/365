@@ -160,7 +160,7 @@ export function ProductFeedbackForm({
       </label>
       <button
         type="submit"
-        className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-semibold text-[var(--lime)]"
+        className="rounded-full btn-inverse rounded-full px-4 py-2 text-sm font-semibold"
       >
         Log finding
       </button>

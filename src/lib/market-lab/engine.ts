@@ -197,6 +197,28 @@ export function generateScenario(
   return { meta: { ...meta, engineVersion: ENGINE_VERSION }, candles, news, regimes };
 }
 
+/** Build a forming (partial) candle from the seeded intraday path — for live tape UI. */
+export function formingCandleFromPath(base: Candle, tickIndex: number): Candle {
+  if (!base.path.length) return base;
+  const end = Math.min(Math.max(0, tickIndex), base.path.length - 1);
+  const slice = base.path.slice(0, end + 1);
+  const prices = slice.map((p) => p.priceCents);
+  const open = prices[0]!;
+  const close = prices[prices.length - 1]!;
+  const high = Math.max(...prices);
+  const low = Math.min(...prices);
+  const progress = (end + 1) / base.path.length;
+  return {
+    ...base,
+    openCents: open,
+    highCents: high,
+    lowCents: low,
+    closeCents: close,
+    volume: Math.max(1, Math.round(base.volume * progress)),
+    path: slice,
+  };
+}
+
 /** Learner-facing slice — never expose future candles, news, or regimes. */
 export function visibleScenario(state: MarketLabState) {
   const end = Math.max(0, state.revealedSession);

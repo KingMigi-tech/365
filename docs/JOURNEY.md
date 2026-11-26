@@ -23,10 +23,11 @@ Vision: every real-world money arena the rich use — work, business, markets, b
 | Academy / 365 | Mastery unlocks (existing curriculum) |
 | Simulated world day | Only `applyLifeAction` / Continue Day |
 
+## Narrative (batch 1)
+
+- Catalogue of 50 + 5 playable Connected Lives stories — see `docs/NARRATIVE_BATCH1_REPORT.md`
+- **Not deployed** until founder playtest approval
+
 ## Next vertical slices
 
-1. Days 4–10 events + bill settlement polish  
-2. Simple business stub metrics  
-3. Fictional tax day with transparent calc  
-4. Wire Academy concept links from explanations  
-5. Optional Market Lab training account flag (isolated from life cash)  
+Follow the [current Journey priorities](JOURNEY_CONTINUITY.md#current-implementation-and-next-work). Review the five existing Connected Lives stories before expanding. Legacy event and bill-settlement polish, fictional tax day, Academy concept links and an optional isolated Market Lab training flag remain future ideas.
