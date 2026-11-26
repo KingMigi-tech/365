@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import { applyLifeAction } from "@/domain/life/engine";
 import { formatMoneyMinor, netWorthPreview } from "@/domain/life/ledger";
 import { SCENARIO_PRESETS } from "@/domain/life/scenarios";
-import { startWorld, updateWorldState } from "@/domain/life/store";
+import { switchWorldScenario, updateWorldState } from "@/domain/life/store";
 import type { ScenarioId } from "@/domain/life/types";
 import { useWorldStore } from "@/domain/life/use-world-store";
 import { resolveScene } from "@/domain/life/visual/resolve";
 import { CinematicSceneFrame } from "@/components/world/visual/CinematicSceneFrame";
 import { PortraitFallback } from "@/components/world/visual/PortraitFallback";
+import { SavedLives } from "./SavedLives";
 
 export function WorldClient() {
   const router = useRouter();
@@ -75,13 +76,16 @@ export function WorldClient() {
             type="button"
             className="btn-inverse mt-4 rounded-full px-5 py-2.5 text-sm font-semibold"
             onClick={() => {
-              startWorld({ scenarioId: scenario, displayName: name || undefined, seed: 365010 });
-              setError(null);
-              if (scenario === "connected_lives") router.push("/world/episode");
+              try {
+                switchWorldScenario(scenario, { displayName: name || undefined, seed: 365010 });
+                setError(null);
+                if (scenario === "connected_lives") router.push("/world/episode");
+              } catch (e) { setError(e instanceof Error ? e.message : "Could not open this life."); }
             }}
           >
             Enter the fictional city
           </button>
+          {error && <p role="alert">{error}</p>}
           <p className="mt-3 text-xs text-[var(--ink-soft)]">
             Play:{" "}
             <Link href="/world/episode" className="text-[var(--teal)] underline">
@@ -108,6 +112,7 @@ export function WorldClient() {
 
   return (
     <div className="space-y-4 pb-8">
+      <SavedLives current={life.world.scenarioId} />
       {life.narrative.activeStoryId === "A01" && (
         <Link href="/world/episode" className="block rounded-2xl border border-[var(--teal)] bg-[var(--teal-deep)] p-6 text-white">
           <span className="text-xs uppercase tracking-[.2em]">Continue Episode 01</span>

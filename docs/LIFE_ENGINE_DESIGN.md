@@ -42,6 +42,10 @@ Closing the browser never advances world day.
 
 Import validates version, seed, ledger array, integer cash. Does not touch Academy or Market Lab keys.
 
+## Saved lives (26 November 2026)
+
+The active life still uses `miguel365.world.v1`. Explicit scenario switching archives its raw save at `miguel365.world.v1.slot.<scenarioId>` before activating the requested scenario's saved state, or creating its initial engine state. Both writes must succeed before the UI navigates. If the second write fails, the active state remains intact and the archive is an additional recovery copy. Corrupt active or target saves block switching. Clearing the active life also clears its archive, preventing accidental resurrection. Existing single-life backup exports/imports remain compatible and apply to the active life only. Inactive slots are device-local; export each life separately for off-device recovery.
+
 ## UI surface
 
 `/world` — scenario select → story card → consequences → ledger → export/import/reset.

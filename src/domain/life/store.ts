@@ -72,9 +72,39 @@ export function writeWorldState(state: LifeState) {
 }
 
 export function clearWorldState() {
+  const scenario = readWorldState()?.world.scenarioId;
+  if (isBrowser() && scenario) localStorage.removeItem(worldSlotKey(scenario));
   cached = null;
   if (isBrowser()) localStorage.removeItem(WORLD_STORE_KEY);
   emit();
+}
+
+export function worldSlotKey(scenarioId: ScenarioId) {
+  return `${WORLD_STORE_KEY}.slot.${scenarioId}`;
+}
+
+/** Archive before switching: a failed write leaves the active save recoverable. */
+export function switchWorldScenario(scenarioId: ScenarioId, options: { displayName?: string; seed?: number } = {}) {
+  if (!isBrowser()) throw new Error("Open your saved lives in a browser.");
+  const raw = localStorage.getItem(WORLD_STORE_KEY);
+  const current = raw ? parseWorldBackupJson(raw) : null;
+  if (current && !current.ok) throw new Error("Your current save needs recovery in Settings before switching lives.");
+  if (current?.ok && current.life.world.scenarioId === scenarioId) {
+    cached = current.life;
+    emit();
+    return current.life;
+  }
+  const targetRaw = localStorage.getItem(worldSlotKey(scenarioId));
+  const target = targetRaw ? parseWorldBackupJson(targetRaw) : null;
+  if (target && (!target.ok || target.life.world.scenarioId !== scenarioId)) {
+    throw new Error("This saved life needs recovery. It has not been replaced.");
+  }
+  const next = target?.ok ? target.life : withActiveEvent(createInitialLifeState({
+    scenarioId, seed: options.seed ?? Math.floor(Math.random() * 1_000_000) + 1, displayName: options.displayName,
+  }));
+  if (current?.ok) localStorage.setItem(worldSlotKey(current.life.world.scenarioId), raw!);
+  writeWorldState(next);
+  return next;
 }
 
 export function startWorld(args: {

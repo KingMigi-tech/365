@@ -4,10 +4,11 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import Link from "next/link";
 import { formatMoneyMinor } from "@/domain/life/ledger";
 import { advanceEpisode, chooseEpisode, episodePosition, OPENING_ART } from "@/domain/life/episode/ep01";
-import { exportWorldJson, readWorldState, startWorld, updateWorldState } from "@/domain/life/store";
+import { exportWorldJson, readWorldState, switchWorldScenario, updateWorldState } from "@/domain/life/store";
 import { useWorldStore } from "@/domain/life/use-world-store";
 import { WORLD_STORE_KEY, type LifeState } from "@/domain/life/types";
 import { EpisodeStage } from "./EpisodeStage";
+import { SavedLives } from "../SavedLives";
 import "./episode.css";
 
 const subscribeReady = () => () => {};
@@ -98,7 +99,7 @@ export function EpisodePlayer() {
     try {
       // Never reset a legacy, corrupt, or concurrently created save by entering a route.
       if (readWorldState() || localStorage.getItem(WORLD_STORE_KEY)) throw new Error("A Journey save already exists. Open Life or backup settings to manage it.");
-      startWorld({ scenarioId: "connected_lives", displayName: "Player" });
+      switchWorldScenario("connected_lives", { displayName: "Player" });
       setError(null);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not start the episode."); }
   }
@@ -136,6 +137,7 @@ export function EpisodePlayer() {
         <Link href="/world/episode/review">Storyboard & motion review</Link>
       </div> : !beat ? <div className="episode-title">
         <h1>Your life is saved.</h1><p>Episode 01 belongs to Connected Lives. Your existing story is still here.</p>
+        <SavedLives current={life.world.scenarioId} />
         <Link className="episode-primary" href="/world">Return to your life</Link><Link href="/world/episode/review">View the episode storyboard</Link>
       </div> : beat.kind === "end" ? <div className="episode-title">
         <p className="episode-eyebrow">EPISODE COMPLETE</p><h1>The Last Hundred</h1><p>What you chose stays with you.</p>

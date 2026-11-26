@@ -4,6 +4,18 @@
 
 ## Play and review
 
+### Normal browser access — 26 November 2026
+
+The founder requested "i want it working for everything not just incognito". Life now offers a Your lives switcher for Connected Lives, New Professional and The $10 Start. Entering Episode 01 with a legacy save offers Play The Last Hundred. Switching first preserves the departing save, then starts or resumes the selected scenario. Existing saves retain their original active storage key and backup format; inactive lives use scenario-specific slots. Export in Settings still exports the active life only: switch to each life to back it up. This is browser-local persistence, not cross-device sync or cinematic artwork for the other stories.
+
+Validation: 102 unit tests, lint and production build passed. Desktop and mobile browser tests started with a New Professional save, played a phone consequence, restored the original life exactly, then resumed the episode exactly after refresh. Storage failure and corrupt-save cases are covered. Deployment recorded below when complete.
+
+### Deployment — 26 November 2026
+
+The founder authorized publication with "proceed" after discussing publishing the episode branch. Deployed commit `105d4777885448f3b34c419181c237bae189a34b` to the configured Cloudflare Worker `miguel-365`, version `10916b7f-56ec-4da2-867b-f23cde07c266`. Live player: https://miguel-365.miguel365.workers.dev/world/episode . No merge to main was performed. This deployment authorization does not approve new artwork.
+
+`node scripts/verify-episode-deployment.mjs` passed against the live site at desktop (1440px) and mobile (390px) widths: HTTP 200, begin episode, phone choice, $85 remaining, consequence preserved after refresh, artwork loaded, zero browser page errors. Checks used fresh browser contexts. Existing New Professional saves still use the legacy Life interface; a private window allows trying Episode 01 without replacing them.
+
 - `/world/episode`: complete A01 engine playthrough, including rent and sleep/scout decisions.
 - `/world/episode/review`: visual storyboard, new pawn revision, independently layered blink/rain proof, manual frame inspection.
 - [Audit](EPISODE_PLAYER_AUDIT.md), [art workflow](EPISODE_ART_WORKFLOW.md), [animation decision](EPISODE_ANIMATION_WORKFLOW.md), [asset list](EPISODE_ASSET_REQUIREMENTS.md).
