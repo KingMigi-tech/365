@@ -116,7 +116,13 @@ export function EpisodePlayer() {
   }
 
   return <div className="episode-player" data-testid="episode-player" data-beat={beat?.id ?? "title"} data-motion={motion}>
-    <EpisodeStage imageSrc={beat?.imageSrc ?? OPENING_ART} framing={beat?.framing} motion={motion && !booksOpen} />
+    <EpisodeStage
+      imageSrc={beat?.imageSrc ?? OPENING_ART}
+      framing={beat?.framing}
+      motion={motion && !booksOpen}
+      artKey={beat?.artKey ?? "opening"}
+      windowLayout={beat?.windowLayout}
+    />
     <header className="episode-header">
       <Link href="/world" className="episode-brand">The Journey<span>CONNECTED LIVES</span></Link>
       <nav aria-label="Episode controls">
@@ -162,7 +168,6 @@ export function EpisodePlayer() {
           })}</div>
         </> : line && <Dialogue key={`${beat.id}:${position!.lineIndex}`} text={line.text} instant={!motion || booksOpen} onAdvance={() => act(advanceEpisode)} nextRef={nextRef} />}
       </>}
-      {beat?.artNote && <p className="episode-art-note">{beat.artNote}</p>}
     </section>
     <footer className="episode-footer">
       <span>{life ? error ? "Save needs attention" : "Progress saved on this device" : "A story shaped by your choices"}</span>

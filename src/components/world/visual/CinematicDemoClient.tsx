@@ -18,13 +18,13 @@ const PLATES: Record<
     rain: true,
   },
   phone: {
-    src: "/journey-art/scenes/a01-evening-phone.jpg",
+    src: "/journey-art/scenes/a01-evening-phone-v2.jpg",
     caption:
       "You topped up the phone. Reachable for work — kitchen still bare, rent note still on the fridge.",
     cash: 85,
   },
   food: {
-    src: "/journey-art/scenes/a01-evening-food.jpg",
+    src: "/journey-art/scenes/a01-evening-food-v2.jpg",
     caption:
       "You bought staples. Energy back — phone still dark. Different room state, same person.",
     cash: 78,

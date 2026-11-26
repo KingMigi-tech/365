@@ -35,7 +35,7 @@ export const SCENE_BINDINGS: SceneBinding[] = [
     expression: "relieved",
     priority: 20,
     caption: "Same room — phone topped up; kitchen still bare.",
-    imageSrc: "/journey-art/scenes/a01-evening-phone.jpg",
+    imageSrc: "/journey-art/scenes/a01-evening-phone-v2.jpg",
     layers: [
       { layerId: "base_room" },
       { layerId: "kitchen_empty" },
@@ -54,7 +54,7 @@ export const SCENE_BINDINGS: SceneBinding[] = [
     expression: "relieved",
     priority: 20,
     caption: "Same room — staples on the counter; phone still dark.",
-    imageSrc: "/journey-art/scenes/a01-evening-food.jpg",
+    imageSrc: "/journey-art/scenes/a01-evening-food-v2.jpg",
     layers: [
       { layerId: "base_room" },
       { layerId: "kitchen_stocked" },
@@ -73,7 +73,7 @@ export const SCENE_BINDINGS: SceneBinding[] = [
     expression: "tired",
     priority: 20,
     caption: "Same room — radio gone for cash; phone still dark.",
-    // Existing pawn plate is unapproved and still depicts a radio. Review only.
+    imageSrc: "/journey-art/scenes/a01-evening-pawn-v3.jpg",
     layers: [
       { layerId: "base_room" },
       { layerId: "kitchen_empty" },

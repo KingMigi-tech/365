@@ -82,6 +82,16 @@ describe("Journey Visual Engine resolve", () => {
     expect(scene.characterId).toBe("player_default");
     expect(scene.activeLayers).toContain("radio_gone");
     expect(scene.activeLayers).not.toContain("radio_present");
+    expect(scene.imageSrc).toBe("/journey-art/scenes/a01-evening-pawn-v3.jpg");
+  });
+
+  it("evening plates follow approved phone/food/pawn derivatives", () => {
+    const phone = resolveScene(choose(startA01(), "a01_keep_phone", "art-phone"))!;
+    const food = resolveScene(choose(startA01(), "a01_food_first", "art-food"))!;
+    const pawn = resolveScene(choose(startA01(), "a01_pawn_radio", "art-pawn"))!;
+    expect(phone.imageSrc).toBe("/journey-art/scenes/a01-evening-phone-v2.jpg");
+    expect(food.imageSrc).toBe("/journey-art/scenes/a01-evening-food-v2.jpg");
+    expect(pawn.imageSrc).toBe("/journey-art/scenes/a01-evening-pawn-v3.jpg");
   });
 
   it("close node layers follow saved flags (phone + food mutually exclusive props)", () => {
@@ -117,12 +127,13 @@ describe("Journey Visual Engine resolve", () => {
     }
   });
 
-  it("only the historically approved A01 demo plates are used in gameplay", () => {
+  it("only founder-approved A01 plates are wired for gameplay", () => {
     const plated = SCENE_BINDINGS.filter((b) => b.imageSrc).map((b) => b.id);
     expect(plated).toEqual([
       "A01.open.baseline",
       "A01.evening.phone",
       "A01.evening.food",
+      "A01.evening.pawn",
     ]);
   });
 

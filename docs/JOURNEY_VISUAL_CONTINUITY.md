@@ -19,7 +19,7 @@ The current registry uses the portrait for the existing protagonist role. Limit 
 
 | Location ID | Reference | Continuity and gaps |
 |---|---|---|
-| `room_share_evening` | `scenes/a01-room-rent-worry.jpg` is the locked opening reference. The phone and food plates are in the same directory. | Match the opening plate's layout and camera perspective, worn wallpaper, thrift furniture, warm desk lamp and cool window light. Phone credit lights the phone, food adds staples, and the pawn path removes the radio. Pawn and close beats currently have state bindings and use a portrait fallback. |
+| `room_share_evening` | `scenes/a01-room-rent-worry.jpg` is the locked opening reference. Runtime derivatives `a01-evening-phone-v2.jpg`, `a01-evening-food-v2.jpg` and `a01-evening-pawn-v3.jpg` are founder-approved (26 Nov 2026) from staging masters phone-v2, food-v2 and pawn-v3. | Match the opening plate's layout and camera perspective, worn wallpaper, thrift furniture, warm desk lamp and cool window light. Phone credit lights the phone, food adds staples, and the pawn path removes the radio with a lowered-hand pose. See [approval record](EPISODE_01_ART_APPROVAL.md). |
 | `bus_turnstile_morning` | A02 bindings in the [scene catalogue](../src/domain/life/visual/catalogue.ts). | The fare gate, bus and walking path reflect transit choices. Work props reflect the work taken. An illustrated location reference and consistent camera framing are still needed. |
 
 Follow the saved story node and flags when selecting variants. Reuse the established room and composition when changing individual props, expressions or lighting. Keep cash, debt and choices in the interface outside the illustration.

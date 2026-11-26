@@ -10,4 +10,4 @@ Read [the workflow](../../docs/EPISODE_ART_WORKFLOW.md). These tools make no net
 
 Generation in this session used the available built-in image tool, not a browser API. For a later explicitly selected CLI/API workflow, follow the installed imagegen skill and configure `OPENAI_API_KEY` locally. No generation happens when a player loads a scene.
 
-Promotion is a reviewed code change after asset-specific founder approval. A generated file, successful test or manifest status is not founder approval.
+Promotion is a reviewed code change after asset-specific founder approval. A generated file, successful test or manifest status is not founder approval. Runtime derivatives require `status: runtime-derivative` linked to a `founder-approved-gameplay` master hash; see [approval record](../../docs/EPISODE_01_ART_APPROVAL.md).

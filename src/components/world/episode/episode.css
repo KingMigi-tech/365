@@ -5,7 +5,7 @@
 .episode-player :is(button,a,summary):focus-visible { outline:2px solid #ffe3ad; outline-offset:5px; }
 .episode-stage { position:absolute; inset:0; z-index:-2; overflow:hidden; }
 .episode-shot { position:absolute; inset:0; animation:episode-shot-in .7s ease-out both; }
-.episode-painting { object-fit:cover; object-position:55% 38%; }
+.episode-painting { object-fit:cover; object-position:52% 40%; }
 .episode-shot--reaction { transform:scale(1.13); transform-origin:55% 32%; }
 .episode-shot--phone { transform:scale(1.04); }
 .episode-shade { position:absolute; inset:0; background:linear-gradient(180deg,rgba(4,9,11,.8),transparent 27%,rgba(4,9,11,.1) 45%,rgba(4,9,11,.9) 78%,#060d10),linear-gradient(90deg,rgba(4,9,11,.2),transparent 50%); }
@@ -81,9 +81,8 @@
   .episode-story--choices { padding-top:180px; }
   .episode-stage { bottom:auto; height:100svh; }
   .episode-shot { top:180px; bottom:auto; aspect-ratio:16/9; }
-  .episode-painting { object-position:56% 30%; }
+  .episode-painting { object-position:48% 36%; }
   .episode-shade { background:none; }
-  .episode-window { right:0; width:15%; }
   .episode-player[data-beat="title"] .episode-story { padding-top:260px; }
   .episode-dialogue { min-height:130px; font-size:24px; }
   .episode-choices { grid-template-columns:1fr; gap:9px; }

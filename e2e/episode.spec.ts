@@ -29,7 +29,10 @@ for (const branch of [
     await page.reload();
     await expect(page.getByTestId("episode-player")).toHaveAttribute("data-beat", "consequence");
     const sceneImage = page.locator(".episode-stage img");
-    await expect(sceneImage).toHaveAttribute("src", new RegExp(branch.name === "pawn" ? "room-rent-worry" : `evening-${branch.name}`));
+    await expect(sceneImage).toHaveAttribute("src", new RegExp(
+      branch.name === "phone" ? "evening-phone-v2" : branch.name === "food" ? "evening-food-v2" : "evening-pawn-v3",
+    ));
+    await expect(page.locator(".episode-stage")).toHaveAttribute("data-art-key", branch.name);
     await expect.poll(() => sceneImage.evaluate((e) => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0)).toBe(true);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `docs/episode01-proof/${info.project.name}-${branch.name}.png`, fullPage: true });

@@ -78,10 +78,27 @@ describe("Episode 01 engine-backed playthrough", () => {
     expect(episodeBeats(withActiveEvent(createInitialLifeState({ scenarioId: "new_professional", seed: 2 })))).toEqual([]);
     expect(() => chooseEpisode(start(), "a01_keep_phone", "a01_open")).toThrow(/moved on/);
   });
-  it("uses available approved plates and explicitly reports the pawn art gap", () => {
-    for (const src of Object.values(EPISODE_ART)) expect(existsSync(path.join(process.cwd(), "public", src))).toBe(true);
-    const pawn = chooseEpisode(advanceEpisode(start(), true), "a01_pawn_radio", "a01_open");
-    expect(episodePosition(pawn).beat.artNote).toMatch(/pending review/);
-    expect(episodePosition(pawn).beat.imageSrc).not.toContain("pawn");
+  it("maps each first choice to its founder-approved consequence plate from engine state", () => {
+    for (const src of Object.values(EPISODE_ART)) expect(existsSync(path.join(process.cwd(), "public", src.slice(1)))).toBe(true);
+    const expected = {
+      a01_keep_phone: { path: "phone", src: EPISODE_ART.phone },
+      a01_food_first: { path: "food", src: EPISODE_ART.food },
+      a01_pawn_radio: { path: "pawn", src: EPISODE_ART.pawn },
+    } as const;
+    for (const [choiceId, want] of Object.entries(expected)) {
+      const state = chooseEpisode(advanceEpisode(start(), true), choiceId, "a01_open");
+      const beat = episodePosition(state).beat;
+      expect(state.player.storyFlags.a01_path).toBe(want.path);
+      expect(beat.imageSrc).toBe(want.src);
+      expect(beat.artKey).toBe(want.path);
+      const restored = parseWorldBackupJson(exportWorldJson(state));
+      expect(restored.ok).toBe(true);
+      if (restored.ok) {
+        expect(episodePosition(restored.life).beat.imageSrc).toBe(want.src);
+        expect(restored.life.cashMinor).toBe(state.cashMinor);
+        expect(restored.life.history).toEqual(state.history);
+      }
+      expect(chooseEpisode(state, choiceId, "a01_open")).toBe(state);
+    }
   });
 });
