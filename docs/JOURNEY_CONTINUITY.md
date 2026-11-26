@@ -12,12 +12,15 @@ The Journey is an independent, global financial-life simulation. Work, entrepren
 | How should the world look? | [Visual direction](VISUAL_DIRECTION_V2.md), [visual engine](VISUAL_ENGINE.md), [character and environment references](JOURNEY_VISUAL_CONTINUITY.md), [art provenance](../public/journey-art/LICENSE.md) |
 | Where are the companion experiences planned? | [Academy roadmap](ROADMAP.md), [Market Lab](MARKET_LAB.md) |
 | Where is the offline AI mentor foundation? | [Architecture and roadmap](AI_MENTOR_ARCHITECTURE.md), [Stage B usage and handoff](AI_MENTOR_FOUNDATION.md) |
+| Where is the Stage C online-capability prototype? | [Architecture review, mocked integration and activation gates](AI_MENTOR_STAGE_C.md), [local teaching endpoint and free-category pilot](AI_MENTOR_LIVE_TEST.md) |
 
 Use story definitions and the Life Engine to check current behavior. Keep historical reports as dated records. This page carries the founder's November 24, 2026 priorities forward. Where older notes propose expanding directly into another story batch, follow the quality gate below.
 
 ## Current implementation and next work
 
-26 November AI mentor Stage B: offline extractive tutor library lives on `feat/journey-ai-foundation` under `src/lib/mentor` with architecture and usage docs. No UI, API, credentials, save-format change, merge or deploy. Re-verified locally: mentor 34/34, full unit suite 136/136, typecheck, lint and production build. Next AI gate is Stage C founder/educator content review before any tutor UI or paid provider. Parallel visual work below remains independent.
+26 November AI mentor Stage C follow-on: `feat/mentor-stage-c` adds mocked APInex adapter, knowledge-revision planner, web-evidence contract, and a local-only `POST /api/mentor/teach` generative teaching pilot (production `NODE_ENV` always disabled). Re-verified: 154 unit tests, typecheck, lint, build. Live free-category calls stay on loopback per [live test guide](AI_MENTOR_LIVE_TEST.md). No merge/deploy of Stage C until founder authorizes. Content remain authored-not-reviewed; `MENTOR_APPROVED_LESSONS` is an operator allowlist only.
+
+26 November AI mentor Stage B: offline extractive tutor library merged via PR #4 under `src/lib/mentor` with architecture and usage docs. Parallel visual work below remains independent.
 
 26 November visual-default update: the founder requested "i dont want the text be the default but the story picture we did". `/world` now directly renders the cinematic EpisodePlayer in the full-screen shell. Existing legacy saves see a clearly labelled featured Last Hundred cover without any automatic save changes. The former dashboard and scenario manager are at `/world/records`, reached by Records & saved lives. Refresh stays on the visual route. Other scenarios retain their original gameplay under records; the cover does not claim their missing art has been produced. See [proof](EPISODE_PROOF.md).
 
