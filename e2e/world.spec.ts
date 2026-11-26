@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.describe("The Journey /world slice", () => {
   test("start $10 life, make a choice, persist after refresh", async ({ page }) => {
-    await page.goto("/world");
+    await page.goto("/world/records");
     await expect(page.getByRole("heading", { name: /Live a life/i })).toBeVisible();
     await page.getByRole("button", { name: /The \$10 Start/i }).click();
     await page.getByRole("button", { name: /Enter the fictional city/i }).click();

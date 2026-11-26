@@ -23,7 +23,7 @@ export function AppShell({
 }) {
   const pathname = usePathname();
 
-  if (pathname.startsWith("/world/episode")) {
+  if (pathname === "/world" || pathname.startsWith("/world/episode")) {
     return <main id="main-content">{children}</main>;
   }
 

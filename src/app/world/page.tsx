@@ -1,5 +1,5 @@
-import { WorldClient } from "@/components/world/WorldClient";
+import { EpisodePlayer } from "@/components/world/episode/EpisodePlayer";
 
 export default function WorldPage() {
-  return <WorldClient />;
+  return <EpisodePlayer />;
 }

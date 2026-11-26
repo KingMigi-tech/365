@@ -8,7 +8,6 @@ import { exportWorldJson, readWorldState, switchWorldScenario, updateWorldState 
 import { useWorldStore } from "@/domain/life/use-world-store";
 import { WORLD_STORE_KEY, type LifeState } from "@/domain/life/types";
 import { EpisodeStage } from "./EpisodeStage";
-import { SavedLives } from "../SavedLives";
 import "./episode.css";
 
 const subscribeReady = () => () => {};
@@ -111,6 +110,11 @@ export function EpisodePlayer() {
     } catch (e) { setError(e instanceof Error ? e.message : "Could not export save."); }
   }
 
+  function playFeaturedStory() {
+    try { switchWorldScenario("connected_lives"); setError(null); }
+    catch (e) { setError(e instanceof Error ? e.message : "Could not open the story."); }
+  }
+
   return <div className="episode-player" data-testid="episode-player" data-beat={beat?.id ?? "title"} data-motion={motion}>
     <EpisodeStage imageSrc={beat?.imageSrc ?? OPENING_ART} framing={beat?.framing} motion={motion && !booksOpen} />
     <header className="episode-header">
@@ -120,7 +124,8 @@ export function EpisodePlayer() {
           {systemReduced ? "Reduced motion" : pausedMotion ? "Resume motion" : "Pause motion"}
         </button>
         {life && <button ref={booksButton} aria-haspopup="dialog" onClick={() => { dialog.current?.showModal(); setBooksOpen(true); }}>Records</button>}
-        <Link href="/world">Save & exit</Link>
+        <Link href="/world/records">Records &amp; saved lives</Link>
+        <Link href="/">Save &amp; exit</Link>
       </nav>
     </header>
     <div className="episode-scene-heading">
@@ -136,12 +141,15 @@ export function EpisodePlayer() {
         <button className="episode-primary" onClick={begin}>Begin episode</button>
         <Link href="/world/episode/review">Storyboard & motion review</Link>
       </div> : !beat ? <div className="episode-title">
-        <h1>Your life is saved.</h1><p>Episode 01 belongs to Connected Lives. Your existing story is still here.</p>
-        <SavedLives current={life.world.scenarioId} />
-        <Link className="episode-primary" href="/world">Return to your life</Link><Link href="/world/episode/review">View the episode storyboard</Link>
+        <p className="episode-eyebrow">FEATURED STORY · CONNECTED LIVES</p>
+        <h1>The Last<br />Hundred</h1>
+        <p>One room. Three ways through.</p>
+        <button className="episode-primary" onClick={playFeaturedStory}>Play The Last Hundred</button>
+        <Link href="/world/records">Return to your saved life</Link>
+        <p className="episode-save-note">Your life is saved.</p>
       </div> : beat.kind === "end" ? <div className="episode-title">
         <p className="episode-eyebrow">EPISODE COMPLETE</p><h1>The Last Hundred</h1><p>What you chose stays with you.</p>
-        <Link className="episode-primary" href="/world">Continue your life</Link><button onClick={downloadSave}>Download save</button>
+        <Link className="episode-primary" href="/world/records">Continue your life</Link><button onClick={downloadSave}>Download save</button>
       </div> : <>
         <div className="episode-beat-heading"><p className="episode-eyebrow">{line?.speaker ?? "YOUR CHOICE"}</p><span>{String(beat.scene).padStart(2, "0")} / 05</span></div>
         {beat.kind === "choice" ? <>

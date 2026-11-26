@@ -4,6 +4,12 @@
 
 ## Play and review
 
+### Visual Life default — 26 November 2026
+
+Founder instruction: "i dont want the text be the default but the story picture we did". Life navigation and `/world` now open the cinematic player itself. New players see the opening artwork and Begin episode. Existing A01 players resume their scene. Legacy players see the same artwork as an explicitly featured Connected Lives story, with Play The Last Hundred and access to their preserved life. No save is switched merely by visiting or refreshing. Financial and legacy gameplay surfaces are available explicitly at `/world/records`; the episode's modal Records panel remains available. Save & exit returns to Today.
+
+Local verification: production build and lint passed; 12 desktop/mobile checks passed covering new, New Professional, $10 Start and Connected Lives saves, refresh, record navigation, save switching, and legacy engine choices. Desktop and mobile screenshots inspected. This uses existing gameplay art and makes no new artwork approval claim.
+
 ### Normal browser access — 26 November 2026
 
 The founder requested "i want it working for everything not just incognito". Life now offers a Your lives switcher for Connected Lives, New Professional and The $10 Start. Entering Episode 01 with a legacy save offers Play The Last Hundred. Switching first preserves the departing save, then starts or resumes the selected scenario. Existing saves retain their original active storage key and backup format; inactive lives use scenario-specific slots. Export in Settings still exports the active life only: switch to each life to back it up. This is browser-local persistence, not cross-device sync or cinematic artwork for the other stories.

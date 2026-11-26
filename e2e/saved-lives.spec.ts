@@ -15,7 +15,7 @@ test("existing life can play Episode 01 and return without losing either save", 
   await expect(page.getByTestId("episode-player")).toHaveAttribute("data-beat", "consequence");
   const episode = await page.evaluate(() => JSON.parse(localStorage.getItem("miguel365.world.v1")!));
   expect(episode.cashMinor).toBe(8500);
-  await page.getByRole("link", { name: "Save & exit" }).click();
+  await page.getByRole("link", { name: "Records & saved lives" }).click();
   await page.getByRole("button", { name: "Open New Professional", exact: true }).click();
   await page.reload();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("miguel365.world.v1")!))).toEqual(life);
@@ -25,7 +25,7 @@ test("existing life can play Episode 01 and return without losing either save", 
   await expect(page.getByTestId("episode-player")).toHaveAttribute("data-beat", "consequence");
   await page.reload();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("miguel365.world.v1")!))).toEqual(episode);
-  await page.getByRole("link", { name: "Save & exit" }).click();
+  await page.getByRole("link", { name: "Records & saved lives" }).click();
   await expect(page.getByRole("region", { name: "Your lives" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: info.outputPath("saved-lives.png"), fullPage: true });

@@ -12,7 +12,7 @@ export function SavedLives({ current }: { current: ScenarioId }) {
     try {
       const life = switchWorldScenario(scenario);
       setError(null);
-      router.push(scenario === "connected_lives" && life.narrative.activeStoryId === "A01" ? "/world/episode" : "/world");
+      router.push(scenario === "connected_lives" && life.narrative.activeStoryId === "A01" ? "/world" : "/world/records");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not open this life."); }
   }
   return <section aria-label="Your lives" className="rounded-2xl border border-[var(--border)] p-5">

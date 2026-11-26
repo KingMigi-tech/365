@@ -40,6 +40,7 @@
 .episode-footer { display:flex; justify-content:space-between; align-items:center; min-height:72px; padding:16px 6vw; color:#b2babb; font-size:13px; gap:20px; }
 .episode-footer button { color:#d4d9d7; background:none; border:0; padding:12px; font-size:14px; }
 .episode-title h1 { font:400 clamp(42px,6vw,80px)/1.03 var(--font-fraunces),Georgia,serif; margin:20px 0; letter-spacing:-.035em; }
+.episode-title .episode-save-note { font-size:13px; margin-top:20px; color:#b2babb; }
 .episode-title > p:not(.episode-eyebrow) { color:#d7deda; font-size:18px; line-height:1.5; margin-bottom:20px; }
 .episode-title > a,.episode-title > button { display:inline-block; margin-right:24px; margin-top:14px; font-size:15px; }
 .episode-primary { padding:14px 24px; color:#162121; background:#e7c695; border:0; text-decoration:none; border-radius:2px; font-weight:600; }
