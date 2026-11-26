@@ -8,7 +8,7 @@
 
 The founder requested "i want it working for everything not just incognito". Life now offers a Your lives switcher for Connected Lives, New Professional and The $10 Start. Entering Episode 01 with a legacy save offers Play The Last Hundred. Switching first preserves the departing save, then starts or resumes the selected scenario. Existing saves retain their original active storage key and backup format; inactive lives use scenario-specific slots. Export in Settings still exports the active life only: switch to each life to back it up. This is browser-local persistence, not cross-device sync or cinematic artwork for the other stories.
 
-Validation: 102 unit tests, lint and production build passed. Desktop and mobile browser tests started with a New Professional save, played a phone consequence, restored the original life exactly, then resumed the episode exactly after refresh. Storage failure and corrupt-save cases are covered. Deployment recorded below when complete.
+Validation: 102 unit tests, lint and production build passed. Desktop and mobile browser tests started with a New Professional save, played a phone consequence, restored the original life exactly, then resumed the episode exactly after refresh. Storage failure and corrupt-save cases are covered. Deployed commit `3e3e394` to Cloudflare Worker version `a05bb56d-35f4-4d83-abe0-4c63a5ad9378`. Both desktop and mobile tests also passed against the published site (12 seconds). No incognito workaround is required.
 
 ### Deployment — 26 November 2026
 
