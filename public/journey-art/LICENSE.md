@@ -9,13 +9,16 @@ These project-local reference edits were generated with the available built-in i
 | `staging/episode01/player-blink-v1.png` | Reference-based transparent four-frame character sheet | Review only; registration/edge cleanup needed |
 | `staging/episode01/apartment-clean-v1.png` | Opening reference with character/chair removed | Review only |
 | `staging/episode01/pawn-v2.png` | Opening + portrait reference edit, changed acting | Review only; table phone was inadvertently removed |
-| `staging/episode01/pawn-v3.png` | Pawn-v2 + opening reference edit restoring phone | Current review candidate; no approval |
-| `staging/episode01/phone-v2.png` | Opening + portrait reference edit, lit phone | Current review candidate; no approval |
-| `staging/episode01/food-v2.png` | Opening + portrait reference edit, groceries | Current review candidate; no approval |
+| `staging/episode01/pawn-v3.png` | Pawn-v2 + opening reference edit restoring phone | **Founder approved 26 Nov 2026** — A01 pawn still only |
+| `staging/episode01/phone-v2.png` | Opening + portrait reference edit, lit phone | **Founder approved 26 Nov 2026** — A01 phone still only |
+| `staging/episode01/food-v2.png` | Opening + portrait reference edit, groceries | **Founder approved 26 Nov 2026** — A01 food still only |
+| `scenes/a01-evening-phone-v2.jpg` | Optimized JPEG derivative of phone-v2 | Runtime gameplay plate |
+| `scenes/a01-evening-food-v2.jpg` | Optimized JPEG derivative of food-v2 | Runtime gameplay plate |
+| `scenes/a01-evening-pawn-v3.jpg` | Optimized JPEG derivative of pawn-v3 | Runtime gameplay plate |
 
-The latter three exact prompts are in `scripts/art/episode01-revisions.json`. The manifest includes all nine historical/current/intermediate assets and their hashes. Review candidates are not automatically promoted.
+Exact approval hashes and scope: `docs/EPISODE_01_ART_APPROVAL.md`. Blink, clean apartment, pawn-v2 and movement frames remain unapproved. Masters were not overwritten.
 
-The opening/phone/food demo has **historical** approval recorded in commits `8b6d61e` and `0b9b899`; earlier staging labels below predate that demo approval. This does not approve new edits or prove full scene continuity. The pre-existing pawn and landlord JPEGs remain staging. The pawn JPEG still depicts a radio and is excluded from gameplay. Character sheet/NPC approvals remain unestablished beyond documented scope.
+The opening demo plate retains **historical** approval in commits `8b6d61e` and `0b9b899`. Older historical phone/food JPEGs remain as provenance only. Character sheet/NPC approvals remain unestablished beyond documented scope.
 
 ## Active review plate (v2 cinematic)
 

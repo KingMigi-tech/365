@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "scope": "A01 only",
   "assets": [
     {
@@ -121,8 +121,8 @@
       "width": 1672,
       "height": 941,
       "alpha": false,
-      "status": "review-only",
-      "evidence": null,
+      "status": "founder-approved-gameplay",
+      "evidence": "docs/EPISODE_01_ART_APPROVAL.md",
       "generator": "built-in image_gen reference edit",
       "model": null,
       "generatedDate": "2026-11-25",
@@ -137,7 +137,12 @@
           "sha256": "94ae2c694eea32356f2cd9f7a42e3c95f485d73c444c7f86fe40bd7dbc385ebd"
         }
       ],
-      "founderApprovalForNewAsset": null
+      "founderApprovalForNewAsset": {
+        "date": "2026-11-26",
+        "statement": "phone-v2: approve; food-v2: approve; pawn-v3: approve.",
+        "scope": "A01 evening phone-path static consequence scene only",
+        "hash": "d6abaf7e668b6d6858a6b1fa05d89e9b1907bbde2e331dceb9fcc35b3e1de8c6"
+      }
     },
     {
       "path": "public/journey-art/staging/episode01/food-v2.png",
@@ -145,8 +150,8 @@
       "width": 1672,
       "height": 941,
       "alpha": false,
-      "status": "review-only",
-      "evidence": null,
+      "status": "founder-approved-gameplay",
+      "evidence": "docs/EPISODE_01_ART_APPROVAL.md",
       "generator": "built-in image_gen reference edit",
       "model": null,
       "generatedDate": "2026-11-25",
@@ -161,7 +166,12 @@
           "sha256": "94ae2c694eea32356f2cd9f7a42e3c95f485d73c444c7f86fe40bd7dbc385ebd"
         }
       ],
-      "founderApprovalForNewAsset": null
+      "founderApprovalForNewAsset": {
+        "date": "2026-11-26",
+        "statement": "phone-v2: approve; food-v2: approve; pawn-v3: approve.",
+        "scope": "A01 evening food-path static consequence scene only",
+        "hash": "00df2f6e5dfe7b4bad21552106f0091a3fbc5467061eebac38ef082f824a5023"
+      }
     },
     {
       "path": "public/journey-art/staging/episode01/pawn-v3.png",
@@ -169,8 +179,8 @@
       "width": 1672,
       "height": 941,
       "alpha": false,
-      "status": "review-only",
-      "evidence": null,
+      "status": "founder-approved-gameplay",
+      "evidence": "docs/EPISODE_01_ART_APPROVAL.md",
       "generator": "built-in image_gen reference edit",
       "model": null,
       "generatedDate": "2026-11-25",
@@ -185,6 +195,92 @@
           "sha256": "1bd7b65276fff2f8aaaea42ec87abae1fc720cd6f242a929d992f72c4222724a"
         }
       ],
+      "founderApprovalForNewAsset": {
+        "date": "2026-11-26",
+        "statement": "phone-v2: approve; food-v2: approve; pawn-v3: approve.",
+        "scope": "A01 evening pawn-path static consequence scene only",
+        "hash": "4d2d4075cf866a55407a71f42a4c39de044ea1021d1198a543060bda6df89e64"
+      }
+    },
+    {
+      "path": "public/journey-art/scenes/a01-evening-phone-v2.jpg",
+      "sha256": "826da379a66ced26addfbb4880255c46f438aedea71eab21a2f62ff48601fd1e",
+      "width": 1600,
+      "height": 900,
+      "alpha": false,
+      "status": "runtime-derivative",
+      "evidence": "docs/EPISODE_01_ART_APPROVAL.md",
+      "generator": "sharp jpeg derivative from approved master",
+      "model": null,
+      "generatedDate": "2026-11-26",
+      "promptJob": null,
+      "references": [
+        {
+          "path": "public/journey-art/staging/episode01/phone-v2.png",
+          "sha256": "d6abaf7e668b6d6858a6b1fa05d89e9b1907bbde2e331dceb9fcc35b3e1de8c6"
+        }
+      ],
+      "derivedFrom": {
+        "masterPath": "public/journey-art/staging/episode01/phone-v2.png",
+        "masterSha256": "d6abaf7e668b6d6858a6b1fa05d89e9b1907bbde2e331dceb9fcc35b3e1de8c6",
+        "approvalDate": "2026-11-26",
+        "quality": 84,
+        "notes": "mozjpeg 4:4:4; width capped at 1600 preserving aspect"
+      },
+      "founderApprovalForNewAsset": null
+    },
+    {
+      "path": "public/journey-art/scenes/a01-evening-food-v2.jpg",
+      "sha256": "df9c5896ec93d027968abb2f5f96148d88d006e78022be681568ad86a3c56733",
+      "width": 1600,
+      "height": 900,
+      "alpha": false,
+      "status": "runtime-derivative",
+      "evidence": "docs/EPISODE_01_ART_APPROVAL.md",
+      "generator": "sharp jpeg derivative from approved master",
+      "model": null,
+      "generatedDate": "2026-11-26",
+      "promptJob": null,
+      "references": [
+        {
+          "path": "public/journey-art/staging/episode01/food-v2.png",
+          "sha256": "00df2f6e5dfe7b4bad21552106f0091a3fbc5467061eebac38ef082f824a5023"
+        }
+      ],
+      "derivedFrom": {
+        "masterPath": "public/journey-art/staging/episode01/food-v2.png",
+        "masterSha256": "00df2f6e5dfe7b4bad21552106f0091a3fbc5467061eebac38ef082f824a5023",
+        "approvalDate": "2026-11-26",
+        "quality": 84,
+        "notes": "mozjpeg 4:4:4; width capped at 1600 preserving aspect"
+      },
+      "founderApprovalForNewAsset": null
+    },
+    {
+      "path": "public/journey-art/scenes/a01-evening-pawn-v3.jpg",
+      "sha256": "63e5f6c694a384098571888af0b17e3828027ff85dde2f8113b81ae65a670fa8",
+      "width": 1600,
+      "height": 900,
+      "alpha": false,
+      "status": "runtime-derivative",
+      "evidence": "docs/EPISODE_01_ART_APPROVAL.md",
+      "generator": "sharp jpeg derivative from approved master",
+      "model": null,
+      "generatedDate": "2026-11-26",
+      "promptJob": null,
+      "references": [
+        {
+          "path": "public/journey-art/staging/episode01/pawn-v3.png",
+          "sha256": "4d2d4075cf866a55407a71f42a4c39de044ea1021d1198a543060bda6df89e64"
+        }
+      ],
+      "derivedFrom": {
+        "masterPath": "public/journey-art/staging/episode01/pawn-v3.png",
+        "masterSha256": "4d2d4075cf866a55407a71f42a4c39de044ea1021d1198a543060bda6df89e64",
+        "approvalDate": "2026-11-26",
+        "quality": 84,
+        "notes": "mozjpeg 4:4:4; width capped at 1600 preserving aspect"
+      },
       "founderApprovalForNewAsset": null
     }
   ]

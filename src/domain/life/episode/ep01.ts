@@ -5,30 +5,43 @@ import type { LifeState } from "../types";
 export const EPISODE_01_ID = "ep01_last_hundred";
 export const EPISODE_01_STORY_ID = "A01";
 export const OPENING_ART = "/journey-art/scenes/a01-room-rent-worry.jpg";
+/** Runtime derivatives of founder-approved 26 Nov 2026 masters. Opening remains the historical plate. */
 export const EPISODE_ART = {
   opening: OPENING_ART,
-  phone: "/journey-art/scenes/a01-evening-phone.jpg",
-  food: "/journey-art/scenes/a01-evening-food.jpg",
+  phone: "/journey-art/scenes/a01-evening-phone-v2.jpg",
+  food: "/journey-art/scenes/a01-evening-food-v2.jpg",
+  pawn: "/journey-art/scenes/a01-evening-pawn-v3.jpg",
 } as const;
 
+export type EpisodeArtKey = keyof typeof EPISODE_ART;
 export type EpisodeLine = { speaker: "The room" | "You" | "Landlord" | "Next morning"; text: string };
+export type EpisodeWindowLayout = { left: string; top: string; width: string; height: string };
 export type EpisodeBeat = {
   id: string;
   scene: number;
   title: string;
   kind: "dialogue" | "choice" | "end";
   imageSrc: string;
+  artKey: EpisodeArtKey;
+  windowLayout: EpisodeWindowLayout;
   lines: EpisodeLine[];
   framing?: "wide" | "reaction" | "phone";
   message?: string;
-  artNote?: string;
 };
 
-/** Approved demo plates only. Pawn has no approved plate: disclose the held reference. */
-export function episodeArt(state: LifeState): { imageSrc: string; artNote?: string } {
+/** Window rain regions keyed by plate composition, not filename substrings. */
+export const EPISODE_WINDOW: Record<EpisodeArtKey, EpisodeWindowLayout> = {
+  opening: { left: "72%", top: "0%", width: "18%", height: "58%" },
+  phone: { left: "70%", top: "4%", width: "22%", height: "48%" },
+  food: { left: "70%", top: "4%", width: "22%", height: "48%" },
+  pawn: { left: "70%", top: "4%", width: "22%", height: "48%" },
+};
+
+/** Approved consequence plates from Life Engine path flags. Opening for pre-decision / unknown. */
+export function episodeArt(state: LifeState): { imageSrc: string; artKey: EpisodeArtKey; windowLayout: EpisodeWindowLayout } {
   const path = state.player.storyFlags.a01_path;
-  if (path === "phone" || path === "food") return { imageSrc: EPISODE_ART[path] };
-  return { imageSrc: OPENING_ART, ...(path === "pawn" ? { artNote: "Pawn scene artwork pending review. Apartment reference held." } : {}) };
+  const artKey: EpisodeArtKey = path === "phone" || path === "food" || path === "pawn" ? path : "opening";
+  return { imageSrc: EPISODE_ART[artKey], artKey, windowLayout: EPISODE_WINDOW[artKey] };
 }
 
 export function episodeAnchor(state: LifeState): string {

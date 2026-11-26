@@ -9,8 +9,8 @@ import { useMiguelStore } from "@/lib/progress/use-store";
 
 const ART = {
   opening: "/journey-art/scenes/a01-room-rent-worry.jpg",
-  phone: "/journey-art/scenes/a01-evening-phone.jpg",
-  food: "/journey-art/scenes/a01-evening-food.jpg",
+  phone: "/journey-art/scenes/a01-evening-phone-v2.jpg",
+  food: "/journey-art/scenes/a01-evening-food-v2.jpg",
 } as const;
 
 const previewScenes = [
