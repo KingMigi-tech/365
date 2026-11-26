@@ -10,6 +10,8 @@ Founder instruction: "i dont want the text be the default but the story picture 
 
 Local verification: production build and lint passed; 12 desktop/mobile checks passed covering new, New Professional, $10 Start and Connected Lives saves, refresh, record navigation, save switching, and legacy engine choices. Desktop and mobile screenshots inspected. This uses existing gameplay art and makes no new artwork approval claim.
 
+Published commit `026dee2` to Cloudflare Worker version `370e39de-7cba-4538-8701-2e744f9bc715`. All eight visual-default checks passed against the live site on desktop and mobile (19.7 seconds), including refresh and unchanged legacy saves. Default URL: https://miguel-365.miguel365.workers.dev/world .
+
 ### Normal browser access — 26 November 2026
 
 The founder requested "i want it working for everything not just incognito". Life now offers a Your lives switcher for Connected Lives, New Professional and The $10 Start. Entering Episode 01 with a legacy save offers Play The Last Hundred. Switching first preserves the departing save, then starts or resumes the selected scenario. Existing saves retain their original active storage key and backup format; inactive lives use scenario-specific slots. Export in Settings still exports the active life only: switch to each life to back it up. This is browser-local persistence, not cross-device sync or cinematic artwork for the other stories.
