@@ -61,4 +61,12 @@ Prompt boundaries, limited scope checks and output schemas reduce risk but do no
 
 No production secrets, existing saves, Academy progress, Life Engine mechanics or homepage files changed. No live inference, paid call, merge or deployment was performed.
 
-Verification: all 154 tests across 23 files pass, including 11 new endpoint tests; typecheck, lint and production build pass. The build registers `/api/mentor/teach` and emits the existing sandbox EPERM warning for Wrangler's external log directory. This does not prevent compilation. Changes remain uncommitted on `feat/mentor-stage-c`.
+Verification: all 154 tests across 23 files pass, including 11 new endpoint tests; typecheck, lint and production build pass. The build registers `/api/mentor/teach` and emits the existing sandbox EPERM warning for Wrangler's external log directory. This does not prevent compilation.
+
+## Partner execution (26 November 2026 evening)
+
+Committed on `feat/mentor-stage-c` (`1c86736`) and pushed for review. Mock teaching suite: 11/11. Full gate: 154/154 + typecheck + lint + build.
+
+Live free-category attempt on `127.0.0.1:3000` returned **503 `Free-model configuration incomplete`** because `.env.local` still contains the placeholder `APINEX_API_KEY=your_key_here`, which the handler rejects by design. No provider call was made. After the attempt, `MENTOR_LIVE_ENABLED=false` and `APINEX_FREE_CONFIRMED=false` were restored. Replace the placeholder with a real APInex key (do not paste it into chat), set the pilot flags again, restart `next dev --hostname 127.0.0.1`, and re-run the single CLI request above.
+
+No merge to `main` and no Cloudflare deployment of Stage C were performed.
