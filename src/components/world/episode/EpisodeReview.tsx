@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { EPISODE_ART } from "@/domain/life/episode/ep01";
 import "./review.css";
+import { OpeningAnimationReview } from "./OpeningAnimationReview";
 
 const frames = [
   { title: "01 · Opening apartment", src: EPISODE_ART.opening, text: "Hold the wide shot. The lamp, the room, the pressure. Player advances two lines.", status: "Opening reference · historical demo approval" },
@@ -25,6 +26,7 @@ export function EpisodeReview() {
     <section className="review-intro"><p>THE JOURNEY / EPISODE 01</p><h1>The Last Hundred</h1>
       <p>A playable story with founder-approved consequence plates for phone, food and pawn. Motion studies on this page remain experimental and are not production-ready. This page does not read or change your save.</p>
     </section>
+    <OpeningAnimationReview />
     <h2>Visual storyboard</h2>
     <div className="review-storyboard">{frames.map((f, i) => <figure key={f.title}>
       <div className={`review-thumb ${i === 2 ? "review-thumb--reaction" : ""}`}><Image src={f.src} alt={f.title} fill sizes="(max-width:650px) 100vw, 50vw" />
