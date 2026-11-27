@@ -1,0 +1,12 @@
+.opening-review { margin:48px 0; border:1px solid #52605c; padding:clamp(12px,3vw,32px); }
+.opening-review-stage { position:relative; aspect-ratio:1672/941; background:#142023; overflow:hidden; }
+.opening-review-stage canvas,.opening-review-stage img { width:100%; height:100%; object-fit:contain; }
+.opening-review-label { position:absolute; top:10px; left:10px; max-width:90%; font-size:11px; color:#eedabc; background:#102027e8; padding:6px; }
+.opening-review-message { min-height:58px; padding:15px 0; color:#ead4b1; }
+.opening-review-controls { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0; }
+.opening-review button { padding:12px; background:#203436; border:1px solid #a3afa2; color:#fff; min-height:44px; cursor:pointer; }
+.opening-review button:disabled { opacity:.45; cursor:default; }
+.opening-review button[aria-pressed=true] { background:#765b34; }
+.opening-review input { display:block; width:100%; min-height:44px; accent-color:#d2b185; }
+.opening-review-choices { border:1px solid #a3afa2; padding:20px; }
+@media(max-width:600px) { .opening-review-label { font-size:9px; top:4px; left:4px; } }
