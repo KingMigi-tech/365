@@ -18,6 +18,8 @@ Use story definitions and the Life Engine to check current behavior. Keep histor
 
 ## Current implementation and next work
 
+28 November character animation Task 8: production spec, blink frame extracts, track registry (only blink/environment/fallback active), frame inspector. Breathing/gaze/head missing — not faked. Branch `journey/ep01-character-animation-assets`. See [spec](EPISODE_CHARACTER_ANIMATION_SPEC.md). No merge/deploy until authorized.
+
 26 November Episode 01 art promotion: founder approved staging masters phone-v2, food-v2 and pawn-v3 for A01 consequence scenes only. Optimized runtime derivatives and engine-backed wiring live on `journey/ep01-art-promotion`. Blink/clean/pawn-v2 and motion studies remain unapproved. See [approval record](EPISODE_01_ART_APPROVAL.md). No merge or deploy until review.
 
 26 November AI mentor Stage C follow-on: `feat/mentor-stage-c` adds mocked APInex adapter, knowledge-revision planner, web-evidence contract, and a local-only `POST /api/mentor/teach` generative teaching pilot (production `NODE_ENV` always disabled). Re-verified: 154 unit tests, typecheck, lint, build. Live free-category calls stay on loopback per [live test guide](AI_MENTOR_LIVE_TEST.md). No merge/deploy of Stage C until founder authorizes. Content remain authored-not-reviewed; `MENTOR_APPROVED_LESSONS` is an operator allowlist only.

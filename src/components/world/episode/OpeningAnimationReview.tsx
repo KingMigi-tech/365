@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { activeTrackIds, buildAnimationTracks } from "./animation-tracks";
 import { OPENING_DURATION, openingSample } from "./opening-timeline";
 import "./opening-animation.css";
 
-/** Review-only renderer: no store, engine action, or production artwork imports. */
+/** Review-only renderer: Task 7 architecture preserved; tracks gate what may play. */
 export function OpeningAnimationReview({ obstructed = false }: { obstructed?: boolean }) {
+  const tracks = useMemo(() => buildAnimationTracks(), []);
+  const activeTracks = useMemo(() => activeTrackIds(tracks), [tracks]);
+  const blinkActive = activeTracks.includes("blink");
+  const envActive = activeTracks.includes("environment");
   const canvas = useRef<HTMLCanvasElement>(null);
   const clock = useRef(0);
   const [time, setTime] = useState(0);
@@ -46,9 +51,9 @@ export function OpeningAnimationReview({ obstructed = false }: { obstructed?: bo
     }).catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
   }, []);
-  const active = playing && visible && !reduced && !obstructed && !!assets && time < OPENING_DURATION;
+  const playingActive = playing && visible && !reduced && !obstructed && !!assets && blinkActive && time < OPENING_DURATION;
   useEffect(() => {
-    if (!active) return;
+    if (!playingActive) return;
     let last: number | null = null; let id = 0;
     const tick = (now: number) => {
       if (last !== null) clock.current = Math.min(OPENING_DURATION, clock.current + Math.min(80, now - last));
@@ -56,13 +61,14 @@ export function OpeningAnimationReview({ obstructed = false }: { obstructed?: bo
       if (clock.current < OPENING_DURATION) id = requestAnimationFrame(tick);
     };
     id = requestAnimationFrame(tick); return () => cancelAnimationFrame(id);
-  }, [active]);
+  }, [playingActive]);
   const sample = openingSample(time);
-  const frame = manual ?? (reduced ? 0 : sample.frame);
+  const frame = manual ?? (reduced || !blinkActive ? 0 : sample.frame);
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d"); if (!ctx || !assets) return;
-    ctx.clearRect(0, 0, 1672, 941); ctx.drawImage(assets.room, 0, 0, 1672, 941);
-    if (!reduced) {
+    ctx.clearRect(0, 0, 1672, 941);
+    if (envActive) ctx.drawImage(assets.room, 0, 0, 1672, 941);
+    if (!reduced && envActive) {
       ctx.save(); ctx.beginPath();
       ctx.moveTo(1468, 0); ctx.lineTo(1672, 0); ctx.lineTo(1672, 79); ctx.lineTo(1468, 124); ctx.closePath();
       ctx.moveTo(1468, 175); ctx.lineTo(1672, 130); ctx.lineTo(1672, 500); ctx.lineTo(1468, 500); ctx.closePath(); ctx.clip();
@@ -71,15 +77,22 @@ export function OpeningAnimationReview({ obstructed = false }: { obstructed?: bo
       ctx.restore();
     }
     ctx.save(); ctx.translate(610, 220); const ratio = 780 / assets.body.width; ctx.scale(ratio, ratio);
-    ctx.drawImage(assets.body, 0, 0); if (frame) ctx.drawImage(assets.eyes[frame], 190, 182); ctx.restore();
-    // Restore the unchanged table/props in front of the bust using the source painting itself.
-    ctx.save(); ctx.beginPath(); ctx.moveTo(0, 630); ctx.lineTo(215, 710); ctx.lineTo(330, 704); ctx.lineTo(750, 832); ctx.lineTo(750, 941); ctx.lineTo(0, 941); ctx.closePath(); ctx.clip(); ctx.drawImage(assets.room, 0, 0, 1672, 941); ctx.restore();
-  }, [assets, frame, reduced, time]);
+    ctx.drawImage(assets.body, 0, 0); if (blinkActive && frame) ctx.drawImage(assets.eyes[frame], 190, 182); ctx.restore();
+    // Foreground table track is provisional/inactive — keep Task 7 room clip occlusion, not the unapproved gen layer.
+    if (envActive) {
+      ctx.save(); ctx.beginPath(); ctx.moveTo(0, 630); ctx.lineTo(215, 710); ctx.lineTo(330, 704); ctx.lineTo(750, 832); ctx.lineTo(750, 941); ctx.lineTo(0, 941); ctx.closePath(); ctx.clip(); ctx.drawImage(assets.room, 0, 0, 1672, 941); ctx.restore();
+    }
+  }, [assets, frame, reduced, time, blinkActive, envActive]);
   const seek = (ms: number) => { clock.current = ms; setTime(ms); setPlaying(false); setManual(null); };
   return <section className="opening-review" aria-labelledby="opening-review-title">
     <h2 id="opening-review-title">Opening movement study</h2>
-    <p>Unapproved review prototype · registered eyelid drawings and window rain. Breathing, eye travel and head lowering still require drawings.</p>
-    <div className="opening-review-stage" data-testid="opening-animation" data-frame={frame} data-active={active} data-time={Math.round(time)}>
+    <p>Unapproved review prototype on Task 7 architecture. Active tracks: {activeTracks.join(", ") || "none"}. Breathing, gaze, head and expression tracks stay off until real drawings exist.</p>
+    <ul className="anim-track-status" data-testid="animation-track-status">
+      {tracks.map((track) => <li key={track.id} data-track={track.id} data-active={track.active}>
+        <strong>{track.label}</strong>: {track.active ? "active" : `inactive (${track.missingIds.join(", ") || track.frames.map((f) => f.status).join(", ")})`}
+      </li>)}
+    </ul>
+    <div className="opening-review-stage" data-testid="opening-animation" data-frame={frame} data-active={playingActive} data-time={Math.round(time)} data-blink={blinkActive} data-environment={envActive}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {!assets && <img src="/journey-art/scenes/a01-room-rent-worry.jpg" alt="Static opening apartment fallback" />}
       <canvas ref={canvas} width={1672} height={941} hidden={!assets} role="img" aria-label="Stationary apartment with the protagonist blinking; no breathing or head turn is simulated" />
@@ -87,13 +100,13 @@ export function OpeningAnimationReview({ obstructed = false }: { obstructed?: bo
     </div>
     <div className="opening-review-message" aria-live="polite">{sample.message ? "Landlord · Room share reminder (review cue only; no saved bill is read)" : "Quiet opening · waiting for the phone"}</div>
     <div className="opening-review-controls">
-      <button disabled={reduced || !assets || obstructed} onClick={() => { if (time >= OPENING_DURATION) { clock.current = 0; setTime(0); } setManual(null); setPlaying(!playing || time >= OPENING_DURATION); }}>{active ? "Pause sequence" : "Play sequence"}</button>
+      <button disabled={reduced || !assets || obstructed || !blinkActive} onClick={() => { if (time >= OPENING_DURATION) { clock.current = 0; setTime(0); } setManual(null); setPlaying(!playing || time >= OPENING_DURATION); }}>{playingActive ? "Pause sequence" : "Play sequence"}</button>
       <button onClick={() => seek(0)}>Reset sequence</button>
       <button onClick={() => seek(OPENING_DURATION)}>Skip to choice preview</button>
-      {["Open eyes", "Half blink", "Closed eyes"].map((name, index) => <button key={name} aria-pressed={manual === index} onClick={() => { setPlaying(false); setManual(index); }}>{name}</button>)}
+      {["Open eyes", "Half blink", "Closed eyes"].map((name, index) => <button key={name} aria-pressed={manual === index} disabled={!blinkActive} onClick={() => { setPlaying(false); setManual(index); }}>{name}</button>)}
     </div>
     <label>Inspect sequence <input aria-label="Inspect sequence" type="range" min={0} max={OPENING_DURATION} step={10} value={time} onChange={event => seek(Number(event.target.value))} /></label>
-    <p>{reduced ? "Reduced motion: static composition. Manual frame inspection and skip remain available." : "Two 180 ms blinks in a nine-second study. No camera, body scaling or pose-cut animation."}</p>
+    <p>{reduced ? "Reduced motion: static composition. Manual frame inspection and skip remain available." : "Two 180 ms blinks in a nine-second study. No camera, body scaling or pose-cut animation. Missing anatomy is held still and labeled."}</p>
     {sample.ready && <div className="opening-review-choices" data-testid="review-choice-preview"><strong>Choice interface ready — preview only</strong><p>Phone · Food · Radio. No decision is selected and no save is read or written.</p></div>}
   </section>;
 }

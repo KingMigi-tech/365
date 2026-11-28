@@ -53,3 +53,7 @@ Browser-recorded evidence (actual playback, not edited pose transitions):
 - [Mobile open](episode01-animation/mobile-opening.png) / [closed](episode01-animation/mobile-closed.png)
 
 Delivery status: partial review study, not the completed polished acting sequence. Founder must review these exact motions and commission/approve missing anatomical drawings before production integration. No deployment or merge.
+
+## Task 8 follow-on (28 November 2026)
+
+Character animation asset production extends this document without replacing the Task 7 compositor. See [character animation specification](EPISODE_CHARACTER_ANIMATION_SPEC.md) and `scripts/art/episode01-animation-manifest.json`. Track activation only enables blink + environment + fallback; breathing/gaze/head remain missing.

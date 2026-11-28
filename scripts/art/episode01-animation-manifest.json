@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "canvas": { "width": 1672, "height": 941 },
+  "placement": {
+    "characterTranslate": [610, 220],
+    "characterTargetWidth": 780,
+    "eyePatch": { "x": 190, "y": 182, "width": 150, "height": 58 }
+  },
+  "anchors": ["noseTip", "leftEyeOuter", "rightEyeOuter", "sternum", "leftShoulder", "rightShoulder", "tableContact"],
+  "assets": [
+    {
+      "id": "room.clean",
+      "path": "public/journey-art/staging/episode01/apartment-clean-v1.png",
+      "track": "environment",
+      "status": "available",
+      "role": "review-only",
+      "sha256": "7b955fa4588fc148afca9290a817efaac57ac760cfe3cb4dc73d9444a553a0f4",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "founderApproval": null
+    },
+    {
+      "id": "blink.open",
+      "path": "public/journey-art/staging/episode01/animation/blink-open-v1.png",
+      "track": "blink",
+      "status": "available",
+      "role": "review-only",
+      "sha256": "78b4f144e4685bc25c3e1654ff50c33084f6afe77eaa7ff2f19b16accbb922f6",
+      "width": 639,
+      "height": 615,
+      "alpha": true,
+      "derivedFrom": {
+        "path": "public/journey-art/staging/episode01/player-blink-v1.png",
+        "sha256": "4ff34166e538072da0a6ff5449674fc588d73aac4662b09c23e6dda446916dd1",
+        "cell": "0,0"
+      },
+      "founderApproval": null
+    },
+    {
+      "id": "blink.half",
+      "path": "public/journey-art/staging/episode01/animation/blink-half-v1.png",
+      "track": "blink",
+      "status": "available",
+      "role": "review-only",
+      "sha256": "fa58853eb3dbacbf36e252f95d08223a5ada6b7dbf046eacb9984912de679ee4",
+      "width": 639,
+      "height": 615,
+      "alpha": true,
+      "derivedFrom": {
+        "path": "public/journey-art/staging/episode01/player-blink-v1.png",
+        "sha256": "4ff34166e538072da0a6ff5449674fc588d73aac4662b09c23e6dda446916dd1",
+        "cell": "1,0"
+      },
+      "founderApproval": null
+    },
+    {
+      "id": "blink.closed",
+      "path": "public/journey-art/staging/episode01/animation/blink-closed-v1.png",
+      "track": "blink",
+      "status": "available",
+      "role": "review-only",
+      "sha256": "22e97368b24e5bb8dcfacd6f0816ada5656680251c06dcd9042f7bfbab3f7a55",
+      "width": 639,
+      "height": 615,
+      "alpha": true,
+      "derivedFrom": {
+        "path": "public/journey-art/staging/episode01/player-blink-v1.png",
+        "sha256": "4ff34166e538072da0a6ff5449674fc588d73aac4662b09c23e6dda446916dd1",
+        "cell": "0,1"
+      },
+      "founderApproval": null
+    },
+    {
+      "id": "character.seated.matte",
+      "path": "public/journey-art/staging/episode01/animation/seated-character-v1-attempt.jpg",
+      "track": "character",
+      "status": "rejected",
+      "role": "review-only",
+      "sha256": "e8aee15ed3a90ca4a4da4d185067ac8bab789ae2657fbf11745631a0eb20bdae",
+      "width": 1280,
+      "height": 720,
+      "alpha": false,
+      "rejection": "JPEG without true alpha; not registered to 1672x941 master canvas; not activated",
+      "founderApproval": null
+    },
+    {
+      "id": "foreground.table",
+      "path": "public/journey-art/staging/episode01/animation/foreground-table-v1.png",
+      "track": "foreground",
+      "status": "provisional",
+      "role": "review-only",
+      "sha256": "32bd5091fc6a908d35ab4c5e77431072500c48020744d550af95c315ad5726a2",
+      "width": 1672,
+      "height": 941,
+      "alpha": true,
+      "notes": "Chroma-keyed generation attempt; placement provisional; track inactive until artist QA + approval",
+      "founderApproval": null
+    },
+    {
+      "id": "breath.rest",
+      "path": null,
+      "track": "breathing",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "breath.inhale",
+      "path": null,
+      "track": "breathing",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "breath.exhale",
+      "path": null,
+      "track": "breathing",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "gaze.01",
+      "path": null,
+      "track": "gaze",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "gaze.02",
+      "path": null,
+      "track": "gaze",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "gaze.03",
+      "path": null,
+      "track": "gaze",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "gaze.04",
+      "path": null,
+      "track": "gaze",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "gaze.05",
+      "path": null,
+      "track": "gaze",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "head.01",
+      "path": null,
+      "track": "head",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "head.02",
+      "path": null,
+      "track": "head",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "head.03",
+      "path": null,
+      "track": "head",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "head.04",
+      "path": null,
+      "track": "head",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "head.05",
+      "path": null,
+      "track": "head",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "expression.worried",
+      "path": null,
+      "track": "expression",
+      "status": "missing",
+      "role": "required",
+      "founderApproval": null
+    },
+    {
+      "id": "fallback.static",
+      "path": "public/journey-art/scenes/a01-room-rent-worry.jpg",
+      "track": "fallback",
+      "status": "available",
+      "role": "historical",
+      "sha256": "1bd7b65276fff2f8aaaea42ec87abae1fc720cd6f242a929d992f72c4222724a",
+      "width": 1280,
+      "height": 720,
+      "alpha": false,
+      "founderApproval": { "scope": "opening still / historical demo", "date": "recorded in VISUAL_DIRECTION_V2" }
+    }
+  ]
+}
