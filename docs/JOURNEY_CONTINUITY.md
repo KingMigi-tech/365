@@ -13,12 +13,15 @@ The Journey is an independent, global financial-life simulation. Work, entrepren
 | Where are the companion experiences planned? | [Academy roadmap](ROADMAP.md), [Market Lab](MARKET_LAB.md) |
 | Where is the offline AI mentor foundation? | [Architecture and roadmap](AI_MENTOR_ARCHITECTURE.md), [Stage B usage and handoff](AI_MENTOR_FOUNDATION.md) |
 | Where is the Stage C online-capability prototype? | [Architecture review, mocked integration and activation gates](AI_MENTOR_STAGE_C.md), [local teaching endpoint and free-category pilot](AI_MENTOR_LIVE_TEST.md) |
+| Where is Mentor M1 product integration? | [M1 audit, activation gates and handoff](MENTOR_M1.md), [visual review](mentor-m1/REVIEW.md) |
 
 Use story definitions and the Life Engine to check current behavior. Keep historical reports as dated records. This page carries the founder's November 24, 2026 priorities forward. Where older notes propose expanding directly into another story batch, follow the quality gate below.
 
 ## Current implementation and next work
 
-28 November character animation Task 8: production spec, blink frame extracts, track registry (only blink/environment/fallback active), frame inspector. Breathing/gaze/head missing — not faked. Branch `journey/ep01-character-animation-assets`. See [spec](EPISODE_CHARACTER_ANIMATION_SPEC.md). No merge/deploy until authorized.
+28 November Mentor M1: reusable offline Mentor workspace in Market Lab, current published-lesson assistance in Academy, and read-only fictional Life context at `/world`. Branch `feat/mentor-m1-product`; no animation/gameplay edits. Separate browser inference boundary is tested with mocks and deliberately remains unavailable until authenticated, authorized, durably metered services and reviewed provider composition are provisioned. CLI pilot gates unchanged. See [M1 audit, activation gates and Cursor handoff](MENTOR_M1.md). Founder handles deployment separately; no release approval is inferred from this PR alone.
+
+28 November character animation Task 8: production spec, blink frame extracts, track registry (only blink/environment/fallback active), frame inspector. Breathing/gaze/head missing — not faked. Merged via PR #8. See [spec](EPISODE_CHARACTER_ANIMATION_SPEC.md).
 
 26 November Episode 01 art promotion: founder approved staging masters phone-v2, food-v2 and pawn-v3 for A01 consequence scenes only. Optimized runtime derivatives and engine-backed wiring live on `journey/ep01-art-promotion`. Blink/clean/pawn-v2 and motion studies remain unapproved. See [approval record](EPISODE_01_ART_APPROVAL.md). No merge or deploy until review.
 
