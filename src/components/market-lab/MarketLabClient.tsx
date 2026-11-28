@@ -259,7 +259,7 @@ export function MarketLabClient() {
       </div>
 
       {/* Sticky decision bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[color-mix(in_oklab,var(--paper)_92%,transparent)] px-3 py-3 backdrop-blur-md lg:static lg:mt-3 lg:rounded-xl lg:border lg:bg-[var(--paper-elevated)] lg:backdrop-blur-none">
+      <div data-lab-actionbar className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[color-mix(in_oklab,var(--paper)_92%,transparent)] px-3 py-3 backdrop-blur-md lg:static lg:mt-3 lg:rounded-xl lg:border lg:bg-[var(--paper-elevated)] lg:backdrop-blur-none">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2">
           <p className="mr-auto text-xs text-[var(--ink-soft)]">
             Session {lab.revealedSession + 1} visible · seed {lab.meta.seed} · engine{" "}

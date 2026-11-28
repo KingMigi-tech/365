@@ -19,6 +19,7 @@ import { GateBanner } from "./GateBanner";
 import { PracticePanel } from "./PracticePanel";
 import { QuizCard } from "./QuizCard";
 import { TeachBlock } from "./TeachBlock";
+import { AcademyMentor } from "./mentor/ContextMentors";
 
 type Phase = "teach" | "practice" | "quiz" | "reflect" | "done";
 
@@ -310,6 +311,7 @@ export function DayLessonClient({ lesson }: { lesson: DayLesson }) {
           </div>
         </div>
       ) : null}
+      <AcademyMentor lesson={lesson} />
     </div>
   );
 }
