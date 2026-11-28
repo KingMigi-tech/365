@@ -4,6 +4,11 @@ test.use({ video: "on" });
 test("opening review plays real eyelid frames, pauses, and preserves saves", async ({ page }, info) => {
   await page.addInitScript(() => { localStorage.setItem("animation-review-sentinel", "unchanged"); });
   await page.goto("/world/episode/review");
+  const tracks = page.getByTestId("animation-track-status");
+  await expect(tracks.locator('[data-track="blink"]')).toHaveAttribute("data-active", "true");
+  await expect(tracks.locator('[data-track="breathing"]')).toHaveAttribute("data-active", "false");
+  await expect(tracks.locator('[data-track="gaze"]')).toHaveAttribute("data-active", "false");
+  await expect(page.getByTestId("animation-frame-inspector")).toBeVisible();
   const scene = page.getByTestId("opening-animation");
   await scene.scrollIntoViewIfNeeded();
   const play = page.getByRole("button", { name: "Play sequence", exact: true });

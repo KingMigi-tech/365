@@ -1,0 +1,29 @@
+{
+  "sheetHash": "4ff34166e538072da0a6ff5449674fc588d73aac4662b09c23e6dda446916dd1",
+  "cells": [
+    {
+      "id": "blink-open-v1",
+      "path": "public/journey-art/staging/episode01/animation/blink-open-v1.png",
+      "sha256": "78b4f144e4685bc25c3e1654ff50c33084f6afe77eaa7ff2f19b16accbb922f6",
+      "width": 639,
+      "height": 615,
+      "alpha": true
+    },
+    {
+      "id": "blink-half-v1",
+      "path": "public/journey-art/staging/episode01/animation/blink-half-v1.png",
+      "sha256": "fa58853eb3dbacbf36e252f95d08223a5ada6b7dbf046eacb9984912de679ee4",
+      "width": 639,
+      "height": 615,
+      "alpha": true
+    },
+    {
+      "id": "blink-closed-v1",
+      "path": "public/journey-art/staging/episode01/animation/blink-closed-v1.png",
+      "sha256": "22e97368b24e5bb8dcfacd6f0816ada5656680251c06dcd9042f7bfbab3f7a55",
+      "width": 639,
+      "height": 615,
+      "alpha": true
+    }
+  ]
+}

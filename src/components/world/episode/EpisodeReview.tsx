@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { EPISODE_ART } from "@/domain/life/episode/ep01";
 import "./review.css";
+import { AnimationFrameInspector } from "./AnimationFrameInspector";
 import { OpeningAnimationReview } from "./OpeningAnimationReview";
 
 const frames = [
@@ -27,6 +28,7 @@ export function EpisodeReview() {
       <p>A playable story with founder-approved consequence plates for phone, food and pawn. Motion studies on this page remain experimental and are not production-ready. This page does not read or change your save.</p>
     </section>
     <OpeningAnimationReview />
+    <AnimationFrameInspector />
     <h2>Visual storyboard</h2>
     <div className="review-storyboard">{frames.map((f, i) => <figure key={f.title}>
       <div className={`review-thumb ${i === 2 ? "review-thumb--reaction" : ""}`}><Image src={f.src} alt={f.title} fill sizes="(max-width:650px) 100vw, 50vw" />
@@ -53,8 +55,8 @@ export function EpisodeReview() {
     </section>
     <section className="review-decision"><h2>Approval status</h2>
       <p><strong>Approved for gameplay (26 Nov 2026):</strong> phone-v2, food-v2, pawn-v3 — exact masters and hashes in <code>docs/EPISODE_01_ART_APPROVAL.md</code>.</p>
-      <p><strong>Still experimental:</strong> player-blink-v1, apartment-clean-v1, pawn-v2, anatomical breathing, head movements, hand gestures, and any newly generated movement frames.</p>
-      <p>A separate production-quality character-animation task follows only after this still-art integration is reviewed.</p>
+      <p><strong>Still experimental / review-only:</strong> blink extracts, apartment-clean-v1, provisional foreground table attempt, rejected seated-matte JPEG attempt.</p>
+      <p><strong>Missing drawings (not faked):</strong> seated character matte with true alpha, breathing ×3, gaze ×5, head ×5, worried expression. See <code>docs/EPISODE_CHARACTER_ANIMATION_SPEC.md</code>.</p>
     </section>
     <footer><Link href="/world/episode">Return to Episode 01</Link><span>Local review · no automatic deploy</span></footer>
   </div>;
