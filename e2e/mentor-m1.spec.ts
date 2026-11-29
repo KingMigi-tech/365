@@ -144,7 +144,7 @@ test("mocked inference exercises loading, live label, safe rendering and follow-
     const input = route.request().postDataJSON();
     expect(Object.keys(input).sort()).toEqual(["lessonId", "question"]);
     await gate;
-    await route.fulfill({ json: { mode: "live", explanation: "MOCK TEST ONLY: <script>window.bad=true</script> A stock is ownership.",
+    await route.fulfill({ json: { mode: "live", evidence: "academy_sourced", explanation: "MOCK TEST ONLY: <script>window.bad=true</script> A stock is ownership.",
       followUpQuestion: "How does ownership differ from lending?", citations: [{ sourceId: "d1-t1", href: "/learn/1", version: "1.1.0" }] } });
   });
   await page.goto("/learn/1");
