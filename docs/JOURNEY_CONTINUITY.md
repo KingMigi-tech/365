@@ -14,10 +14,13 @@ The Journey is an independent, global financial-life simulation. Work, entrepren
 | Where is the offline AI mentor foundation? | [Architecture and roadmap](AI_MENTOR_ARCHITECTURE.md), [Stage B usage and handoff](AI_MENTOR_FOUNDATION.md) |
 | Where is the Stage C online-capability prototype? | [Architecture review, mocked integration and activation gates](AI_MENTOR_STAGE_C.md), [local teaching endpoint and free-category pilot](AI_MENTOR_LIVE_TEST.md) |
 | Where is Mentor M1 product integration? | [M1 audit, activation gates and handoff](MENTOR_M1.md), [visual review](mentor-m1/REVIEW.md) |
+| Where is video-learning research for Mentor? | [claude-video /watch spike: architecture and PoC plan](VIDEO_LEARNING_RESEARCH_SPIKE.md) |
 
 Use story definitions and the Life Engine to check current behavior. Keep historical reports as dated records. This page carries the founder's November 24, 2026 priorities forward. Where older notes propose expanding directly into another story batch, follow the quality gate below.
 
 ## Current implementation and next work
+
+29 November video learning spike: evaluated MIT `/watch` skill (bradautomates/claude-video v0.3.2). Useful as a separate content-ops worker for Journey-owned videos; not for Cloudflare web app or open YouTube ingest. No install, download, API spend, Mentor UI change, merge or deploy. See [spike](VIDEO_LEARNING_RESEARCH_SPIKE.md).
 
 28 November Mentor M1: reusable offline Mentor workspace in Market Lab, current published-lesson assistance in Academy, and read-only fictional Life context at `/world`. Branch `feat/mentor-m1-product`; no animation/gameplay edits. Separate browser inference boundary is tested with mocks and deliberately remains unavailable until authenticated, authorized, durably metered services and reviewed provider composition are provisioned. CLI pilot gates unchanged. See [M1 audit, activation gates and Cursor handoff](MENTOR_M1.md). Founder handles deployment separately; no release approval is inferred from this PR alone.
 
