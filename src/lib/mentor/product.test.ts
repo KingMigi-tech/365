@@ -42,6 +42,22 @@ describe("Mentor product adapters", () => {
     expect(lifeMentorContext(corrupt).game).toBeUndefined();
     expect(lifeMentorContext(null).game).toBeUndefined();
   });
+  it("answers the Lab starter questions from authored lessons", async () => {
+    const context = labMentorContext(createInitialLabState(DEFAULT_SCENARIO));
+    for (const [query, id] of [["What is a stock?", "day-01"], ["Explain diversification", "day-02"], ["How do candlesticks work?", "day-06"]]) {
+      const result = await teachOffline({ query, cursor: 0, locale: "en" }, context);
+      expect([result.status, result.knowledgeId]).toEqual(["grounded", id]);
+    }
+  });
+  it("moves a typed Lab question to the lesson it names and keeps vague follow-ups on topic", async () => {
+    const context = labMentorContext(createInitialLabState(DEFAULT_SCENARIO));
+    const moved = await teachOffline({ query: "How do candlesticks work?", knowledgeId: "day-02", cursor: 0, locale: "en" }, context);
+    expect(moved.knowledgeId).toBe("day-06");
+    for (const query of ["Can you say that again?", "Tell me more", "What is a stock?"]) {
+      expect((await teachOffline({ query, knowledgeId: "day-02", cursor: 0, locale: "en" }, context)).knowledgeId).toBe("day-02");
+    }
+    expect((await teachOffline({ query: "How do candlesticks work?", action: "example", knowledgeId: "day-02", cursor: 0, locale: "en" }, context)).knowledgeId).toBe("day-02");
+  });
   it("supports quiz, hint and answer feedback without rewards or persistence", async () => {
     const context = labMentorContext(createInitialLabState(DEFAULT_SCENARIO));
     const question = await teachOffline({ query: "Test me", knowledgeId: "day-01", cursor: 0, locale: "en" }, context);

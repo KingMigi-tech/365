@@ -11,7 +11,7 @@ export interface KnowledgeRetriever {
   search(query: string): Promise<RetrievalHit[]>;
 }
 
-const stopWords = new Set("a an the is are what how why to of in on for and or i me my explain like im i'm ten 10 please show another example deeper go test still don't understand teach from beginning".split(" "));
+const stopWords = new Set("a an the is are what how why to of in on for and or i me my explain like im i'm ten 10 please show another example deeper go test still don't understand teach from beginning do does did can could you your it its this that be say again tell more mean means work works about".split(" "));
 function terms(value: string): string[] {
   return [...new Set((value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
     .filter(word => word.length > 1 && !stopWords.has(word)))];

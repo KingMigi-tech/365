@@ -125,11 +125,12 @@ export function MentorPanel({ context }: { context: MentorContext }) {
           <div className="mentor-actions">{actions.map(([action, label]) => <button key={action} disabled={busy || limit || (!last?.knowledgeId && !context.lessonId)} onClick={() => follow(action, label)}>{label}</button>)}</div>
           <form onSubmit={event => { event.preventDefault(); if (query.trim()) void send({ query, knowledgeId: topicId }, liveRequested); }}>
             <label htmlFor={inputId}>Your question</label>
-            <div className="mentor-input-row"><textarea id={inputId} value={query} onChange={event => setQuery(event.target.value)} maxLength={800} rows={2} placeholder="What would you like to understand?" disabled={busy || limit} />
+            <div className="mentor-input-row"><textarea id={inputId} value={query} onChange={event => setQuery(event.target.value)}
+              onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} maxLength={800} rows={2} placeholder="What would you like to understand?" disabled={busy || limit} />
               <button type="submit" className="mentor-send" disabled={busy || limit || !query.trim()}>Send <span aria-hidden="true">↑</span></button></div>
             <div className="mentor-options"><label><input type="checkbox" checked={liveRequested} disabled={busy || !(context.lessonId || last?.knowledgeId)} onChange={event => setLiveRequested(event.target.checked)} /> Request live teaching</label><span>{query.length}/800</span></div>
           </form>
-          <div className="mentor-session-footer"><p className="mentor-footnote">{liveRequested ? "Only this question and lesson ID go to the server. Live access requires an enabled, authorized account." : "Educational practice · Session-only chat."}{!context.lessonId && topicId ? ` Topic: ${topicId}. Clear to change topics.` : ""}</p>
+          <div className="mentor-session-footer"><p className="mentor-footnote">{liveRequested ? "Only this question and lesson ID go to the server. Live access requires an enabled, authorized account." : "Educational practice · Session-only chat."}{!context.lessonId && topicId ? ` Topic: ${topicId}. Name another concept to change topics.` : ""}</p>
           <button className="mentor-clear" disabled={busy || !messages.length} onClick={() => { setMessages([]); setError(null); setRetry(null); setMode("offline"); setLiveRequested(false); }}>Clear conversation{limit ? " to continue" : ""}</button>
           </div>
         </div>
