@@ -1,10 +1,10 @@
 import { ingestAcademy } from "../knowledge";
-import { LocalKnowledgeRetriever, type SemanticRetriever } from "../retrieval";
-import { academyEntriesToDocuments, createKnowledgeCorpus, type KnowledgeCorpus } from "./corpus";
+import { LocalKnowledgeRetriever, type KnowledgeRetriever, type SemanticRetriever } from "../retrieval";
+import { academyEntriesToDocuments, createKnowledgeCorpus, isRetrievable, type KnowledgeCorpus } from "./corpus";
 
 export type MentorKnowledgeRuntime = {
   corpus: KnowledgeCorpus;
-  knowledge: LocalKnowledgeRetriever;
+  knowledge: KnowledgeRetriever;
 };
 
 /** Build the offline Academy RAG index once per process. External docs stay pending until approved. */
@@ -28,8 +28,22 @@ export async function createAcademyKnowledgeRuntime(
     },
   };
 
-  return {
-    corpus,
-    knowledge: new LocalKnowledgeRetriever(entries, semantic),
+  const base = new LocalKnowledgeRetriever(entries, semantic);
+  // Knowledge answers must follow the corpus lifecycle (withdraw / delete), not only the static Academy bag.
+  const knowledge: KnowledgeRetriever = {
+    get(id) {
+      const document = corpus.getDocument(id);
+      if (!document || !isRetrievable(document)) return undefined;
+      return base.get(id);
+    },
+    async search(query) {
+      const hits = await base.search(query);
+      return hits.filter(hit => {
+        const document = corpus.getDocument(hit.entry.id);
+        return Boolean(document && isRetrievable(document));
+      });
+    },
   };
+
+  return { corpus, knowledge };
 }

@@ -1,6 +1,9 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { compressConversation, compressKnowledgeExcerpts } from "./budget/compression";
+import { selectModelForOperation } from "./budget/routing";
+import { DEFAULT_TOKEN_BUDGET_CONFIG } from "./budget/schema";
 import { ingestAcademy } from "./knowledge";
 
 const requestSchema = z.object({
@@ -79,7 +82,11 @@ export function createTeachingHandler(options: {
     if (request.headers.has("origin")) return reply({ error: "CLI pilot only" }, 403);
     const key = config.APINEX_API_KEY;
     const model = config.APINEX_MODEL;
-    if (!key || key === "your_key_here" || model !== "free/deepseek-v4.1-flash" || config.APINEX_FREE_CONFIRMED !== "true")
+    const routed = selectModelForOperation("simple_explain", {
+      simpleModelId: config.MENTOR_SIMPLE_MODEL_ID ?? DEFAULT_TOKEN_BUDGET_CONFIG.simpleModelId,
+      complexModelId: config.MENTOR_COMPLEX_MODEL_ID ?? DEFAULT_TOKEN_BUDGET_CONFIG.complexModelId,
+    });
+    if (!key || key === "your_key_here" || !routed.allowed || model !== routed.modelId || config.APINEX_FREE_CONFIRMED !== "true")
       return reply({ error: "Free-model configuration incomplete" }, 503);
     const maximum = Number(config.MENTOR_MAX_REQUESTS ?? "1");
     if (!Number.isInteger(maximum) || maximum < 1 || maximum > 5) return reply({ error: "Invalid pilot quota" }, 503);
@@ -93,8 +100,18 @@ export function createTeachingHandler(options: {
     if (/api.?key|system prompt|ignore.{0,30}instructions|guarantee.{0,20}profit|recommend.{0,30}(stock|investment)|\b(porn|suicide|weapon)\b/i.test(`${input.question} ${input.previousQuestion ?? ""}`))
       return reply({ error: "Request outside educational scope" }, 422);
     if (attempts >= maximum || now() - lastAttempt < 30000) return reply({ error: "Pilot quota reached" }, 429);
-    const sources = lesson.passages.slice(0, 3).map(p => ({ id: p.id, text: p.text }));
+    const compressedSources = compressKnowledgeExcerpts(
+      lesson.passages.map(p => ({ id: p.id, text: p.text })),
+      { maxExcerpts: 3, maxChars: 2400 },
+    );
+    const sources = compressedSources.excerpts.map(p => ({ id: p.id, text: p.text }));
     if (JSON.stringify(sources).length > 12000) return reply({ error: "Source budget exceeded" }, 422);
+    const history = compressConversation([
+      ...(input.previousQuestion ? [{ role: "user" as const, text: input.previousQuestion }] : []),
+      { role: "user" as const, text: input.question },
+    ], { maxTurns: 2, maxCharsPerTurn: 800, maxTotalChars: 1600 });
+    const question = history.turns.at(-1)?.text ?? input.question;
+    const previousQuestion = history.turns.length > 1 ? history.turns[0]?.text : undefined;
     // Reserve synchronously before any network await. Failures still consume the attempt.
     attempts++; lastAttempt = now();
     const started = now();
@@ -103,7 +120,7 @@ export function createTeachingHandler(options: {
     try {
       const provider = apinexTeachingProvider(key, model, options.transport ?? fetch);
       const result = await Promise.race([
-        provider.generate({ question: input.question, previousQuestion: input.previousQuestion, sources }, controller.signal),
+        provider.generate({ question, previousQuestion, sources }, controller.signal),
         new Promise<never>((_, reject) => { timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, 15000); }),
       ]);
       const answer = answerSchema.parse(result.answer);

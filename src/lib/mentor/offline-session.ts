@@ -2,11 +2,12 @@ import { tutor } from "./tutor";
 import { inferAction, type TutorRequest, type TutorResponse } from "./contracts";
 import type { MentorContext } from "./product-context";
 import {
-  formatMemoryHint,
   recordTeachingMemory,
   type LearnerMemoryStore,
   type ShortTermContext,
 } from "./memory";
+import { compressKnowledgeExcerpts, compressMemoryHints } from "./budget/compression";
+import { getTokenBudgetManager } from "./budget/manager";
 import { isVagueFollowUp } from "./rag/tokenize";
 import { createAcademyKnowledgeRuntime, type MentorKnowledgeRuntime } from "./rag/bootstrap";
 import type { KnowledgeCorpus } from "./rag";
@@ -65,9 +66,17 @@ export async function teachOffline(
   });
 
   const notes = [...reply.limitations];
-  const memoryHint = formatMemoryHint(relevantMemory);
+  const memory = compressMemoryHints(relevantMemory.map(record => record.summary));
+  const memoryHint = memory.hints.length
+    ? `Remembered (relevant only): ${memory.hints.join(" · ")}`
+    : null;
   if (memoryHint && !notes.includes(memoryHint)) notes.push(memoryHint);
-  if (corpusHits.length && reply.status === "insufficient_knowledge") {
+  // Bound retrieved corpus text — never attach full documents to the turn.
+  const compressedCorpus = compressKnowledgeExcerpts(
+    corpusHits.map(hit => ({ id: hit.document.id, text: hit.chunk.text })),
+    { maxExcerpts: 2, maxChars: 400 },
+  );
+  if (compressedCorpus.excerpts.length && reply.status === "insufficient_knowledge") {
     notes.push("Retrieved educational sources were too weak to ground an answer. I am not inventing material.");
   }
   if (reply.status === "insufficient_knowledge" && !notes.some(note => /not invent|do not have authored/i.test(note))) {
@@ -83,6 +92,8 @@ export async function teachOffline(
       response.limitations = [...response.limitations, "Mentor memory could not be updated for this turn."].slice(0, 12);
     }
   }
+  // Offline extractive teaching is metered as zero provider spend.
+  void getTokenBudgetManager().recordOfflineTeaching();
   return response;
 }
 

@@ -51,7 +51,7 @@ function activeApproval(document: KnowledgeDocument): boolean {
 }
 
 /** Academy authored lessons are searchable; external uploads require human approval first. */
-function isRetrievable(document: KnowledgeDocument): boolean {
+export function isRetrievable(document: KnowledgeDocument): boolean {
   if (document.approval.status === "withdrawn" || document.approval.status === "rejected") return false;
   if (document.kind === "approved_education") return document.approval.status === "approved";
   return document.kind === "academy";
@@ -123,18 +123,23 @@ export function createKnowledgeCorpus(options: {
         return structuredClone(previous);
       }
       const revision = previous ? previous.revision + 1 : (raw.revision ?? 1);
+      const contentChanged = Boolean(previous && previous.contentDigest !== contentDigest);
+      // Changed external content must be re-approved; never inherit a prior approval.
+      const approval = raw.kind === "approved_education" && contentChanged
+        ? { status: "pending" as const, reviewer: null, reviewedAt: null, reason: "Content changed; awaiting human re-approval" }
+        : raw.approval ?? previous?.approval ?? {
+          status: raw.kind === "academy" ? "approved" as const : "pending" as const,
+          reviewer: raw.kind === "academy" ? "academy-ingest" : null,
+          reviewedAt: raw.kind === "academy" ? now : null,
+          reason: null,
+        };
       const document = knowledgeDocumentSchema.parse({
         ...raw,
         contentDigest,
         revision,
         createdAt: previous?.createdAt ?? raw.createdAt ?? now,
         updatedAt: now,
-        approval: raw.approval ?? previous?.approval ?? {
-          status: raw.kind === "academy" ? "approved" : "pending",
-          reviewer: raw.kind === "academy" ? "academy-ingest" : null,
-          reviewedAt: raw.kind === "academy" ? now : null,
-          reason: null,
-        },
+        approval,
       });
       if (previous) {
         const prior = history.get(raw.id) ?? [];
@@ -247,10 +252,13 @@ export function createKnowledgeCorpus(options: {
       const hits: CorpusHit[] = [];
       let tokens = 0;
       const seenDocs = new Set<string>();
+      const seenDigests = new Set<string>();
       for (const hit of scored) {
         const document = documents.get(hit.chunk.documentId);
         if (!document || !isRetrievable(document)) continue;
-        if (seenDocs.has(document.id) && hits.length >= 1) continue;
+        if (seenDocs.has(document.id)) continue;
+        // One approved payload per content digest, even under different document IDs.
+        if (seenDigests.has(document.contentDigest)) continue;
         if (tokens + hit.chunk.tokenEstimate > tokenBudget && hits.length > 0) continue;
         hits.push({
           document: structuredClone(document),
@@ -260,6 +268,7 @@ export function createKnowledgeCorpus(options: {
           vectorScore: hit.vectorScore,
         });
         seenDocs.add(document.id);
+        seenDigests.add(document.contentDigest);
         tokens += hit.chunk.tokenEstimate;
         if (hits.length >= limit) break;
       }
