@@ -14,16 +14,17 @@ Source of truth for Mentor module numbering. Aligns with `docs/AI_MENTOR_ARCHITE
 | M9.3 | Web research and source verification | Done on branch | Need detection, allowlisted retrieval, credibility, cross-check, cited live_web, approval-gated proposals |
 | M9.4 | YouTube and multimodal research | Done on branch | Investigate `/watch`; provider-independent authorized video research; transcript≠visual; approval-gated storage |
 | M9.5 | Token budget and resources | Done on branch | Central usage ledger, reservations, warnings, dashboard; no secret exposure |
-| **M9.6** | **Evaluation and continuous improvement** | **This module** | Frozen benchmark, feedback→verified corrections, eval runner, improvement dashboard |
-| M9.7 | Account-backed sync | Not started | Verified identity, server store (DO/D1), RLS isolation, erasure of backups |
-| M9.8 | Live activation | Not started | Merge M2, reconcile secrets, budgeted pilot against M9.5 ledger, Live baseline metrics |
+| M9.6 | Evaluation and continuous improvement | Done on branch | Frozen benchmark, feedback→verified corrections, eval runner, improvement dashboard |
+| M9.7 | Final integration | Done on branch | Unified Mentor service across Lab/Academy/Life with flags, dashboards and read-only safety |
+| M9.8 | Account-backed sync | Not started | Verified identity, server store (DO/D1), RLS isolation, erasure of backups |
+| M9.9 | Live activation | Not started | Merge M2, reconcile secrets, budgeted pilot against M9.5 ledger, Live baseline metrics |
 
-## M9.6 scope
+## M9.7 scope
 
-- Frozen baseline id `baseline-m9.0-offline-extractive-v1` with versioned `eval-v1` subjects and holdouts.
-- Categories covering trading, math, concepts, memory, retrieval, verification, reasoning, teaching, uncertainty, tokens and security/privacy.
-- Feedback system that proposes corrections requiring verification; holdouts cannot enter knowledge.
-- Runner comparing baseline vs later versions under equivalent Lab configuration.
-- Dashboard for accuracy, holdout, citations, latency and tokens over time.
-- Distinguish memory/knowledge/prompt/tool/config/API usage from genuine model training.
-- No merge or deploy without founder approval.
+- One Mentor service for Market Lab (dedicated), Academy (floating) and Life (floating).
+- Wire memory, knowledge retrieval, fail-closed research/video, budget and evaluation dashboards.
+- Understand current environment via read-only context (`learningDay` / `worldDay` facts).
+- Preserve progress, balances, lessons and simulation mechanics; Mentor never mutates them.
+- Loading/error/responsive/a11y/feature-flag polish.
+- Document configuration, deployment, migrations (none) and rollback.
+- Comprehensive e2e; prepare for independent review without merge/deploy.

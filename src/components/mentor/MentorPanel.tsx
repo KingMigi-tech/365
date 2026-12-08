@@ -5,7 +5,15 @@ import { useEffect, useId, useRef, useState } from "react";
 import { browserTeachingAnswer, type BrowserTeachingAnswer } from "@/lib/mentor/browser-contract";
 import type { TutorRequest, TutorResponse } from "@/lib/mentor/contracts";
 import type { MentorContext } from "@/lib/mentor/product-context";
-import { createShortTermContext, getBrowserMemoryStore } from "@/lib/mentor/memory";
+import { createShortTermContext } from "@/lib/mentor/memory";
+import {
+  DEFAULT_MENTOR_FEATURE_FLAGS,
+  getBrowserMentorService,
+  mentorFeatureFlagsSchema,
+  type MentorFeatureFlags,
+} from "@/lib/mentor/integration";
+import { MentorFeedbackForm } from "./MentorFeedbackForm";
+import { MentorHubLinks } from "./MentorHubLinks";
 import { MentorMemory } from "./MentorMemory";
 import "./mentor.css";
 
@@ -22,6 +30,7 @@ export function MentorPanel({ context }: { context: MentorContext }) {
   const [retry, setRetry] = useState<TutorRequest | null>(null);
   const [liveRequested, setLiveRequested] = useState(false);
   const [contextExpanded, setContextExpanded] = useState(false);
+  const [flags, setFlags] = useState<MentorFeatureFlags>(DEFAULT_MENTOR_FEATURE_FLAGS);
   const sequence = useRef(0);
   const pending = useRef(false);
   const controller = useRef<AbortController | null>(null);
@@ -30,12 +39,30 @@ export function MentorPanel({ context }: { context: MentorContext }) {
   const last = messages.findLast(message => message.reply)?.reply;
   const topicId = context.lessonId ?? last?.knowledgeId ?? undefined;
   const limit = messages.length >= 24;
+  /** Lesson-scoped live request; server runtime stays fail-closed until separately activated. */
+  const canRequestLive = Boolean(context.lessonId || last?.knowledgeId);
 
   useEffect(() => () => { sequence.current++; controller.current?.abort(); }, []);
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [messages, busy, error]);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const response = await fetch("/api/mentor/flags", { credentials: "same-origin", cache: "no-store" });
+        if (!response.ok) return;
+        const parsed = mentorFeatureFlagsSchema.parse(await response.json());
+        if (cancelled) return;
+        setFlags(parsed);
+        getBrowserMentorService(parsed);
+      } catch {
+        // Keep safe defaults when the flags endpoint is unavailable.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   async function send(input: Partial<TutorRequest> & { query: string }, online = false) {
-    if (pending.current || limit) return;
+    if (pending.current || limit || !flags.mentorEnabled) return;
     pending.current = true;
     const id = ++sequence.current;
     const request: TutorRequest = { cursor: 0, locale: "en", ...input };
@@ -48,6 +75,7 @@ export function MentorPanel({ context }: { context: MentorContext }) {
       if (online) {
         const lessonId = context.lessonId ?? request.knowledgeId;
         if (!lessonId) throw new Error("Select a lesson through offline teaching first.");
+        // Client never activates providers; POST /api/mentor/inference remains fail-closed without runtime.
         const response = await fetch("/api/mentor/inference", { method: "POST", credentials: "same-origin", signal: abort.signal,
           headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lessonId, question: request.query }) });
         if (!response.ok) throw new Error("Live teaching is unavailable. Continue with the published offline lesson.");
@@ -56,14 +84,15 @@ export function MentorPanel({ context }: { context: MentorContext }) {
         setMessages(items => items.map(item => item.id === id ? { ...item, live } : item));
         setMode("live");
       } else {
-        const { teachOffline } = await import("@/lib/mentor/offline-session");
-        const memory = getBrowserMemoryStore();
-        const envelope = memory.getEnvelope();
-        const reply = await teachOffline(request, context, envelope.consent?.enabled
-          ? { memory, subjectId: envelope.subjectId, shortTerm: shortTerm.current }
-          : { shortTerm: shortTerm.current });
+        const service = getBrowserMentorService(flags);
+        const result = await service.ask({
+          request,
+          context,
+          shortTerm: shortTerm.current,
+          conversationId: context.identity,
+        });
         if (sequence.current !== id) return;
-        setMessages(items => items.map(item => item.id === id ? { ...item, reply } : item));
+        setMessages(items => items.map(item => item.id === id ? { ...item, reply: result.reply } : item));
         setMode("offline");
       }
       setRetry(null);
@@ -96,8 +125,9 @@ export function MentorPanel({ context }: { context: MentorContext }) {
         <div className="mentor-context-details" data-expanded={contextExpanded}>
         <ul>{context.facts.map(fact => <li key={fact}>{fact}</li>)}</ul>
         <p className="mentor-footnote">{context.area === "academy" ? "Practice here does not complete lessons or award XP." : "Context stays on this device. Mentor cannot change your simulation or make decisions for you."}</p>
-        <p className="mentor-footnote">Chat is short-term. Long-term Mentor memory is opt-in below and stays separate from Academy, Lab and Life saves. Internet search is unavailable.</p>
-        <MentorMemory />
+        <p className="mentor-footnote">Chat is short-term. Long-term Mentor memory is opt-in below and stays separate from Academy, Lab and Life saves. Web and video research stay fail-closed until enabled.</p>
+        {flags.memory && <MentorMemory />}
+        <MentorHubLinks flags={flags} />
         </div>
       </aside>
       <div className="mentor-conversation">
@@ -122,6 +152,13 @@ export function MentorPanel({ context }: { context: MentorContext }) {
               {message.reply.feedback && <p className="mentor-feedback"><strong>{message.reply.feedback.correct ? "That’s right. " : "Let’s revisit it. "}</strong>{message.reply.feedback.explanation}</p>}
               <div className="mentor-sources">{message.reply.citations.map(cite => <Link key={cite.sourceId} href={cite.href}>Lesson source · {cite.sourceId} · v{cite.version}</Link>)}</div>
               {message.reply.limitations.length > 0 && <details className="mentor-notes"><summary>Source &amp; coverage notes</summary><ul>{message.reply.limitations.map(text => <li key={text}>{text}</li>)}</ul></details>}
+              {index === messages.length - 1 && <MentorFeedbackForm
+                enabled={flags.feedback}
+                surface={context.area}
+                question={message.question}
+                responseSummary={message.reply.message}
+                knowledgeId={message.reply.knowledgeId}
+              />}
             </article>}
             {message.live && <article className="mentor-answer"><p className="mentor-eyebrow">MENTOR · LIVE</p><p>{message.live.explanation}</p>
               <p>{message.live.followUpQuestion}</p><div className="mentor-sources">{message.live.citations.map(cite => <Link key={cite.sourceId} href={cite.href}>Lesson source · {cite.sourceId} · v{cite.version}</Link>)}</div></article>}
@@ -131,14 +168,14 @@ export function MentorPanel({ context }: { context: MentorContext }) {
         </div>
         <div className="mentor-compose">
           <div className="mentor-actions">{actions.map(([action, label]) => <button key={action} disabled={busy || limit || (!last?.knowledgeId && !context.lessonId)} onClick={() => follow(action, label)}>{label}</button>)}</div>
-          <form onSubmit={event => { event.preventDefault(); if (query.trim()) void send({ query, knowledgeId: topicId }, liveRequested); }}>
+          <form onSubmit={event => { event.preventDefault(); if (query.trim()) void send({ query, knowledgeId: topicId }, liveRequested && canRequestLive); }}>
             <label htmlFor={inputId}>Your question</label>
             <div className="mentor-input-row"><textarea id={inputId} value={query} onChange={event => setQuery(event.target.value)}
-              onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} maxLength={800} rows={2} placeholder="What would you like to understand?" disabled={busy || limit} />
-              <button type="submit" className="mentor-send" disabled={busy || limit || !query.trim()}>Send <span aria-hidden="true">↑</span></button></div>
-            <div className="mentor-options"><label><input type="checkbox" checked={liveRequested} disabled={busy || !(context.lessonId || last?.knowledgeId)} onChange={event => setLiveRequested(event.target.checked)} /> Request live teaching</label><span>{query.length}/800</span></div>
+              onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} maxLength={800} rows={2} placeholder="What would you like to understand?" disabled={busy || limit || !flags.mentorEnabled} />
+              <button type="submit" className="mentor-send" disabled={busy || limit || !query.trim() || !flags.mentorEnabled}>Send <span aria-hidden="true">↑</span></button></div>
+            <div className="mentor-options"><label><input type="checkbox" checked={liveRequested} disabled={busy || !canRequestLive} onChange={event => setLiveRequested(event.target.checked)} /> Request live teaching</label><span>{query.length}/800</span></div>
           </form>
-          <div className="mentor-session-footer"><p className="mentor-footnote">{liveRequested ? "Only this question and lesson ID go to the server. Live access requires an enabled, authorized account." : "Educational practice · Short-term chat; long-term memory is opt-in."}{!context.lessonId && topicId ? ` Topic: ${topicId}. Name another concept to change topics.` : ""}</p>
+          <div className="mentor-session-footer"><p className="mentor-footnote">{liveRequested && canRequestLive ? "Only this question and lesson ID go to the server. Live access requires an enabled, authorized account." : "Educational practice · Short-term chat; long-term memory is opt-in."}{!context.lessonId && topicId ? ` Topic: ${topicId}. Name another concept to change topics.` : ""}</p>
           <button className="mentor-clear" disabled={busy || !messages.length} onClick={() => { setMessages([]); setError(null); setRetry(null); setMode("offline"); setLiveRequested(false); shortTerm.current.clear(); }}>Clear conversation{limit ? " to continue" : ""}</button>
           </div>
         </div>
