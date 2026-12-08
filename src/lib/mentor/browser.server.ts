@@ -3,6 +3,7 @@ import { z } from "zod";
 import { browserTeachingAnswer, browserTeachingRequest } from "./browser-contract";
 import { ingestAcademy } from "./knowledge";
 import { LocalKnowledgeRetriever } from "./retrieval";
+import { compressKnowledgeExcerpts } from "./budget/compression";
 import { mentorRequestAllowed } from "./safety.server";
 import { tutor } from "./tutor";
 import type { TeachingProvider } from "./teaching.server";
@@ -17,7 +18,8 @@ export interface MentorQuota {
     requestId: string;
     maxInputTokens: number;
     maxOutputTokens: number;
-    estimatedMicroUsd: number;
+    /** Optional so token-only budget adapters (M9.5) remain valid; the handler always supplies it. */
+    estimatedMicroUsd?: number;
   }): Promise<boolean>;
 }
 
@@ -144,7 +146,9 @@ export function createBrowserTeachingHandler(
         );
         if (plan.status === "grounded") {
           evidence = "academy_sourced";
-          sources = lesson.passages.slice(0, 3).map((passage) => ({ id: passage.id, text: passage.text }));
+          // M9.5 compression bounds the excerpts sent to the provider (same ids, shorter text).
+          const compressed = compressKnowledgeExcerpts(plan.excerpts.map((excerpt) => ({ id: excerpt.sourceId, text: excerpt.text })), { maxExcerpts: 4, maxChars: 2400 });
+          sources = compressed.excerpts.map((excerpt) => ({ id: excerpt.id, text: excerpt.text }));
         }
       }
 

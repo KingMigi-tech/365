@@ -16,6 +16,15 @@ Nothing here has been merged or deployed. No real provider request was made: eve
 
 A source file existing does not move a capability up this list. "Tested" means the test exercises the behaviour, and mocked tests are called mocked.
 
+## Update: main moved during the audit
+
+While this audit was in progress, `main` advanced from `8f3d61b` to `96d7484` (PRs #13 and #14 merged the M9.0 to M9.6 chain: baseline, memory, RAG, token budget, web research, video research design, evaluation). The findings and checklist below were written against `8f3d61b`. After merging the new `main` into this branch (four source conflicts resolved, see section 2), the picture changes as follows:
+
+- Persistent memory, RAG expansion, web research, video research, token budget and evaluation code is now on `main`. Treat each as **implemented but disabled / fixture-tested**, not operational: nothing calls a real search, video or inference provider, and the budget and evaluation stores are process-local.
+- `main`'s `runtime.server.ts` still returns null (it now carries a comment to wire `getServerTokenBudgetManager().asMentorQuota()` later). This branch replaces it with the secure composition from PR #10.
+- The M9.7 unified service, flags and feedback form are still **not** on `main`.
+- Open design item: two quota designs now exist, the M9.5 token budget and the M2 micro-USD quota contract. This branch loosened `MentorQuota.reserve` so `estimatedMicroUsd` is optional, which keeps the M9.5 adapter valid, but a single durable ledger is still required (section 7, item 3).
+
 ## 1. Findings from the independent inspection, re-verified
 
 | # | Finding | Verdict | Evidence |
@@ -137,7 +146,8 @@ Run on the reconcile branch, Windows, Node with project lockfile (`npm ci`).
 | `npm run lint` | Pass |
 | `npx vitest run` (full) | Pass: 190 passed, 1 skipped (the synthetic live test, gated off by design), 31 files |
 | `npm run build` | Pass |
-| Chromium Playwright, all 33 e2e (Task 8, saved lives, episodes, opening animation, Lab, Academy, Mentor M1) | Pass, run after the final hardening. Mobile project not run. |
+| Chromium Playwright, all 34 e2e (Task 8, saved lives, episodes, opening animation, Lab, Academy, Mentor M1, M9 changes) | Pass, re-run after merging `main` at `96d7484`. Mobile project not run. |
+| Full Vitest after merging `main` | Pass: 255 passed, 105 skipped (independent-review suites gated off by design, plus the synthetic live test) |
 | Mocked inference: `integration-audit.test.ts` (11) | Pass: gates, forged cookie, origin, rollout, order, citations, quota exhaustion and outage, hostile output, provider failure, zero-price guard |
 | Real provider calls | **None** |
 
