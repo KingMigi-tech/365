@@ -106,6 +106,19 @@ export function SettingsClient() {
       </form>
 
       <section className="rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-5">
+        <h2 className="font-[family-name:var(--font-fraunces)] text-xl">Mentor AI resources</h2>
+        <p className="mt-2 text-sm text-[var(--ink-soft)]">
+          View the server-side Mentor token budget, warnings and feature usage. API credentials are never shown.
+        </p>
+        <Link
+          href="/mentor/resources"
+          className="mt-4 inline-flex rounded-full border border-[var(--border)] px-4 py-2 text-sm font-semibold text-[var(--teal)]"
+        >
+          Open Mentor resource dashboard
+        </Link>
+      </section>
+
+      <section className="rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-5">
         <h2 className="font-[family-name:var(--font-fraunces)] text-xl">Academy backup</h2>
         <p className="mt-2 text-sm text-[var(--ink-soft)]">
           Export creates a JSON backup of Academy progress and journals only. Does not include Life or

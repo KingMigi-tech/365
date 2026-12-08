@@ -46,6 +46,22 @@ test("Lab has integrated offline explanations, follow-ups, quizzes and no mentor
   await expect(page.locator(".mentor-turn")).toHaveCount(0);
 });
 
+test("Enter sends, Shift+Enter adds a line, and a typed question can change the Lab topic", async ({ page }) => {
+  await page.goto("/lab");
+  const panel = page.getByRole("region", { name: "Mentor workspace" });
+  const box = panel.getByRole("textbox", { name: "Your question" });
+  await panel.getByRole("button", { name: /Explain diversification/ }).click();
+  await expect(panel.getByRole("link", { name: /Lesson source/ }).first()).toHaveAttribute("href", "/learn/2");
+  await box.fill("How do candlesticks");
+  await box.press("Shift+Enter");
+  await expect(box).toHaveValue("How do candlesticks\n");
+  await box.pressSequentially("work?");
+  await box.press("Enter");
+  await expect(panel.locator(".mentor-turn")).toHaveCount(2);
+  await expect(box).toHaveValue("");
+  await expect(panel.locator(".mentor-answer").last().getByRole("link", { name: /Lesson source/ }).first()).toHaveAttribute("href", "/learn/6");
+});
+
 test("Academy is contextual, accessible, session-only and leaves progress untouched", async ({ page }, info) => {
   await page.goto("/learn/1");
   await page.getByRole("button", { name: "Mentor", exact: false }).click();

@@ -1,5 +1,7 @@
 import { knowledgeEntrySchema, type KnowledgeEntry } from "./knowledge";
 import { z } from "zod";
+import { isVagueFollowUp, rawTerms, terms } from "./rag/tokenize";
+import { RAG_MIN_COVERAGE, RAG_MIN_LEXICAL_SCORE } from "./rag/schema";
 
 export type RetrievalHit = { entry: KnowledgeEntry; score: number };
 /** Scores must be normalized confidence in [0,1] by the future embedding adapter. */
@@ -9,12 +11,6 @@ export interface SemanticRetriever {
 export interface KnowledgeRetriever {
   get(id: string): KnowledgeEntry | undefined;
   search(query: string): Promise<RetrievalHit[]>;
-}
-
-const stopWords = new Set("a an the is are what how why to of in on for and or i me my explain like im i'm ten 10 please show another example deeper go test still don't understand teach from beginning".split(" "));
-function terms(value: string): string[] {
-  return [...new Set((value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
-    .filter(word => word.length > 1 && !stopWords.has(word)))];
 }
 
 /** Prefer the relevant teaching step, so a risk question retains the risk qualification. */
@@ -27,6 +23,22 @@ export function rankTeachingPassages(entry: KnowledgeEntry, query: string) {
   }).sort((a, b) => b.score - a.score || a.index - b.index).map(hit => hit.passage);
 }
 
+function lexicalEntryScore(entry: KnowledgeEntry, query: string) {
+  const queryTerms = terms(query);
+  const contentTerms = rawTerms(query);
+  const title = new Set(terms(entry.title));
+  const body = new Set(terms([...entry.objectives, ...entry.passages.map(p => p.text)].join(" ")));
+  const matchedContent = contentTerms.filter(term => {
+    const expanded = new Set(terms(term));
+    return [...expanded].some(part => title.has(part) || body.has(part));
+  });
+  const coverage = matchedContent.length / Math.max(1, contentTerms.length);
+  const matched = queryTerms.filter(term => title.has(term) || body.has(term));
+  const score = matched.reduce((sum, term) => sum + (title.has(term) ? 4 : 1), 0);
+  const strong = score >= RAG_MIN_LEXICAL_SCORE && coverage >= RAG_MIN_COVERAGE;
+  return strong ? score : 0;
+}
+
 /** RRF joins lexical and optional semantic ranks. No paid embedding or network implementation. */
 export class LocalKnowledgeRetriever implements KnowledgeRetriever {
   private readonly entries: KnowledgeEntry[];
@@ -37,15 +49,12 @@ export class LocalKnowledgeRetriever implements KnowledgeRetriever {
   }
   get(id: string) { const entry = this.entries.find(e => e.id === id); return entry && structuredClone(entry); }
   async search(query: string): Promise<RetrievalHit[]> {
-    if (!query.trim() || query.length > 1000) return [];
-    const queryTerms = terms(query);
-    const lexical = this.entries.map(entry => {
-      const title = new Set(terms(entry.title));
-      const body = new Set(terms([...entry.objectives, ...entry.passages.map(p => p.text)].join(" ")));
-      const matched = queryTerms.filter(term => title.has(term) || body.has(term));
-      const coverage = matched.length / Math.max(1, queryTerms.length);
-      return { id: entry.id, score: coverage >= 0.5 ? matched.reduce((sum, term) => sum + (title.has(term) ? 4 : 1), 0) : 0 };
-    }).filter(hit => hit.score > 0).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+    if (!query.trim() || query.length > 1000 || isVagueFollowUp(query)) return [];
+    if (!rawTerms(query).length) return [];
+    const lexical = this.entries.map(entry => ({
+      id: entry.id,
+      score: lexicalEntryScore(entry, query),
+    })).filter(hit => hit.score > 0).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
     let semantic: ReadonlyArray<{ id: string; score: number }> = [];
     // Semantic service outages must not remove available lexical evidence.
     if (this.semantic) {
@@ -65,7 +74,11 @@ export class LocalKnowledgeRetriever implements KnowledgeRetriever {
       .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
       .filter((hit, index, all) => all.findIndex(other => other.id === hit.id) === index);
     const fused = new Map<string, number>();
-    for (const ranking of [lexical, semanticRanks]) ranking.slice(0, 20).forEach((hit, index) => {
+    // Lexical evidence leads: title-heavy scores beat broad review lessons that only match in the body.
+    lexical.slice(0, 20).forEach((hit, index) => {
+      fused.set(hit.id, (fused.get(hit.id) ?? 0) + hit.score + 2 / (60 + index + 1));
+    });
+    semanticRanks.slice(0, 20).forEach((hit, index) => {
       fused.set(hit.id, (fused.get(hit.id) ?? 0) + 1 / (60 + index + 1));
     });
     return [...fused].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3)

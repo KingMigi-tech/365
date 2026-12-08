@@ -3,6 +3,7 @@ import { z } from "zod";
 import { browserTeachingAnswer, browserTeachingRequest } from "./browser-contract";
 import { ingestAcademy } from "./knowledge";
 import { LocalKnowledgeRetriever } from "./retrieval";
+import { compressKnowledgeExcerpts } from "./budget/compression";
 import { tutor } from "./tutor";
 import type { TeachingProvider } from "./teaching.server";
 
@@ -68,9 +69,13 @@ export function createBrowserTeachingHandler(dependencies: () => Promise<Browser
       if (!lesson) return reply({ error: "Published lesson required" }, 422);
       const plan = await tutor({ query: input.question, knowledgeId: lesson.id }, { knowledge: new LocalKnowledgeRetriever(entries) });
       if (plan.status !== "grounded") return reply({ error: "Outside educational scope" }, 422);
-      const sources = plan.excerpts.map(p => ({ id: p.sourceId, text: p.text }));
+      const compressed = compressKnowledgeExcerpts(
+        plan.excerpts.map(p => ({ id: p.sourceId, text: p.text })),
+        { maxExcerpts: 4, maxChars: 2400 },
+      );
+      const sources = compressed.excerpts.map(p => ({ id: p.id, text: p.text }));
       if (JSON.stringify(sources).length > 12000) return unavailable();
-      // Conservative input ceiling; implementation must price this for the approved model.
+      // Conservative input ceiling; M9.5 budget adapter enforces allocation when wired as quota.
       if (!await deps.quota.reserve({ subject: subject.id, requestId: crypto.randomUUID(), maxInputTokens: 16000, maxOutputTokens: 600 }))
         return reply({ mode: "unavailable", error: "Live teaching limit reached. Use offline teaching." }, 429);
       const controller = new AbortController();
