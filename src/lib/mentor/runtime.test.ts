@@ -59,7 +59,8 @@ describe("secure production runtime composition", () => {
       APINEX_INPUT_PRICE_MICRO_USD_PER_M: "100",
       APINEX_OUTPUT_PRICE_MICRO_USD_PER_M: "300",
       MENTOR_GLOBAL_DAILY_MICRO_USD: "5000",
-      MENTOR_QUOTA: { get: () => ({ reserve }) },
+      // Mirrors the real DurableObjectNamespace contract: get() requires an id from idFromName().
+      MENTOR_QUOTA: { idFromName: (name: string) => ({ name }), get: (id: never) => { expect(id).toEqual({ name: "mentor-quota" }); return { reserve }; } },
     });
     expect(deps?.enabled).toBe(true);
     const token = signMentorSession(secret, "learner-1", 3600);

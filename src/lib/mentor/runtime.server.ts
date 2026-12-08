@@ -28,8 +28,24 @@ type MentorEnv = {
   MENTOR_GLOBAL_DAILY_MICRO_USD?: string;
   MENTOR_SUBJECT_DAILY?: string;
   MENTOR_SUBJECT_MINUTE?: string;
-  MENTOR_QUOTA?: { get(id: string): MentorQuotaDurableObject };
+  /** Cloudflare DurableObjectNamespace shape: `get` takes an id from `idFromName`, never a bare string. */
+  MENTOR_QUOTA?: {
+    idFromName(name: string): unknown;
+    get(id: never): MentorQuotaDurableObject;
+  };
 };
+
+const QUOTA_OBJECT_NAME = "mentor-quota";
+
+function quotaStub(env: MentorEnv): MentorQuotaDurableObject | null {
+  const namespace = env.MENTOR_QUOTA;
+  if (!namespace || typeof namespace.idFromName !== "function" || typeof namespace.get !== "function") return null;
+  try {
+    return namespace.get(namespace.idFromName(QUOTA_OBJECT_NAME) as never);
+  } catch {
+    return null; // Fail closed when the binding is malformed.
+  }
+}
 
 function csv(value: string | undefined) {
   return (value ?? "")
@@ -61,6 +77,9 @@ function composeSecureRuntime(env: MentorEnv): BrowserTeachingDependencies | nul
   const secret = env.MENTOR_SESSION_SECRET;
   const prices = pricing(env);
   if (!key || !model || !origin || !secret || secret.length < 32 || !prices) return null;
+  // A zero price is only meaningful for `free/` catalog models (weighted allowance, not wallet).
+  // Any other model with a missing price would bill the wallet while reserving 0 micro-USD.
+  if (!model.startsWith("free/") && (prices.inputPerMillionMicroUsd === 0 || prices.outputPerMillionMicroUsd === 0)) return null;
 
   const rollout = new Set(csv(env.MENTOR_ROLLOUT_SUBJECTS));
   const lessons = new Set(csv(env.MENTOR_APPROVED_LESSONS));
@@ -82,7 +101,7 @@ function composeSecureRuntime(env: MentorEnv): BrowserTeachingDependencies | nul
   }
 
   const estimatedMicroUsd = estimateReservationMicroUsd(16000, 600, prices);
-  const durable = createDurableObjectQuota(env.MENTOR_QUOTA ? env.MENTOR_QUOTA.get("mentor-quota") : null);
+  const durable = createDurableObjectQuota(quotaStub(env));
   // Without a Durable Object binding, production stays unavailable (fail closed).
   const quota: MentorQuota | null = durable;
   if (!quota) return null;

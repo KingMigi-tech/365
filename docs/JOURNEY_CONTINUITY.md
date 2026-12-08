@@ -16,6 +16,7 @@ The Journey is an independent, global financial-life simulation. Work, entrepren
 | Where is Mentor M1 product integration? | [M1 audit, activation gates and handoff](MENTOR_M1.md), [visual review](mentor-m1/REVIEW.md) |
 | Where is video-learning research for Mentor? | [claude-video /watch spike: architecture and PoC plan](VIDEO_LEARNING_RESEARCH_SPIKE.md) |
 | Where is Mentor M2 secure online design? | [M2 security checklist and activation guide](MENTOR_M2.md) |
+| Where is the Mentor integration audit and capability checklist? | [Mentor integration audit](MENTOR_INTEGRATION_AUDIT.md) |
 
 Use story definitions and the Life Engine to check current behavior. Keep historical reports as dated records. This page carries the founder's November 24, 2026 priorities forward. Where older notes propose expanding directly into another story batch, follow the quality gate below.
 
