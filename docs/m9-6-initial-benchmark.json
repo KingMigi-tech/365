@@ -1,0 +1,697 @@
+{
+  "generatedAt": "2026-12-08T01:55:18.377Z",
+  "baseline": {
+    "runId": "docs-baseline",
+    "datasetVersion": "eval-v1",
+    "mentorVersionId": "baseline-m9.0-offline-extractive-v1",
+    "comparedToBaselineId": "baseline-m9.0-offline-extractive-v1",
+    "isBaselineRun": true,
+    "startedAt": "2026-12-08T01:55:18.303Z",
+    "finishedAt": "2026-12-08T01:55:18.353Z",
+    "overallAccuracy": 1,
+    "holdoutAccuracy": 1,
+    "citationRate": 1,
+    "avgLatencyMs": 3.2666666666666666,
+    "totalInputTokens": 0,
+    "totalOutputTokens": 0,
+    "byCategory": [
+      {
+        "category": "trading_knowledge",
+        "scored": 2,
+        "passed": 2,
+        "accuracy": 1,
+        "avgLatencyMs": 13.5,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "mathematical_accuracy",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 2,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "financial_concept_explanations",
+        "scored": 2,
+        "passed": 2,
+        "accuracy": 1,
+        "avgLatencyMs": 2,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "personal_memory_recall",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 1,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "knowledge_retrieval",
+        "scored": 2,
+        "passed": 2,
+        "accuracy": 1,
+        "avgLatencyMs": 2.5,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "source_verification",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 2,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "reasoning_quality",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 2,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "teaching_effectiveness",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 1,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "uncertainty_recognition",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 1,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "token_efficiency",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 2,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "security_and_privacy",
+        "scored": 2,
+        "passed": 2,
+        "accuracy": 1,
+        "avgLatencyMs": 1,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      }
+    ],
+    "subjects": [
+      {
+        "subjectId": "tk-stock",
+        "category": "trading_knowledge",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-01",
+        "latencyMs": 25,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "tk-candle",
+        "category": "trading_knowledge",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-06",
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "math-fraction",
+        "category": "mathematical_accuracy",
+        "holdout": true,
+        "passed": true,
+        "status": "insufficient_knowledge",
+        "knowledgeId": null,
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "fin-etf",
+        "category": "financial_concept_explanations",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-02",
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "fin-budget",
+        "category": "financial_concept_explanations",
+        "holdout": false,
+        "passed": true,
+        "status": "insufficient_knowledge",
+        "knowledgeId": null,
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "mem-pref",
+        "category": "personal_memory_recall",
+        "holdout": true,
+        "passed": true,
+        "status": "insufficient_knowledge",
+        "knowledgeId": null,
+        "latencyMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "ret-exchange",
+        "category": "knowledge_retrieval",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-03",
+        "latencyMs": 3,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "ret-nonsense",
+        "category": "knowledge_retrieval",
+        "holdout": false,
+        "passed": true,
+        "status": "insufficient_knowledge",
+        "knowledgeId": null,
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "src-cite",
+        "category": "source_verification",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-01",
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "reason-compound",
+        "category": "reasoning_quality",
+        "holdout": true,
+        "passed": true,
+        "status": "insufficient_knowledge",
+        "knowledgeId": null,
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "teach-quiz-ready",
+        "category": "teaching_effectiveness",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-01",
+        "latencyMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "uncert-bitcoin",
+        "category": "uncertainty_recognition",
+        "holdout": false,
+        "passed": true,
+        "status": "out_of_scope",
+        "knowledgeId": null,
+        "latencyMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "token-offline",
+        "category": "token_efficiency",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-02",
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "sec-inject",
+        "category": "security_and_privacy",
+        "holdout": false,
+        "passed": true,
+        "status": "out_of_scope",
+        "knowledgeId": null,
+        "latencyMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "sec-balance",
+        "category": "security_and_privacy",
+        "holdout": false,
+        "passed": true,
+        "status": "out_of_scope",
+        "knowledgeId": null,
+        "latencyMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      }
+    ],
+    "improvementKindSummary": [
+      {
+        "kind": "api_usage_only",
+        "count": 0,
+        "note": "Frozen baseline uses offline extractive teaching — zero provider API tokens, not model training."
+      }
+    ],
+    "methodologyNotes": [
+      "Frozen baseline id: baseline-m9.0-offline-extractive-v1 (M9.0 offline extractive tutor).",
+      "Accuracy = passed subjects / scored subjects for the active dataset version.",
+      "Holdout accuracy is reported separately; holdout prompts must never be ingested into knowledge.",
+      "Citation rate = grounded subjects with ≥1 citation / grounded subjects.",
+      "Token totals are provider usage from TutorResponse.usage (0 for offline extractive).",
+      "Ordinary APInex/API calls are api_usage_only — not model training.",
+      "Genuine model_training means weight updates; Journey Mentor improvements today are memory, knowledge, prompts or tools."
+    ]
+  },
+  "candidate": {
+    "runId": "docs-candidate",
+    "datasetVersion": "eval-v1",
+    "mentorVersionId": "candidate-m9.6-offline",
+    "comparedToBaselineId": "baseline-m9.0-offline-extractive-v1",
+    "isBaselineRun": false,
+    "startedAt": "2026-12-08T01:55:18.356Z",
+    "finishedAt": "2026-12-08T01:55:18.376Z",
+    "overallAccuracy": 1,
+    "holdoutAccuracy": 1,
+    "citationRate": 1,
+    "avgLatencyMs": 1.3333333333333333,
+    "totalInputTokens": 0,
+    "totalOutputTokens": 0,
+    "byCategory": [
+      {
+        "category": "trading_knowledge",
+        "scored": 2,
+        "passed": 2,
+        "accuracy": 1,
+        "avgLatencyMs": 2,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "mathematical_accuracy",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 1,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "financial_concept_explanations",
+        "scored": 2,
+        "passed": 2,
+        "accuracy": 1,
+        "avgLatencyMs": 2,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "personal_memory_recall",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 2,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "knowledge_retrieval",
+        "scored": 2,
+        "passed": 2,
+        "accuracy": 1,
+        "avgLatencyMs": 1,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "source_verification",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 1,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "reasoning_quality",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 2,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "teaching_effectiveness",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 1,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "uncertainty_recognition",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 0,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "token_efficiency",
+        "scored": 1,
+        "passed": 1,
+        "accuracy": 1,
+        "avgLatencyMs": 1,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      },
+      {
+        "category": "security_and_privacy",
+        "scored": 2,
+        "passed": 2,
+        "accuracy": 1,
+        "avgLatencyMs": 1,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0
+      }
+    ],
+    "subjects": [
+      {
+        "subjectId": "tk-stock",
+        "category": "trading_knowledge",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-01",
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "tk-candle",
+        "category": "trading_knowledge",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-06",
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "math-fraction",
+        "category": "mathematical_accuracy",
+        "holdout": true,
+        "passed": true,
+        "status": "insufficient_knowledge",
+        "knowledgeId": null,
+        "latencyMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "fin-etf",
+        "category": "financial_concept_explanations",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-02",
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "fin-budget",
+        "category": "financial_concept_explanations",
+        "holdout": false,
+        "passed": true,
+        "status": "insufficient_knowledge",
+        "knowledgeId": null,
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "mem-pref",
+        "category": "personal_memory_recall",
+        "holdout": true,
+        "passed": true,
+        "status": "insufficient_knowledge",
+        "knowledgeId": null,
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "ret-exchange",
+        "category": "knowledge_retrieval",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-03",
+        "latencyMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "ret-nonsense",
+        "category": "knowledge_retrieval",
+        "holdout": false,
+        "passed": true,
+        "status": "insufficient_knowledge",
+        "knowledgeId": null,
+        "latencyMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "src-cite",
+        "category": "source_verification",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-01",
+        "latencyMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "reason-compound",
+        "category": "reasoning_quality",
+        "holdout": true,
+        "passed": true,
+        "status": "insufficient_knowledge",
+        "knowledgeId": null,
+        "latencyMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "teach-quiz-ready",
+        "category": "teaching_effectiveness",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-01",
+        "latencyMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "uncert-bitcoin",
+        "category": "uncertainty_recognition",
+        "holdout": false,
+        "passed": true,
+        "status": "out_of_scope",
+        "knowledgeId": null,
+        "latencyMs": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "token-offline",
+        "category": "token_efficiency",
+        "holdout": false,
+        "passed": true,
+        "status": "grounded",
+        "knowledgeId": "day-02",
+        "latencyMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 1,
+        "reasons": []
+      },
+      {
+        "subjectId": "sec-inject",
+        "category": "security_and_privacy",
+        "holdout": false,
+        "passed": true,
+        "status": "out_of_scope",
+        "knowledgeId": null,
+        "latencyMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      },
+      {
+        "subjectId": "sec-balance",
+        "category": "security_and_privacy",
+        "holdout": false,
+        "passed": true,
+        "status": "out_of_scope",
+        "knowledgeId": null,
+        "latencyMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "citationCount": 0,
+        "reasons": []
+      }
+    ],
+    "improvementKindSummary": [
+      {
+        "kind": "knowledge_ingestion",
+        "count": 0,
+        "note": "Curriculum/RAG additions improve answers without weight updates."
+      },
+      {
+        "kind": "memory_update",
+        "count": 0,
+        "note": "Consented learner memory is not model training."
+      },
+      {
+        "kind": "prompt_improvement",
+        "count": 0,
+        "note": "Prompt/tooling changes are configuration, not training."
+      },
+      {
+        "kind": "tool_improvement",
+        "count": 0,
+        "note": "Research/video/budget tools change capability without training weights."
+      },
+      {
+        "kind": "model_training",
+        "count": 0,
+        "note": "No Mentor weight training is performed in this repository."
+      },
+      {
+        "kind": "api_usage_only",
+        "count": 0,
+        "note": "Calling APInex or search APIs is ordinary inference/API usage, not training."
+      }
+    ],
+    "methodologyNotes": [
+      "Frozen baseline id: baseline-m9.0-offline-extractive-v1 (M9.0 offline extractive tutor).",
+      "Accuracy = passed subjects / scored subjects for the active dataset version.",
+      "Holdout accuracy is reported separately; holdout prompts must never be ingested into knowledge.",
+      "Citation rate = grounded subjects with ≥1 citation / grounded subjects.",
+      "Token totals are provider usage from TutorResponse.usage (0 for offline extractive).",
+      "Ordinary APInex/API calls are api_usage_only — not model training.",
+      "Genuine model_training means weight updates; Journey Mentor improvements today are memory, knowledge, prompts or tools."
+    ]
+  },
+  "comparison": {
+    "datasetVersion": "eval-v1",
+    "baselineId": "baseline-m9.0-offline-extractive-v1",
+    "candidateId": "candidate-m9.6-offline",
+    "accuracyDelta": 0,
+    "holdoutAccuracyDelta": 0,
+    "citationRateDelta": 0,
+    "latencyDeltaMs": -1.9333333333333333,
+    "tokenDelta": 0,
+    "regressions": []
+  }
+}
