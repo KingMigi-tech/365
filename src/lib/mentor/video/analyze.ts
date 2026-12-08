@@ -58,25 +58,32 @@ export function analyzeExtraction(input: {
 
   const chartExplanations = [];
   const demonstrations = [];
-  const frameObservations = visualOk ? input.extraction.frameObservations : [];
+  const frameObservations = [];
 
-  for (const frame of frameObservations) {
-    const scanned = scanVideoText(frame.observation);
-    promptInjectionFlags.push(...scanned.promptInjectionFlags);
-    financialAdviceFlags.push(...scanned.financialAdviceFlags);
-    if (frame.kind === "chart") {
-      chartExplanations.push({
+  if (visualOk) {
+    for (const frame of input.extraction.frameObservations) {
+      const scanned = scanVideoText(frame.observation);
+      promptInjectionFlags.push(...scanned.promptInjectionFlags);
+      financialAdviceFlags.push(...scanned.financialAdviceFlags);
+      frameObservations.push({
         timestampSec: frame.timestampSec,
-        summary: scanned.cleaned.slice(0, 800),
-        sourceModality: modality,
+        observation: scanned.cleaned.slice(0, 1000),
+        kind: frame.kind,
       });
-    }
-    if (frame.kind === "demonstration") {
-      demonstrations.push({
-        timestampSec: frame.timestampSec,
-        summary: scanned.cleaned.slice(0, 800),
-        sourceModality: modality,
-      });
+      if (frame.kind === "chart") {
+        chartExplanations.push({
+          timestampSec: frame.timestampSec,
+          summary: scanned.cleaned.slice(0, 800),
+          sourceModality: modality,
+        });
+      }
+      if (frame.kind === "demonstration") {
+        demonstrations.push({
+          timestampSec: frame.timestampSec,
+          summary: scanned.cleaned.slice(0, 800),
+          sourceModality: modality,
+        });
+      }
     }
   }
 

@@ -116,6 +116,12 @@ export function SettingsClient() {
         >
           Open Mentor resource dashboard
         </Link>
+        <Link
+          href="/mentor/evaluation"
+          className="mt-3 ml-3 inline-flex rounded-full border border-[var(--border)] px-4 py-2 text-sm font-semibold text-[var(--teal)]"
+        >
+          Open evaluation dashboard
+        </Link>
       </section>
 
       <section className="rounded-3xl border border-[var(--border)] bg-[var(--paper-elevated)] p-5">
