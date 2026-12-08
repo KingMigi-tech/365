@@ -11,18 +11,19 @@ Source of truth for Mentor module numbering. Aligns with `docs/AI_MENTOR_ARCHITE
 | M9.0 | Mentor baseline | Done on branch | Audit, submission fixes, metrics, architecture recommendations |
 | M9.1 | Persistent learner memory | Done on branch | Opt-in durable structured memory; inspect, correct, delete, export; relevant retrieval only |
 | M9.2 | Retrieval-augmented generation | Done on branch | Expandable knowledge corpus, chunking, hybrid retrieval, citations, versioning, approval |
-| **M9.3** | **Web research and source verification** | **This module** | Need detection, allowlisted retrieval, credibility, cross-check, cited live_web, approval-gated proposals |
-| M9.4 | Account-backed sync | Not started | Verified identity, server store (DO/D1), RLS isolation, erasure of backups |
+| M9.3 | Web research and source verification | Done on branch | Need detection, allowlisted retrieval, credibility, cross-check, cited live_web, approval-gated proposals |
+| **M9.4** | **YouTube and multimodal research** | **This module** | Investigate `/watch`; provider-independent authorized video research; transcript≠visual; approval-gated storage |
 | M9.5 | Token budget and resources | Done on branch | Central usage ledger, reservations, warnings, dashboard; no secret exposure |
 | M9.6 | Live activation | Not started | Merge M2, reconcile secrets, budgeted pilot against M9.5 ledger, Live baseline metrics |
+| M9.7 | Account-backed sync | Not started | Verified identity, server store (DO/D1), RLS isolation, erasure of backups |
 
-## M9.3 scope
+## M9.4 scope
 
-- Decide whether a question is answerable from authored knowledge or needs external research.
-- When research runs: focused query → provider retrieve → credibility → extract → cross-check → cited answer → pending knowledge proposals.
-- Prefer regulators, exchanges, official docs, academic and credible education hosts.
-- Store URLs, publication/retrieval dates, excerpts and verification status; treat all web text as untrusted.
-- Guard prompt injection, malicious URLs, SSRF, excessive tool calls and unbounded loops.
-- Require human approval before researched knowledge becomes permanently searchable.
-- Meter research through the M9.5 budget (`researchEnabled` / `MENTOR_RESEARCH_ENABLED`).
-- No merge or deploy without founder approval. No production search vendor activation by default.
+- Investigate `https://github.com/bradautomates/claude-video` (license, maintenance, deps, security, deploy fit, transcript/audio/visual capabilities) **without installing it**.
+- Design a provider-independent video research system over **authorized** assets only.
+- Extract metadata, timestamped transcripts, concepts, chart/demo explanations, frame observations and claims that need web verification.
+- Clearly distinguish transcript analysis from visual analysis; never claim to have watched a video after transcript-only processing.
+- Cross-check important financial claims via M9.3 web verification.
+- Deduplicate by content digest; cache reusable results; respect copyright/platform/API limits in policy.
+- Require approval before permanent knowledge storage.
+- No merge/deploy or third-party install without founder approval.

@@ -1,6 +1,7 @@
 import type { KnowledgeRetriever } from "./retrieval";
 import type { CurrentFactsSearch } from "./web-evidence";
 import type { MemoryExport, MemoryRecord } from "./memory/schema";
+import type { VideoResearchFinding } from "./video/schema";
 
 /**
  * Opt-in learner memory. Identity and permission come from verified consent and subject,
@@ -17,10 +18,20 @@ export interface ConsentedLearnerMemory {
   revokeAndErase(subject: string): Promise<void>;
 }
 
+/**
+ * Content-ops multimodal research over pre-registered authorized assets only.
+ * Must never accept arbitrary learner YouTube URLs or claim visual viewing from transcripts.
+ */
+export interface MultimodalResearch {
+  describeAsset(assetId: string, signal: AbortSignal): Promise<VideoResearchFinding | null>;
+}
+
 export interface MentorExtensions {
   memory?: ConsentedLearnerMemory;
   /** Active reviewed revisions prepared through updates.server; withdrawn revisions excluded. */
   knowledge?: KnowledgeRetriever;
   /** Separate live_web evidence, never silently merged with published Academy citations. */
   search?: CurrentFactsSearch;
+  /** Authorized media summaries — unset until a reviewed video worker is wired. */
+  multimodal?: MultimodalResearch;
 }
