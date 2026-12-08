@@ -146,3 +146,49 @@ Merge M2 ([PR #10](https://github.com/KingMigi-tech/365/pull/10)) only after rev
 | Full browser suite (Playwright, desktop and mobile) | 68 passed |
 
 New tests: Lab starter questions answer from the correct lessons; a typed question changes topic while vague follow-ups and follow-up buttons do not; Enter sends and Shift+Enter adds a line.
+
+## 9. Independent M9.0 review (7 December 2026)
+
+Reviewed commit `4aef08a` against `8f3d61b`. Authorization: the founder requested an independent review, independent tests and regression tests for confirmed defects, explicitly excluding merge, deployment and module advancement. Only review tests and this review record were added; application behavior was not changed. No approval of M9.1, content, infrastructure or deployment is inferred.
+
+**Verdict: not ready to sign off M9.0 or advance to M9.1.** Topic switching is only partially fixed, abstention still depends on conversation history, and the requested roadmap remains absent. Resolve the findings or explicitly accept/defer them against an agreed M9.1 scope before advancing. No critical or high severity defect was confirmed in this bounded review. The medium findings below are existing retrieval weaknesses left unresolved by M9.0, not newly demonstrated security regressions.
+
+### Findings
+
+| ID | Severity | Location | Reproduction and impact |
+| --- | --- | --- | --- |
+| R1 | Medium | `src/lib/mentor/offline-session.ts:15`; `src/lib/mentor/product.test.ts:56` | After diversification (`day-02`), ask "What is a stock?". The old lesson remains selected instead of the stock lesson (`day-01`), because any appearance of the old lesson among the three hits overrides the best match. The new product test explicitly preserves this behavior by grouping this concrete topic question with vague follow-ups. The claim that typed topic switching is fixed needs narrowing. |
+| R2 | Medium | `src/lib/mentor/offline-session.ts:13` | After diversification, ask "Explain like I'm 10: candlesticks". The action correctly becomes `simplify`, but the answer is still from `day-02`, not `day-06`. Topic selection is gated on the inferred action being `explain`, confusing a typed style request with a context-preserving action button. Separate explicit button actions from typed questions that name a topic. |
+| R3 | Medium | `src/lib/mentor/offline-session.ts:15`; `src/lib/mentor/tutor.ts:32` | After diversification, "How do I budget?" returns `grounded` with an unrelated passage. Empty search results preserve the previous knowledge ID, and the tutor trusts that ID without checking relevance. The baseline's statement that budgeting returns insufficient knowledge holds only without a prior topic. Distinguish vague follow-ups from unsupported new topics and abstain on the latter. |
+| R4 | Medium | `src/lib/mentor/retrieval.ts:47` | A fresh "What is compound interest?" returns `grounded` from the bond lesson. Matching only "interest" satisfies the 50% lexical coverage threshold. Cursor correctly reported this existing defect; a citation proves provenance, not relevance. Add negative retrieval cases before relying on embeddings or expanding coverage. |
+| R5 | Medium | `docs/mentor-baseline.md:7` | `docs/AI_MENTOR_ROADMAP.md` is still absent. M9.1 has no supplied authoritative scope or acceptance criteria. This is a planning/sign-off blocker, not a runtime defect; the reviewer has not invented a replacement roadmap. |
+| R6 | Low | `docs/mentor-baseline.md:86` | "Offline answers are accurate because they are verbatim lesson text" overstates the evidence. The corpus is marked authored, with no independent review, and R1-R4 show irrelevant answers can be labelled grounded. Describe extractive provenance separately from accuracy and relevance. |
+
+R1-R3 reproduce in both Lab and Life. Academy pinning and explicit follow-up buttons remain intentional. The smallest correction is to distinguish explicit follow-up intent from a newly named topic, select the strongest sufficiently supported topic, and abstain on unsupported topics without changing Academy scope, saves or rewards. That correction was not implemented as part of this review.
+
+### API, security and architecture assessment
+
+- Confirmed the browser runtime always resolves to null, even with its enable flag. The inference route fails closed. The CLI route rejects production before authentication or provider dispatch. M9.0 changes neither route, dependencies nor hosting bindings.
+- Inspected origin checks, server authentication/authorization callbacks, bounded request parsing, quota reservation before inference, timeout cancellation, citation validation, output-review hook and sanitized errors. Existing mock tests passed. These are interface-level protections, not proof of a functioning production identity, durable budget or output safety implementation.
+- No new exploitable security vulnerability, secret exposure, save mutation or reward path was confirmed. Browser rendering uses text and schema-constrained citations. Built `.next/static` assets contained none of the searched APInex endpoint, key-variable, pilot-token or provider-system-prompt markers. Actual secret values were not read or searched.
+- Memory and web search remain uninstalled contracts. The corpus is client-side and fixed at build time; adding semantic search alone will not correct the current topic-pinning and abstention policy. Any future memory service still needs verified identity, consent enforcement, correction/export/erasure and retention implementation. A per-learner object alone cannot enforce a global spend cap; preserve the single atomic global/subject quota requirement in `browser.server.ts`.
+- Cursor's deployed version, live Worker secret name, current PR #10 status and timing measurements were not independently verified against external services. In particular, the claimed `apinex` secret-name mismatch is an activation item requiring infrastructure evidence, not a confirmed M9.0 runtime defect. No live provider requests were made.
+
+### Independent validation
+
+| Check | Result |
+| --- | --- |
+| Existing unit suite before review additions | 173 passed, 27 files |
+| Added `src/lib/mentor/m9-review.test.ts` | 7 reproducible failures: R1-R3 on both Lab/Life, plus R4. Tests assert desired behavior and are intentionally left failing for the implementation owner; none are skipped or marked expected-failure. |
+| TypeScript and ESLint | Passed |
+| Production Next.js build | Passed; 48 generated pages, both Mentor API routes dynamic |
+| OpenNext Cloudflare build | Passed; `.open-next/worker.js` generated. Tool warned of incomplete Windows support and emitted a nonfatal sandbox log-directory EPERM. This is packaging evidence, not a deployed Worker/runtime smoke test. |
+| Mentor Playwright suite | 16 passed across desktop Chromium and Pixel 5, including Enter/Shift+Enter, offline retry, context isolation, safe mock rendering and existing save/progress checks |
+| Visual inspection | Reviewed generated Lab desktop/mobile screenshots; no new layout defect identified. Test-generated tracked screenshot changes restored. |
+| Diff whitespace | Passed |
+
+The full 68-case browser suite was not independently rerun; only the relevant 16-case Mentor suite was. No IME-specific browser automation or live Cloudflare runtime test was performed. No merge, deployment, M2 integration or M9.1 implementation occurred.
+
+### Follow-up
+
+The founder later requested Module M9.1. `docs/AI_MENTOR_ROADMAP.md` was added (R5). Retrieval findings R1–R4 remain open and are deferred to M9.2; their regression tests are skipped until then. See `docs/MENTOR_M9_1.md`.

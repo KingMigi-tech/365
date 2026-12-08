@@ -1,13 +1,19 @@
 import type { KnowledgeRetriever } from "./retrieval";
 import type { CurrentFactsSearch } from "./web-evidence";
+import type { MemoryExport, MemoryRecord } from "./memory/schema";
 
-/** Future composition contracts only. M1 supplies none of these services. */
+/**
+ * Opt-in learner memory. Identity and permission come from verified consent and subject,
+ * never from chat text. Implementations must isolate subjects and never return the full
+ * database to a model — only a bounded relevant subset.
+ */
 export interface ConsentedLearnerMemory {
-  /** Server-verified consent; never derive identity or permission from chat. */
   readPreferences(subject: string, consent: { enabled: true; version: string }): Promise<{
     difficulty: "beginner" | "intermediate";
     objectiveIds: readonly string[];
   } | null>;
+  retrieveRelevant?(subject: string, query: string, limit?: number): Promise<readonly MemoryRecord[]>;
+  exportAll?(subject: string): Promise<MemoryExport>;
   revokeAndErase(subject: string): Promise<void>;
 }
 
