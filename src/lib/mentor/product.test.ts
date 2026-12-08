@@ -49,14 +49,17 @@ describe("Mentor product adapters", () => {
       expect([result.status, result.knowledgeId]).toEqual(["grounded", id]);
     }
   });
-  it("moves a typed Lab question to the lesson it names and keeps vague follow-ups on topic", async () => {
+  it("moves a typed Lab question to the best lesson, keeps vague follow-ups, and abstains on weak topics", async () => {
     const context = labMentorContext(createInitialLabState(DEFAULT_SCENARIO));
-    const moved = await teachOffline({ query: "How do candlesticks work?", knowledgeId: "day-02", cursor: 0, locale: "en" }, context);
-    expect(moved.knowledgeId).toBe("day-06");
-    for (const query of ["Can you say that again?", "Tell me more", "What is a stock?"]) {
+    expect((await teachOffline({ query: "How do candlesticks work?", knowledgeId: "day-02", cursor: 0, locale: "en" }, context)).knowledgeId).toBe("day-06");
+    expect((await teachOffline({ query: "What is a stock?", knowledgeId: "day-02", cursor: 0, locale: "en" }, context)).knowledgeId).toBe("day-01");
+    for (const query of ["Can you say that again?", "Tell me more"]) {
       expect((await teachOffline({ query, knowledgeId: "day-02", cursor: 0, locale: "en" }, context)).knowledgeId).toBe("day-02");
     }
     expect((await teachOffline({ query: "How do candlesticks work?", action: "example", knowledgeId: "day-02", cursor: 0, locale: "en" }, context)).knowledgeId).toBe("day-02");
+    const budget = await teachOffline({ query: "How do I budget?", knowledgeId: "day-02", cursor: 0, locale: "en" }, context);
+    expect(budget.status).toBe("insufficient_knowledge");
+    expect(budget.excerpts).toHaveLength(0);
   });
   it("supports quiz, hint and answer feedback without rewards or persistence", async () => {
     const context = labMentorContext(createInitialLabState(DEFAULT_SCENARIO));
