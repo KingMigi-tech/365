@@ -110,6 +110,7 @@ export function MentorResourceDashboard() {
               <li>Simple model: {data.config.simpleModelId}</li>
               <li>Complex model: {data.config.complexModelId}</li>
               <li>Free-model allowance weight: ×{data.config.freeModelAllowanceWeight}</li>
+              <li>Web research spend: {data.config.researchEnabled ? "enabled on server" : "disabled (fail closed)"}</li>
               <li>Conversations tracked: {data.byConversation.length} (latest heavy spenders only).</li>
             </ul>
             {data.byConversation.length > 0 && (

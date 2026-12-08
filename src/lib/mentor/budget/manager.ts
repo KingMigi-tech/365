@@ -152,8 +152,8 @@ export function createTokenBudgetManager(
       if (requestIds.has(input.requestId)) {
         return { ok: false as const, reason: "duplicate" as const, warningLevel: warningLevel() };
       }
-      if (input.feature === "research") {
-        // Research integration is not activated; meter path exists but refuses spend.
+      if (input.feature === "research" && !config.researchEnabled) {
+        // Research spend requires explicit enablement (M9.3 runtime / MENTOR_RESEARCH_ENABLED).
         return { ok: false as const, reason: "invalid" as const, warningLevel: warningLevel() };
       }
 
@@ -315,6 +315,7 @@ export function createTokenBudgetManager(
         simpleModelId: config.simpleModelId,
         complexModelId: config.complexModelId,
         warningFractions: config.warningFractions,
+        researchEnabled: config.researchEnabled,
       },
       cumulative: cloneUsage(cumulative),
       daily: { ...cloneUsage(daily), day: daily.day },

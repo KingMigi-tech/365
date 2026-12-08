@@ -29,6 +29,7 @@ export function budgetConfigFromEnv(
     rateLimitPerMinute: Number(env.MENTOR_RATE_LIMIT_RPM ?? DEFAULT_TOKEN_BUDGET_CONFIG.rateLimitPerMinute) || 15,
     simpleModelId: env.MENTOR_SIMPLE_MODEL_ID ?? DEFAULT_TOKEN_BUDGET_CONFIG.simpleModelId,
     complexModelId: env.MENTOR_COMPLEX_MODEL_ID ?? DEFAULT_TOKEN_BUDGET_CONFIG.complexModelId,
+    researchEnabled: env.MENTOR_RESEARCH_ENABLED === "true",
   };
 }
 

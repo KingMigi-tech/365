@@ -10,12 +10,15 @@ export type MentorOperation =
 /**
  * Prefer the smaller/faster free flash model for simple operations.
  * Complex teaching can use the configured complex model when Live is enabled.
- * Research stays refused until M9.4.
+ * Research is allowed only when budget.researchEnabled is true (M9.3).
  */
 export function selectModelForOperation(
   operation: MentorOperation,
-  config: Pick<TokenBudgetConfig, "simpleModelId" | "complexModelId">,
+  config: Pick<TokenBudgetConfig, "simpleModelId" | "complexModelId"> & {
+    researchEnabled?: boolean;
+  },
 ): { modelId: string; allowed: boolean; reason: string } {
+  const researchEnabled = Boolean(config.researchEnabled);
   switch (operation) {
     case "source_selection":
     case "simple_explain":
@@ -34,8 +37,10 @@ export function selectModelForOperation(
     case "research":
       return {
         modelId: config.simpleModelId,
-        allowed: false,
-        reason: "External research is not activated in M9.5.",
+        allowed: researchEnabled,
+        reason: researchEnabled
+          ? "Research uses the smaller flash-class model under the M9.3 budget gate."
+          : "External research is disabled until MENTOR_RESEARCH_ENABLED is set.",
       };
     default:
       return { modelId: config.simpleModelId, allowed: false, reason: "Unknown operation" };

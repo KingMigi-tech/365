@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Features that can spend or avoid Mentor AI allocation. Research is metered but not activated in M9.5. */
+/** Features that can spend or avoid Mentor AI allocation. Research spend requires researchEnabled. */
 export const budgetFeatures = [
   "live_teaching",
   "embedding",
@@ -46,6 +46,8 @@ export const tokenBudgetConfigSchema = z.object({
   freeModelAllowanceWeight: z.number().int().positive().max(20),
   simpleModelId: z.string().min(1).max(120),
   complexModelId: z.string().min(1).max(120),
+  /** When false, research feature reservations fail closed (default). */
+  researchEnabled: z.boolean(),
 }).strict().superRefine((config, ctx) => {
   const [a, b, c] = config.warningFractions;
   if (!(a < b && b < c && c <= config.hardCapFraction)) {
@@ -88,6 +90,7 @@ export const budgetDashboardSchema = z.object({
     simpleModelId: z.string(),
     complexModelId: z.string(),
     warningFractions: z.tuple([z.number(), z.number(), z.number()]),
+    researchEnabled: z.boolean(),
   }).strict(),
   cumulative: usageBreakdownSchema,
   daily: usageBreakdownSchema.extend({ day: z.string() }),
@@ -130,6 +133,7 @@ export const DEFAULT_TOKEN_BUDGET_CONFIG: TokenBudgetConfig = {
   freeModelAllowanceWeight: 3,
   simpleModelId: "free/deepseek-v4.1-flash",
   complexModelId: "free/deepseek-v4.1-flash",
+  researchEnabled: false,
 };
 
 export function emptyUsage(): UsageBreakdown {

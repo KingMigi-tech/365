@@ -233,12 +233,17 @@ describe("M9.5 compression and model routing", () => {
     expect(memory.omitted).toBeGreaterThan(0);
   });
 
-  it("routes simple operations to the smaller model and blocks research", () => {
-    const config = { simpleModelId: "free/deepseek-v4.1-flash", complexModelId: "free/deepseek-v4-pro-0813" };
+  it("routes simple operations to the smaller model and gates research on researchEnabled", () => {
+    const config = {
+      simpleModelId: "free/deepseek-v4.1-flash",
+      complexModelId: "free/deepseek-v4-pro-0813",
+      researchEnabled: false,
+    };
     expect(selectModelForOperation("source_selection", config)).toMatchObject({
       modelId: "free/deepseek-v4.1-flash",
       allowed: true,
     });
     expect(selectModelForOperation("research", config).allowed).toBe(false);
+    expect(selectModelForOperation("research", { ...config, researchEnabled: true }).allowed).toBe(true);
   });
 });
