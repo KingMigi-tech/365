@@ -62,6 +62,7 @@ export type KnowledgeChunk = z.infer<typeof knowledgeChunkSchema>;
 
 /** Soft floor: weak single-term body hits must not become grounded answers. */
 export const RAG_MIN_LEXICAL_SCORE = 2;
-export const RAG_MIN_COVERAGE = 0.67;
+/** Half of content terms is enough for short Academy queries (2/3 ≈ 0.666 failed the old 0.67 cut). */
+export const RAG_MIN_COVERAGE = 0.5;
 export const RAG_MAX_CHUNKS = 3;
 export const RAG_MAX_TOKENS = 700;

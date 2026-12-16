@@ -18,6 +18,8 @@ export type SearchHit = {
 
 export interface ResearchSearchProvider {
   readonly id: string;
+  /** Server-side allowlisted page fetch, including redirect/size/timeout checks. No snippet fallback. */
+  fetchPage?(url: string, signal: AbortSignal): Promise<{ url: string; text: string } | null>;
   search(query: string, signal: AbortSignal): Promise<readonly SearchHit[]>;
 }
 

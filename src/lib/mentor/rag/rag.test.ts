@@ -87,7 +87,7 @@ describe("M9.2 RAG foundation", () => {
     await corpus.reindex();
     expect(await corpus.retrieve("position sizing equity risk")).toEqual([]);
 
-    corpus.approve("edu-risk-01", "founder-reviewer", "Approved trading education");
+    corpus.approve("edu-risk-01", "founder-reviewer", corpus.getDocument("edu-risk-01")!, "Approved trading education");
     await corpus.reindex();
     const hits = await corpus.retrieve("position sizing equity risk");
     expect(hits[0]?.document.id).toBe("edu-risk-01");

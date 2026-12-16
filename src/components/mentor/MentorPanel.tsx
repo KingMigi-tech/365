@@ -180,7 +180,7 @@ export function MentorPanel({ context }: { context: MentorContext }) {
               <button type="submit" className="mentor-send" disabled={busy || limit || !query.trim() || !flags.mentorEnabled}>Send <span aria-hidden="true">↑</span></button></div>
             <div className="mentor-options"><label><input type="checkbox" checked={liveRequested} disabled={busy || !canRequestLive} onChange={event => setLiveRequested(event.target.checked)} /> Request live teaching</label><span>{query.length}/800</span></div>
           </form>
-          <div className="mentor-session-footer"><p className="mentor-footnote">{liveRequested && canRequestLive ? "Only this question and optional lesson ID go to the server. Live access requires an enabled, authorized account." : "Educational practice · Short-term chat; long-term memory is opt-in."}{!context.lessonId && topicId ? ` Topic: ${topicId}. Name another concept to change topics.` : ""}</p>
+          <div className="mentor-session-footer"><p className="mentor-footnote">{liveRequested && canRequestLive ? "Only this question and optional lesson ID go to the server. Live access requires an enabled, authorized account." : "Educational practice · Guest memory lasts for this page session. Persistent account memory is unavailable."}{!context.lessonId && topicId ? ` Topic: ${topicId}. Name another concept to change topics.` : ""}</p>
           <button className="mentor-clear" disabled={busy || !messages.length} onClick={() => { setMessages([]); setError(null); setRetry(null); setMode("offline"); setLiveRequested(false); shortTerm.current.clear(); }}>Clear conversation{limit ? " to continue" : ""}</button>
           </div>
         </div>

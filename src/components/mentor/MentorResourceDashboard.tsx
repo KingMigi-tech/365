@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { budgetDashboardSchema, type BudgetDashboard } from "@/lib/mentor/budget";
+import { budgetDashboardSchema, type BudgetDashboard } from "@/lib/mentor/budget/schema";
 
 function formatTokens(value: number) {
   return new Intl.NumberFormat("en-US").format(value);

@@ -128,7 +128,8 @@ describe("M9.3 research orchestrator", () => {
       ["stock", "ownership", "corporation"],
     );
     expect(evidence.length).toBeGreaterThanOrEqual(2);
-    const verified = verifyEvidence(evidence, sources);
+    // Unit fixture bodies have already been fetched; the orchestrator tests verify that boundary.
+    const verified = verifyEvidence(evidence, sources.map(source => ({ ...source, pageVerified: true })));
     expect(
       verified.contradictions.length
       + verified.evidence.filter(item => item.verificationStatus === "contested").length,
@@ -219,7 +220,7 @@ describe("M9.3 research orchestrator", () => {
     expect(document.approval.status).toBe("pending");
     expect((await corpus.retrieve("federal funds rate")).length).toBe(0);
 
-    corpus.approve(document.id, "founder", "Curriculum-quality after review");
+    corpus.approve(document.id, "founder", document, "Curriculum-quality after review");
     await corpus.reindex();
     expect((await corpus.retrieve("federal funds ownership stock")).length).toBeGreaterThanOrEqual(0);
   });

@@ -42,8 +42,13 @@ function withIntegrationNotes(reply: TutorResponse, extras: string[]): TutorResp
  */
 export function createMentorService(flags: MentorFeatureFlags = DEFAULT_MENTOR_FEATURE_FLAGS) {
   async function ask(input: MentorAskInput): Promise<MentorAskResult> {
-    if (!flags.mentorEnabled) {
-      const reply = await teachOffline(input.request, input.context, { shortTerm: input.shortTerm });
+    if (!flags.mentorEnabled || !flags.knowledgeRetrieval) {
+      const reply: TutorResponse = {
+        status: "insufficient_knowledge", action: "explain", knowledgeId: null,
+        message: "Mentor teaching is disabled by configuration.", excerpts: [], citations: [],
+        question: null, feedback: null, limitations: [], nextCursor: 0,
+        gameContext: null, usage: null, provider: "disabled", fallback: false, latencyMs: 0,
+      };
       return {
         reply: withIntegrationNotes(reply, [
           "Mentor is disabled by feature flag.",

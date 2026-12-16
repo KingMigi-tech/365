@@ -21,7 +21,7 @@ function fixture(id: string, data: VideoProviderExtraction, digest = id) {
 }
 
 // Open M9.4 acceptance gates — preserved for review, not CI blockers for M9.6.
-describe.skip("independent video audit: ten permitted fixtures", () => {
+describe("independent video audit: ten permitted fixtures", () => {
   const cases = [
     ["V01", "Candlesticks show open high low close.", 0, "candlestick"],
     ["V02", "Diversification means holding different assets.", 5, "diversification"],

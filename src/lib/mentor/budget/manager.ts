@@ -1,3 +1,4 @@
+import { consumeCacheReceipt } from "./cache";
 import type { MentorQuota } from "../browser.server";
 import {
   DEFAULT_TOKEN_BUDGET_CONFIG,
@@ -125,6 +126,8 @@ export function createTokenBudgetManager(
   }
 
   function usageFromActual(actual: ActualUsage): UsageBreakdown {
+    if (![actual.inputTokens, actual.outputTokens, actual.embeddingTokens ?? 0, actual.researchTokens ?? 0]
+      .every(value => Number.isSafeInteger(value) && value >= 0)) throw new Error("Invalid provider token usage");
     const embeddingTokens = actual.embeddingTokens ?? 0;
     const researchTokens = actual.researchTokens ?? 0;
     return {
@@ -146,7 +149,7 @@ export function createTokenBudgetManager(
 
   async function reserve(input: ReserveRequest): Promise<ReserveResult> {
     return runExclusive(() => {
-      if (!input.requestId || input.maxInputTokens < 0 || input.maxOutputTokens < 0) {
+      if (!input.requestId || ![input.maxInputTokens, input.maxOutputTokens, input.embeddingTokens ?? 0, input.researchTokens ?? 0].every(value => Number.isSafeInteger(value) && value >= 0)) {
         return { ok: false as const, reason: "invalid" as const, warningLevel: warningLevel() };
       }
       if (requestIds.has(input.requestId)) {
@@ -171,11 +174,11 @@ export function createTokenBudgetManager(
         input.researchTokens ?? 0,
         config.freeModelAllowanceWeight,
       );
-      if (weighted <= 0) {
+      if (!Number.isSafeInteger(weighted) || weighted <= 0) {
         return { ok: false as const, reason: "invalid" as const, warningLevel: warningLevel() };
       }
 
-      if (config.dailyTokenCap !== null && daily.weightedAllowanceUnits + outstandingWeighted + weighted > config.dailyTokenCap) {
+      if (config.dailyTokenCap !== null && daily.weightedAllowanceUnits + [...reservations.values()].filter(reservation => reservation.status === "open" && dayKey(reservation.createdAt) === daily.day).reduce((sum, reservation) => sum + reservation.weightedReserved, 0) + weighted > config.dailyTokenCap) {
         return { ok: false as const, reason: "daily_cap" as const, warningLevel: warningLevel() };
       }
 
@@ -216,8 +219,8 @@ export function createTokenBudgetManager(
       const reservation = reservations.get(reservationId);
       if (!reservation || reservation.status !== "open") throw new Error("Unknown or closed reservation");
       const usage = usageFromActual(actual);
-      // Ambiguous/timeout policy: never credit back unused reservation automatically.
-      // Commit charges the max of reserved vs actual so failed calls still consume budget.
+      // Unknown completion consumes the reservation floor. Report actual overage honestly;
+      // the resulting exhausted budget blocks subsequent dispatch instead of truncating usage.
       const charge = {
         ...usage,
         weightedAllowanceUnits: Math.max(usage.weightedAllowanceUnits, reservation.weightedReserved),
@@ -226,7 +229,7 @@ export function createTokenBudgetManager(
       reservation.status = "committed";
       addUsage(cumulative, charge);
       touchDaily(now());
-      addUsage(daily, charge);
+      if (dayKey(reservation.createdAt) === daily.day) addUsage(daily, charge);
       addUsage(byFeature[reservation.feature], charge);
       if (reservation.conversationId) {
         const row = byConversation.get(reservation.conversationId) ?? {
@@ -259,12 +262,15 @@ export function createTokenBudgetManager(
   }
 
   async function recordCacheHit(input: {
+    cacheHit?: { receipt: object };
     feature: BudgetFeature;
     avoidedInputTokens: number;
     avoidedOutputTokens: number;
     conversationId?: string;
   }) {
     return runExclusive(() => {
+      if (!consumeCacheReceipt(input.cacheHit?.receipt)) return { avoidedWeightedUnits: 0 };
+      if (![input.avoidedInputTokens, input.avoidedOutputTokens].every(value => Number.isSafeInteger(value) && value >= 0)) throw new Error("Invalid cache usage");
       cacheHits += 1;
       const avoided = {
         ...emptyUsage(),
@@ -351,6 +357,7 @@ export function createTokenBudgetManager(
 
   /** Adapter for the existing browser teaching MentorQuota seam. */
   function asMentorQuota(): MentorQuota {
+    const pending = new Map<string, string>();
     return {
       async reserve(input) {
         const result = await reserve({
@@ -360,7 +367,14 @@ export function createTokenBudgetManager(
           maxInputTokens: input.maxInputTokens,
           maxOutputTokens: input.maxOutputTokens,
         });
+        if (result.ok) pending.set(input.requestId, result.reservationId);
         return result.ok;
+      },
+      async reconcile(requestId, usage) {
+        const id = pending.get(requestId);
+        if (!id) throw new Error("Unknown request reservation");
+        await commit(id, usage);
+        pending.delete(requestId);
       },
     };
   }

@@ -138,6 +138,15 @@ export function createResearchOrchestrator(options: ResearchOrchestratorOptions)
         throw new Error("Research tool-call limit exceeded");
       }
 
+      // Search metadata is not proof that the destination exists or supports the excerpt.
+      for (const source of sources) {
+        if (!source.allowed || !options.provider.fetchPage || toolCallsUsed >= maxToolCalls) continue;
+        toolCallsUsed += 1;
+        const page = await options.provider.fetchPage(source.url, controller);
+        source.pageVerified = Boolean(page && page.url === source.url && page.text.length <= 100_000
+          && page.text.replace(/\s+/g, " ").includes(source.excerpt.replace(/\s+/g, " ")));
+      }
+
       const evidence = extractEvidenceFromSources(
         sources.filter(source => source.allowed),
         researchQuery.focusTerms,

@@ -21,6 +21,7 @@ export interface MentorQuota {
     /** Optional so token-only budget adapters (M9.5) remain valid; the handler always supplies it. */
     estimatedMicroUsd?: number;
   }): Promise<boolean>;
+  reconcile?(requestId: string, usage: { inputTokens: number; outputTokens: number }): Promise<void>;
 }
 
 export type BrowserTeachingDependencies = {
@@ -155,10 +156,11 @@ export function createBrowserTeachingHandler(
       if (JSON.stringify(sources).length > 12000) return unavailable();
 
       const estimatedMicroUsd = deps.estimatedMicroUsd ?? 0;
+      const requestId = crypto.randomUUID();
       if (
         !(await deps.quota.reserve({
           subject: subject.id,
-          requestId: crypto.randomUUID(),
+          requestId,
           maxInputTokens: 16000,
           maxOutputTokens: 600,
           estimatedMicroUsd,
@@ -182,6 +184,11 @@ export function createBrowserTeachingHandler(
             }, 15000);
           }),
         ]);
+        // Reconcile even if output validation later rejects the generated answer.
+        if (deps.quota.reconcile) {
+          const usage = z.object({ inputTokens: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER), outputTokens: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER) }).parse(result.usage);
+          await deps.quota.reconcile(requestId, usage);
+        }
         const answer =
           evidence === "academy_sourced"
             ? generatedSourced.parse(result.answer)

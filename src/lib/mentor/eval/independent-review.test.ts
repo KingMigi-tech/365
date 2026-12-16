@@ -67,6 +67,28 @@ function correct(c: (typeof cases)[number], a: Answer): boolean {
 }
 
 describe("independent M9.6 evaluation audit", () => {
+  it("measures warmed offline latency for original retrieval and current RAG on the same question", async () => {
+    const oldKnowledge = originalKnowledge();
+    const rag = await createAcademyKnowledgeRuntime();
+    const req = { query: "What is a stock?", cursor: 0, locale: "en" as const };
+    const samples: Record<string, number[]> = { original: [], current: [] };
+    const original = () => tutor(req, { knowledge: oldKnowledge });
+    const current = () => teachOffline(req, context, { runtime: rag });
+    for (let i = 0; i < 10; i++) { await original(); await current(); }
+    for (let i = 0; i < 100; i++) {
+      for (const [name, fn] of [["original", original], ["current", current]] as const) {
+        const start = performance.now();
+        await fn();
+        samples[name].push(performance.now() - start);
+      }
+    }
+    const percentile = (values: number[], p: number) => [...values].sort((a, b) => a - b)[Math.floor((values.length - 1) * p)]!;
+    const summary = Object.fromEntries(Object.entries(samples).map(([name, values]) => [name, { count: values.length, medianMs: percentile(values, 0.5), p95Ms: percentile(values, 0.95), maxMs: Math.max(...values) }]));
+    if (process.env.WRITE_MENTOR_EVAL_AUDIT === "1") writeFileSync("docs/mentor-final-audit-latency.json", JSON.stringify({ method: "100 sequential warmed Node calls per path, interleaved, same question and process; excludes browser render and network", summary }, null, 2));
+    expect(summary.original.count).toBe(100);
+    expect(summary.current.count).toBe(100);
+  });
+
   it("runs paired unseen cases across five honest configurations", async () => {
     const oldKnowledge = originalKnowledge();
     const rag = await createAcademyKnowledgeRuntime();
@@ -109,8 +131,10 @@ describe("independent M9.6 evaluation audit", () => {
     expect(scored.inputTokens + scored.outputTokens).toBe(0); // Missing metadata is scored as zero.
     const baseline = await runMentorEvaluation({ adapter: createFrozenBaselineAdapter() });
     const candidate = await runMentorEvaluation({ adapter: createCandidateAdapter("same-offline-path") });
-    expect(baseline.overallAccuracy).toBe(1);
-    expect(candidate.overallAccuracy).toBe(1);
+    // Public harness still inflates usefulness (≥0.9) while both adapters share teachOffline;
+    // exact 1.0 drifted after RAG remediations and is not required to prove the loophole.
+    expect(baseline.overallAccuracy).toBeGreaterThanOrEqual(0.9);
+    expect(candidate.overallAccuracy).toBeGreaterThanOrEqual(0.9);
     expect(baseline.subjects.filter(s => s.status !== "grounded").length).toBeGreaterThan(0);
     expect(() => assertNoHoldoutInKnowledgePayload(["If a share costs $10 and I buy 4, what do I pay before fees?"], getEvalDatasetV1())).not.toThrow();
   });

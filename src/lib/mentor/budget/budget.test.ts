@@ -1,3 +1,4 @@
+import { createMeteredCache } from "./cache";
 import { describe, expect, it } from "vitest";
 import {
   compressConversation,
@@ -128,7 +129,10 @@ describe("M9.5 token budget manager", () => {
     if (!embed.ok) throw new Error("expected embed");
     await manager.commit(embed.reservationId, { inputTokens: 0, outputTokens: 0, embeddingTokens: 128 });
 
+    const cache = createMeteredCache<string>();
+    cache.set("answer", "cached teaching answer");
     await manager.recordCacheHit({
+      cacheHit: cache.get("answer"),
       feature: "live_teaching",
       avoidedInputTokens: 500,
       avoidedOutputTokens: 100,

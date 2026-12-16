@@ -4,6 +4,10 @@ import type { ResearchSearchProvider, SearchHit } from "./provider";
 export function createMockResearchProvider(hits: readonly SearchHit[], id = "mock-search"): ResearchSearchProvider {
   return {
     id,
+    async fetchPage(url) {
+      const hit = hits.find(item => item.url === url);
+      return hit ? { url, text: hit.excerpt } : null;
+    },
     async search(query, signal) {
       if (signal.aborted) throw new Error("aborted");
       const needle = query.toLowerCase();
@@ -23,6 +27,7 @@ export function createCountingProvider(hits: readonly SearchHit[]): ResearchSear
   const inner = createMockResearchProvider(hits, "counting-search");
   return {
     id: "counting-search",
+    fetchPage: inner.fetchPage,
     callCount: () => calls,
     async search(query, signal) {
       calls += 1;

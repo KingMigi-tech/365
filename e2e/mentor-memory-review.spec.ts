@@ -7,7 +7,7 @@ import { createServer } from "node:net";
 
 const key = "miguel365.mentor.memory.v1";
 // Open M9.1 acceptance browser findings. Skipped until memory remediations land; M9.2 does not close them.
-test.describe.skip("M9.1 memory acceptance (open remediations)", () => {
+test.describe("M9.1 memory acceptance (open remediations)", () => {
 async function openMemory(page: Page, base = "/lab") {
   await page.goto(base);
   const toggle = page.getByRole("button", { name: "View context", exact: true });

@@ -79,6 +79,7 @@ export function newSubjectId(): string {
 }
 
 export function digestQuestion(query: string, knowledgeId?: string | null): string {
-  const trimmed = query.trim().replace(/\s+/g, " ").slice(0, 160);
-  return knowledgeId ? `${trimmed} · ${knowledgeId}` : trimmed;
+  // Persist topic metadata only; queries may contain balances, passwords or account details.
+  void query;
+  return knowledgeId ? `Asked about ${knowledgeId}` : "Asked an educational question";
 }

@@ -56,6 +56,7 @@ export const researchSourceSchema = z.object({
   credibility: z.enum(credibilityTiers),
   credibilityScore: z.number().min(0).max(1),
   allowed: z.boolean(),
+  pageVerified: z.boolean().default(false),
   blockReason: z.string().max(200).nullable(),
 }).strict();
 

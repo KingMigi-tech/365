@@ -24,7 +24,7 @@ export function buildResearchAnswer(input: {
   const usable = input.evidence.filter(item =>
     item.verificationStatus === "supported"
     || item.verificationStatus === "contested"
-    || item.verificationStatus === "outdated",
+,
   );
   const compressed = compressKnowledgeExcerpts(
     usable.map(item => ({ id: item.id, text: item.excerpt })),
