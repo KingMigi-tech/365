@@ -69,11 +69,14 @@ describe("independent token accounting review", () => {
     await manager.recordCacheHit({ feature: "live_teaching", avoidedInputTokens: 500, avoidedOutputTokens: 50 });
     expect(manager.snapshot().cache.hits).toBe(0);
   });
-  it("does not let reported actual usage beyond the reservation overrun the hard cap", async () => {
+  it("records above-reservation actual usage honestly and fail-closes further reserves", async () => {
     const manager = createTokenBudgetManager(options);
     const r = await manager.reserve(input("underestimated", 100)); if (!r.ok) throw Error("reserve");
     await manager.commit(r.reservationId, { inputTokens: 12_000, outputTokens: 100 });
-    expect(manager.snapshot().cumulative.weightedAllowanceUnits).toBeLessThanOrEqual(manager.hardCapTokens);
+    // Do not clamp reported spend to hide overage; block new work once the hard cap is breached.
+    expect(manager.snapshot().cumulative.weightedAllowanceUnits).toBeGreaterThan(manager.hardCapTokens);
+    expect(manager.warningLevel()).toBe("exhausted");
+    expect((await manager.reserve(input("after-overrun", 100))).ok).toBe(false);
   });
   it("does not silently reset outstanding daily reservations at UTC midnight", async () => {
     let time = Date.parse("2026-12-08T23:59:59Z");
