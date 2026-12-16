@@ -74,10 +74,10 @@ export function MentorPanel({ context }: { context: MentorContext }) {
     try {
       if (online) {
         const lessonId = context.lessonId ?? request.knowledgeId;
-        if (!lessonId) throw new Error("Select a lesson through offline teaching first.");
-        // Client never activates providers; POST /api/mentor/inference remains fail-closed without runtime.
+        const payload: { question: string; lessonId?: string } = { question: request.query };
+        if (lessonId) payload.lessonId = lessonId;
         const response = await fetch("/api/mentor/inference", { method: "POST", credentials: "same-origin", signal: abort.signal,
-          headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lessonId, question: request.query }) });
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         if (!response.ok) throw new Error("Live teaching is unavailable. Continue with the published offline lesson.");
         const live = browserTeachingAnswer.parse(await response.json());
         if (sequence.current !== id) return;
@@ -117,7 +117,7 @@ export function MentorPanel({ context }: { context: MentorContext }) {
         <h2>Your Mentor</h2><p>A little clarity. Your next question.</p></div>
       <span className={`mentor-status mentor-status--${mode}`} role="status">{mode === "live" ? "Live" : mode === "offline" ? "Offline" : "Unavailable"}</span>
     </header>
-    <p className="mentor-disclosure">{mode === "live" ? "AI-generated teaching from Academy sources. Check the cited lesson." : mode === "unavailable" ? "Teaching connection unavailable. Offline lessons remain available." : "Published Academy text and authored quizzes. No live AI inference."}</p>
+    <p className="mentor-disclosure">{mode === "live" ? "Live AI teaching. Academy-sourced answers cite lessons; general answers never invent citations." : mode === "unavailable" ? "Teaching connection unavailable. Offline lessons remain available." : "Published Academy text and authored quizzes. No live AI inference."}</p>
     <div className="mentor-layout">
       <aside className="mentor-context" aria-label="Mentor context">
         <p className="mentor-eyebrow">HERE WITH YOU</p><div className="mentor-context-heading"><h3>{context.title}</h3>
@@ -160,8 +160,13 @@ export function MentorPanel({ context }: { context: MentorContext }) {
                 knowledgeId={message.reply.knowledgeId}
               />}
             </article>}
-            {message.live && <article className="mentor-answer"><p className="mentor-eyebrow">MENTOR · LIVE</p><p>{message.live.explanation}</p>
-              <p>{message.live.followUpQuestion}</p><div className="mentor-sources">{message.live.citations.map(cite => <Link key={cite.sourceId} href={cite.href}>Lesson source · {cite.sourceId} · v{cite.version}</Link>)}</div></article>}
+            {message.live && <article className="mentor-answer">
+              <p className="mentor-eyebrow">MENTOR · LIVE · {message.live.evidence === "academy_sourced" ? "ACADEMY" : "GENERAL"}</p>
+              <p>{message.live.explanation}</p>
+              <p>{message.live.followUpQuestion}</p>
+              {message.live.evidence === "general_model" && <p className="mentor-footnote">General model explanation — not backed by a reviewed Academy citation.</p>}
+              <div className="mentor-sources">{message.live.citations.map(cite => <Link key={cite.sourceId} href={cite.href}>Lesson source · {cite.sourceId} · v{cite.version}</Link>)}</div>
+            </article>}
           </div>)}
           {busy && <p role="status" className="mentor-loading">Preparing your explanation…</p>}
           {error && <div className="mentor-error" role="alert"><p>{error}</p><button disabled={busy || limit} onClick={() => retry && void send(retry)}>Use offline teaching</button></div>}
@@ -175,7 +180,7 @@ export function MentorPanel({ context }: { context: MentorContext }) {
               <button type="submit" className="mentor-send" disabled={busy || limit || !query.trim() || !flags.mentorEnabled}>Send <span aria-hidden="true">↑</span></button></div>
             <div className="mentor-options"><label><input type="checkbox" checked={liveRequested} disabled={busy || !canRequestLive} onChange={event => setLiveRequested(event.target.checked)} /> Request live teaching</label><span>{query.length}/800</span></div>
           </form>
-          <div className="mentor-session-footer"><p className="mentor-footnote">{liveRequested && canRequestLive ? "Only this question and lesson ID go to the server. Live access requires an enabled, authorized account." : "Educational practice · Short-term chat; long-term memory is opt-in."}{!context.lessonId && topicId ? ` Topic: ${topicId}. Name another concept to change topics.` : ""}</p>
+          <div className="mentor-session-footer"><p className="mentor-footnote">{liveRequested && canRequestLive ? "Only this question and optional lesson ID go to the server. Live access requires an enabled, authorized account." : "Educational practice · Short-term chat; long-term memory is opt-in."}{!context.lessonId && topicId ? ` Topic: ${topicId}. Name another concept to change topics.` : ""}</p>
           <button className="mentor-clear" disabled={busy || !messages.length} onClick={() => { setMessages([]); setError(null); setRetry(null); setMode("offline"); setLiveRequested(false); shortTerm.current.clear(); }}>Clear conversation{limit ? " to continue" : ""}</button>
           </div>
         </div>

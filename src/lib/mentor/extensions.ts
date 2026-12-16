@@ -26,10 +26,17 @@ export interface MultimodalResearch {
   describeAsset(assetId: string, signal: AbortSignal): Promise<VideoResearchFinding | null>;
 }
 
+/** Future durable reviewed knowledge beyond the in-repo Academy ingest. */
+export interface PersistentKnowledgeStore {
+  /** Return only review-approved revisions; withdrawn digests must be excluded. */
+  getReviewedEntry(id: string): Promise<{ id: string; version: string; digest: string } | null>;
+}
+
 export interface MentorExtensions {
   memory?: ConsentedLearnerMemory;
   /** Active reviewed revisions prepared through updates.server; withdrawn revisions excluded. */
   knowledge?: KnowledgeRetriever;
+  persistentKnowledge?: PersistentKnowledgeStore;
   /** Separate live_web evidence, never silently merged with published Academy citations. */
   search?: CurrentFactsSearch;
   /** Authorized media summaries — unset until a reviewed video worker is wired. */
