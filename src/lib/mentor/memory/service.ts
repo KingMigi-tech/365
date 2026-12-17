@@ -7,6 +7,7 @@ import {
 } from "./schema";
 import {
   createLearnerMemoryStore,
+  createLocalMemoryPersistence,
   createMemoryPersistence,
   type LearnerMemoryStore,
 } from "./store";
@@ -141,14 +142,14 @@ function hashKey(value: string): string {
 
 let browserStore: LearnerMemoryStore | null = null;
 
-/** Guest memory is tab-session-only. Account persistence remains disabled pending verified storage. */
+/** Guest memory is tab-session-only (sessionStorage). Account persistence remains M9.8. */
 export function getBrowserMemoryStore(): LearnerMemoryStore {
   if (typeof window === "undefined") return createLearnerMemoryStore(createMemoryPersistence());
   if (!browserStore) {
-    // Do not import anonymous legacy records into a new learner session.
+    // Do not import anonymous legacy localStorage records into a guest session.
     try { window.localStorage.removeItem("miguel365.mentor.memory.v1"); }
-    catch { /* Storage can be unavailable; guest memory never reads it. */ }
-    browserStore = createLearnerMemoryStore(createMemoryPersistence());
+    catch { /* Storage can be unavailable; guest memory never reads localStorage. */ }
+    browserStore = createLearnerMemoryStore(createLocalMemoryPersistence(window.sessionStorage));
   }
   return browserStore;
 }
