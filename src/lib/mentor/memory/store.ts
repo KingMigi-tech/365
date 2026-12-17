@@ -1,3 +1,4 @@
+import { terms as retrievalTerms } from "../rag/tokenize";
 import {
   MEMORY_EVIDENCE_TTL_MS,
   MEMORY_RELEVANCE_LIMIT,
@@ -49,6 +50,11 @@ type Persistence = {
 
 const EVIDENCE_KINDS = new Set<MemoryKind>(["lesson", "mastery", "misconception", "question", "conversation"]);
 
+function assertEducationalMemory(value: string) {
+  if (/\b(pin|password|passcode|api.?key|secret|account number)\b|\b(bank balance|salary|income|debt|balance)\b.{0,30}\d|[$\u00a3\u20ac]\s*\d/i.test(value))
+    throw new Error("Keep memory educational; do not store credentials or personal financial amounts.");
+}
+
 function emptyEnvelope(subjectId = newSubjectId()): MemoryEnvelope {
   return memoryEnvelopeSchema.parse({
     format: MEMORY_STORE_KEY,
@@ -70,7 +76,10 @@ function isActive(record: MemoryRecord, now: Date) {
 }
 
 function terms(value: string): string[] {
-  return [...new Set((value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter(word => word.length > 1))];
+  const expanded = value.replace(/learning objectives/gi, "goal")
+    .replace(/put money aside/gi, "savings")
+    .replace(/\blevel\b/gi, "difficulty");
+  return retrievalTerms(expanded).filter(term => !["help", "review", "recall", "remind", "prefer", "learning"].includes(term));
 }
 
 function scoreRelevance(record: MemoryRecord, queryTerms: string[]): number {
@@ -87,26 +96,35 @@ function scoreRelevance(record: MemoryRecord, queryTerms: string[]): number {
 /** Isolated durable memory. Persistence is pluggable; identity is never taken from chat text. */
 export function createLearnerMemoryStore(persistence: Persistence): LearnerMemoryStore {
   let cached: MemoryEnvelope | null = null;
+  let cachedRaw: string | null = null;
 
   function load(): MemoryEnvelope {
-    if (cached) return cached;
+
     const raw = persistence.read();
+    if (raw && raw === cachedRaw && cached) return structuredClone(cached);
     if (!raw) {
-      cached = emptyEnvelope();
-      return cached;
+      cached ??= emptyEnvelope();
+      if (cached.consent) cached = emptyEnvelope();
+      return structuredClone(cached);
     }
     try {
       cached = memoryEnvelopeSchema.parse(JSON.parse(raw));
-      return cached;
+      cached.records = cached.records.filter(record => record.subjectId === cached!.subjectId);
+      cachedRaw = raw;
+      return structuredClone(cached);
     } catch {
       cached = emptyEnvelope();
-      return cached;
+      return structuredClone(cached);
     }
   }
 
   function save(envelope: MemoryEnvelope) {
-    cached = memoryEnvelopeSchema.parse({ ...envelope, updatedAt: new Date().toISOString() });
-    persistence.write(JSON.stringify(cached));
+    const next = memoryEnvelopeSchema.parse({ ...envelope, updatedAt: new Date().toISOString() });
+    const serialized = JSON.stringify(next);
+    persistence.write(serialized);
+    cached = next;
+    cachedRaw = serialized;
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("mentor-memory-changed"));
   }
 
   function requireConsent(envelope: MemoryEnvelope) {
@@ -131,6 +149,7 @@ export function createLearnerMemoryStore(persistence: Persistence): LearnerMemor
     revokeAndErase() {
       cached = null;
       persistence.clear();
+      if (typeof window !== "undefined") window.dispatchEvent(new Event("mentor-memory-changed"));
     },
 
     listActive(subjectId) {
@@ -141,6 +160,7 @@ export function createLearnerMemoryStore(persistence: Persistence): LearnerMemor
     },
 
     remember(subjectId, input) {
+      assertEducationalMemory(JSON.stringify(input));
       const envelope = load();
       assertSubject(envelope, subjectId);
       requireConsent(envelope);
@@ -165,13 +185,17 @@ export function createLearnerMemoryStore(persistence: Persistence): LearnerMemor
         version: 1,
       });
 
-      const records = envelope.records.map(record => {
+      const protectedRecord = envelope.records.find(record => record.key === candidate.key && isActive(record, now)
+        && record.provenance.source === "learner" && candidate.provenance.source !== "learner");
+      if (protectedRecord) return protectedRecord;
+      const records = envelope.records.filter(record => !record.deletedAt && !record.supersededBy).map(record => {
         if (record.subjectId !== subjectId || record.key !== candidate.key || !isActive(record, now)) return record;
         // Contradiction / dedupe: identical summary renews; different summary supersedes.
         if (record.summary === candidate.summary) {
           return memoryRecordSchema.parse({
             ...record,
             confidence: Math.max(record.confidence, candidate.confidence),
+            provenance: candidate.provenance.source === "learner" ? candidate.provenance : record.provenance,
             tags: [...new Set([...record.tags, ...candidate.tags])].slice(0, 12),
             updatedAt: now.toISOString(),
             expiresAt: candidate.expiresAt,
@@ -193,6 +217,7 @@ export function createLearnerMemoryStore(persistence: Persistence): LearnerMemor
     },
 
     correct(subjectId, id, summary) {
+      assertEducationalMemory(summary);
       const envelope = load();
       assertSubject(envelope, subjectId);
       requireConsent(envelope);
@@ -246,7 +271,7 @@ export function createLearnerMemoryStore(persistence: Persistence): LearnerMemor
         exportedAt: new Date().toISOString(),
         consentVersion: envelope.consent?.version ?? null,
         subjectId,
-        records: envelope.records.filter(record => record.subjectId === subjectId && !record.deletedAt),
+        records: envelope.records.filter(record => record.subjectId === subjectId && isActive(record, new Date())),
       });
     },
 
@@ -297,8 +322,8 @@ export function createLocalMemoryPersistence(
   if (!backend) return createMemoryPersistence();
   return {
     read() { return backend.getItem(MEMORY_STORE_KEY); },
-    write(value) { backend.setItem(MEMORY_STORE_KEY, value); },
-    clear() { backend.removeItem(MEMORY_STORE_KEY); },
+    write(value) { backend.setItem(MEMORY_STORE_KEY, value); if (typeof window !== "undefined") window.dispatchEvent(new Event("mentor-memory-changed")); },
+    clear() { backend.removeItem(MEMORY_STORE_KEY); if (typeof window !== "undefined") window.dispatchEvent(new Event("mentor-memory-changed")); },
   };
 }
 

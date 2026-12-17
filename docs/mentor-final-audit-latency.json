@@ -1,0 +1,17 @@
+{
+  "method": "100 sequential warmed Node calls per path, interleaved, same question and process; excludes browser render and network",
+  "summary": {
+    "original": {
+      "count": 100,
+      "medianMs": 0.4050999999999476,
+      "p95Ms": 0.5448999999999842,
+      "maxMs": 1.0222000000001117
+    },
+    "current": {
+      "count": 100,
+      "medianMs": 1.1333999999999378,
+      "p95Ms": 1.790200000000027,
+      "maxMs": 3.6493000000000393
+    }
+  }
+}

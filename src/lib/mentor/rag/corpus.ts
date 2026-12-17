@@ -1,4 +1,5 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
 import type { KnowledgeEntry } from "../knowledge";
 import { chunkDocument } from "./chunking";
 import { cosineSimilarity, createLocalHashEmbedding, type EmbeddingProvider } from "./embeddings";
@@ -31,7 +32,7 @@ export type KnowledgeCorpus = {
     createdAt?: string;
     updatedAt?: string;
   }): KnowledgeDocument;
-  approve(id: string, reviewer: string, reason?: string | null): KnowledgeDocument;
+  approve(id: string, reviewer: string, reviewed: Pick<KnowledgeDocument, "revision" | "contentDigest">, reason?: string | null): KnowledgeDocument;
   reject(id: string, reviewer: string, reason: string): KnowledgeDocument;
   withdraw(id: string, reason: string): KnowledgeDocument;
   delete(id: string): void;
@@ -42,7 +43,7 @@ export type KnowledgeCorpus = {
 };
 
 function digestSections(sections: KnowledgeDocument["sections"]): string {
-  return createHash("sha256").update(JSON.stringify(sections)).digest("hex");
+  return bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(sections))));
 }
 
 function activeApproval(document: KnowledgeDocument): boolean {
@@ -119,13 +120,13 @@ export function createKnowledgeCorpus(options: {
       const now = new Date().toISOString();
       const contentDigest = digestSections(raw.sections);
       const previous = documents.get(raw.id);
-      if (previous && previous.contentDigest === contentDigest && previous.version === raw.version) {
+      if (previous && previous.contentDigest === contentDigest && previous.version === raw.version && previous.title === raw.title && JSON.stringify(previous.source) === JSON.stringify(raw.source)) {
         return structuredClone(previous);
       }
       const revision = previous ? previous.revision + 1 : (raw.revision ?? 1);
-      const contentChanged = Boolean(previous && previous.contentDigest !== contentDigest);
+      const contentChanged = Boolean(previous && (previous.contentDigest !== contentDigest || previous.version !== raw.version || previous.title !== raw.title || JSON.stringify(previous.source) !== JSON.stringify(raw.source)));
       // Changed external content must be re-approved; never inherit a prior approval.
-      const approval = raw.kind === "approved_education" && contentChanged
+      const approval = raw.kind === "approved_education" && (contentChanged || !previous)
         ? { status: "pending" as const, reviewer: null, reviewedAt: null, reason: "Content changed; awaiting human re-approval" }
         : raw.approval ?? previous?.approval ?? {
           status: raw.kind === "academy" ? "approved" as const : "pending" as const,
@@ -152,9 +153,12 @@ export function createKnowledgeCorpus(options: {
       return structuredClone(document);
     },
 
-    approve(id, reviewer, reason = null) {
+    approve(id, reviewer, reviewed, reason = null) {
       const current = documents.get(id);
       if (!current) throw new Error("Unknown knowledge document");
+      if (!reviewed || reviewed.revision !== current.revision || reviewed.contentDigest !== current.contentDigest)
+        throw new Error("Reviewed knowledge changed; review the current revision before approval");
+      if (!reviewer.trim()) throw new Error("Knowledge approval requires a reviewer");
       if (current.kind === "approved_education" && current.approval.status === "pending" && !reviewer)
         throw new Error("External knowledge requires a human reviewer");
       const document = knowledgeDocumentSchema.parse({

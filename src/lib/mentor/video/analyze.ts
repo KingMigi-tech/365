@@ -32,7 +32,12 @@ export function analyzeExtraction(input: {
   usage: { researchTokens: number; reservedWeightedUnits: number };
   cached?: boolean;
 }): Omit<VideoResearchFinding, "claims"> & { claims: VideoClaim[] } {
-  const modality = input.extraction.modalityUsed;
+  const modality = input.asset.allowedModalities.includes(input.extraction.modalityUsed)
+    ? input.extraction.modalityUsed
+    : input.asset.allowedModalities.includes("transcript_only") ? "transcript_only" : "metadata_only";
+  const validTime = (value: number) => Number.isFinite(value) && value >= 0 && value <= input.asset.durationSec;
+  if (input.extraction.transcript.segments.some(segment => !validTime(segment.startSec) || !validTime(segment.endSec) || segment.endSec < segment.startSec)
+    || input.extraction.frameObservations.some(frame => !validTime(frame.timestampSec))) throw new Error("Video timestamp outside authorized duration");
   const visualOk = canClaimVisualFacts(modality);
   const promptInjectionFlags: string[] = [];
   const financialAdviceFlags: string[] = [];
@@ -50,7 +55,10 @@ export function analyzeExtraction(input: {
       id: cue.id,
       label: cue.label,
       level: cue.level,
-      explanation: scannedTranscript.cleaned.slice(0, 500) || hit.text.slice(0, 500),
+      explanation: hit.text.split(/(?<=[.!?])\s+/).filter(sentence => {
+        const scan = scanVideoText(sentence);
+        return !scan.financialAdviceFlags.length && !scan.promptInjectionFlags.length;
+      }).join(" ").slice(0, 500) || "Concept requires review before teaching.",
       sourceModality: "transcript_only",
       timestamps: [{ startSec: hit.startSec, endSec: hit.endSec, note: "Transcript cue" }],
     });

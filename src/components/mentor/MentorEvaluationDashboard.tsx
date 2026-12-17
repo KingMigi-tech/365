@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { improvementDashboardSchema, type ImprovementDashboard } from "@/lib/mentor/eval";
+import { improvementDashboardSchema, type ImprovementDashboard } from "@/lib/mentor/eval/schema";
 
 function pct(value: number) {
   return `${Math.round(value * 1000) / 10}%`;

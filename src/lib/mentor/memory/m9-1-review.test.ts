@@ -18,11 +18,10 @@ function setup() {
 afterEach(() => vi.useRealTimers());
 
 /**
- * Independent M9.1 acceptance suite. Kept skipped until memory remediations land;
- * M9.2 RAG work does not claim to close F1–F9. Re-enable when recall ≥ 18/20 and
- * isolation/erasure findings are fixed.
+ * Independent M9.1 acceptance suite. Remediations on fix/mentor-final-remediation
+ * target ≥18/20 recall plus isolation/erasure/correction protection.
  */
-describe.skip("M9.1 acceptance (open remediations)", () => {
+describe("M9.1 acceptance", () => {
 // Fixed positive-recall denominator: each case writes in session A and retrieves in
 // a new store instance in session B. Browser-process persistence is tested in e2e.
 const recallCases = [

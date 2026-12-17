@@ -50,16 +50,6 @@ export function createVideoResearchOrchestrator(options: VideoResearchOrchestrat
     }
 
     const asset = options.registry.require(input.assetId);
-    const cached = cache.get(asset.contentDigest);
-    if (cached) {
-      await options.budget.recordCacheHit({
-        feature: "research",
-        avoidedInputTokens: Math.floor(tokenEstimate * 0.7),
-        avoidedOutputTokens: Math.floor(tokenEstimate * 0.3),
-        conversationId: input.conversationId,
-      });
-      return cached;
-    }
 
     if (!enabled) {
       return videoResearchFindingSchema.parse({
@@ -95,6 +85,18 @@ export function createVideoResearchOrchestrator(options: VideoResearchOrchestrat
         approval: { status: "pending", reviewer: null, reviewedAt: null, reason: null },
         usage: { researchTokens: 0, reservedWeightedUnits: 0 },
       });
+    }
+
+    const cached = cache.get(asset.contentDigest);
+    if (cached && asset.allowedModalities.includes(cached.engine.modalityUsed)) {
+      await options.budget.recordCacheHit({
+        cacheHit: cache.receipt(asset.contentDigest),
+        feature: "research",
+        avoidedInputTokens: Math.floor(tokenEstimate * 0.7),
+        avoidedOutputTokens: Math.floor(tokenEstimate * 0.3),
+        conversationId: input.conversationId,
+      });
+      return { ...cached, asset, jobId: input.requestId, metadata: { ...cached.metadata, title: asset.title, channelOrOwner: asset.channelOrOwner } };
     }
 
     const reserved = await options.budget.reserve({

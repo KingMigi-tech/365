@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   MEMORY_CONSENT_VERSION,
   getBrowserMemoryStore,
@@ -15,7 +15,7 @@ export function MentorMemory() {
   if (!mounted) {
     return <div className="mentor-memory" aria-label="Mentor memory">
       <p className="mentor-eyebrow">MEMORY</p>
-      <p className="mentor-footnote">Mentor memory stays on this device and loads after the page is ready.</p>
+      <p className="mentor-footnote">Guest memory lasts only for this page session.</p>
     </div>;
   }
   return <MentorMemoryClient />;
@@ -29,19 +29,40 @@ function MentorMemoryClient() {
   const [records, setRecords] = useState<MemoryRecord[]>(initial.consent ? store.listActive(initial.subjectId) : []);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [goal, setGoal] = useState("");
-  const [difficulty, setDifficulty] = useState<"beginner" | "intermediate">("beginner");
+  const [difficulty, setDifficulty] = useState<"beginner" | "intermediate">(() => initial.records.find(record => record.key === "preference.difficulty" && !record.deletedAt && !record.supersededBy)?.summary === "intermediate" ? "intermediate" : "beginner");
   const [message, setMessage] = useState<string | null>(null);
 
   function refresh() {
     const next = store.getEnvelope();
     setEnvelope(next);
-    setRecords(next.consent ? store.listActive(next.subjectId) : []);
+    const active = next.consent ? store.listActive(next.subjectId) : [];
+    setRecords(active);
+    const savedDifficulty = active.find(record => record.key === "preference.difficulty")?.summary;
+    setDifficulty(savedDifficulty === "intermediate" ? "intermediate" : "beginner");
     store.purgeExpired();
   }
 
+  useEffect(() => {
+    const update = () => {
+      const next = store.getEnvelope();
+      setEnvelope(next);
+      const active = next.consent ? store.listActive(next.subjectId) : [];
+      setRecords(active);
+      const savedDifficulty = active.find(record => record.key === "preference.difficulty")?.summary;
+      setDifficulty(savedDifficulty === "intermediate" ? "intermediate" : "beginner");
+      store.purgeExpired();
+    };
+    window.addEventListener("storage", update);
+    window.addEventListener("mentor-memory-changed", update);
+    return () => {
+      window.removeEventListener("storage", update);
+      window.removeEventListener("mentor-memory-changed", update);
+    };
+  }, [store]);
+
   function enable() {
     store.enableConsent();
-    setMessage("Memory is on. Only structured facts are saved — not full chat transcripts.");
+    setMessage("Memory is on. Only structured facts are kept for this page session — not full chat transcripts.");
     refresh();
   }
 
@@ -64,10 +85,10 @@ function MentorMemoryClient() {
   if (!envelope.consent?.enabled) {
     return <div className="mentor-memory" aria-label="Mentor memory">
       <p className="mentor-eyebrow">MEMORY</p>
-      <p className="mentor-footnote">Off by default. When enabled, the Mentor can remember goals, preferences, lessons you studied here, quiz patterns and short digests — never full chat transcripts, and never your Academy, Lab or Life saves.</p>
+      <p className="mentor-footnote">Off by default. When enabled, the Mentor can remember goals, preferences, lessons you studied here, quiz patterns and topic digests for this page session — never full chat transcripts, and never your Academy, Lab or Life saves.</p>
       <button type="button" className="mentor-memory-action" onClick={enable}>Enable Mentor memory</button>
       {message && <p className="mentor-footnote" role="status">{message}</p>}
-      <p className="mentor-footnote">Consent version {MEMORY_CONSENT_VERSION}. Stored only on this device until account sync exists.</p>
+      <p className="mentor-footnote">Consent version {MEMORY_CONSENT_VERSION}. Guest memory clears when this page closes or reloads. Persistent memory requires verified account sign-in and is currently unavailable.</p>
     </div>;
   }
 
@@ -83,7 +104,7 @@ function MentorMemoryClient() {
     <form className="mentor-memory-form" onSubmit={event => {
       event.preventDefault();
       if (!goal.trim()) return;
-      store.remember(envelope.subjectId, {
+      try { store.remember(envelope.subjectId, {
         kind: "goal",
         key: `goal.${goal.trim().toLowerCase().slice(0, 40).replace(/\s+/g, "-")}`,
         summary: goal.trim().slice(0, 500),
@@ -92,6 +113,7 @@ function MentorMemoryClient() {
         provenance: { source: "learner" },
         expiresAt: null,
       });
+      } catch (error) { setMessage(error instanceof Error ? error.message : "Memory could not be saved."); return; }
       setGoal("");
       refresh();
     }}>
@@ -134,7 +156,8 @@ function MentorMemoryClient() {
           <button type="button" onClick={() => {
             const summary = (drafts[record.id] ?? record.summary).trim();
             if (!summary) return;
-            store.correct(envelope.subjectId, record.id, summary);
+            try { store.correct(envelope.subjectId, record.id, summary); }
+            catch (error) { setMessage(error instanceof Error ? error.message : "Memory could not be corrected."); return; }
             setDrafts(values => { const next = { ...values }; delete next[record.id]; return next; });
             refresh();
           }}>Correct</button>

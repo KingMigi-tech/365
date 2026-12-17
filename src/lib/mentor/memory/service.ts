@@ -27,7 +27,7 @@ export function createShortTermContext(limit = 24) {
     /** Compact digest for long-term storage — not a full transcript. */
     digest(topic?: string | null): string | null {
       if (!turns.length) return null;
-      const recent = turns.slice(-3).map(turn => turn.question.slice(0, 80)).join(" → ");
+      const recent = turns.slice(-3).map(turn => turn.knowledgeId ?? "educational discussion").join(" / ");
       return topic ? `${topic}: ${recent}` : recent;
     },
   };
@@ -42,8 +42,13 @@ export function createConsentedLearnerMemory(store: LearnerMemoryStore): Consent
       const active = store.listActive(subject);
       const difficulty = active.find(record => record.key === "preference.difficulty");
       const goals = active.filter(record => record.kind === "goal");
+      const level = difficulty?.summary === "intermediate" || difficulty?.summary === "advanced"
+        ? "intermediate"
+        : difficulty?.summary === "beginner"
+          ? "beginner"
+          : "beginner";
       return {
-        difficulty: difficulty?.summary === "intermediate" ? "intermediate" : "beginner",
+        difficulty: level,
         objectiveIds: goals.map(record => record.key.replace(/^goal\./, "")),
       };
     },
@@ -137,10 +142,15 @@ function hashKey(value: string): string {
 
 let browserStore: LearnerMemoryStore | null = null;
 
-/** Browser singleton backed by a Mentor-only localStorage key. SSR gets an ephemeral store. */
+/** Guest memory is tab-session-only (sessionStorage). Account persistence remains M9.8. */
 export function getBrowserMemoryStore(): LearnerMemoryStore {
   if (typeof window === "undefined") return createLearnerMemoryStore(createMemoryPersistence());
-  if (!browserStore) browserStore = createLearnerMemoryStore(createLocalMemoryPersistence());
+  if (!browserStore) {
+    // Do not import anonymous legacy localStorage records into a guest session.
+    try { window.localStorage.removeItem("miguel365.mentor.memory.v1"); }
+    catch { /* Storage can be unavailable; guest memory never reads localStorage. */ }
+    browserStore = createLearnerMemoryStore(createLocalMemoryPersistence(window.sessionStorage));
+  }
   return browserStore;
 }
 

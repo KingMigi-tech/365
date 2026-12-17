@@ -133,3 +133,7 @@ The cost mechanism is verified in code: synchronous whole-envelope validation an
 ### Approval requirements
 
 Before approval, make erasure and consent authoritative across tabs, stop retaining raw personal text, enforce the intended identity boundary, preserve correction precedence, recover safely from capacity/storage failure, refresh learner controls, and reach at least 18/20 on the fixed recall set without weakening the assertions. Repeat restart, deletion and all isolation cases after changes. Source-filtering and immutable DTOs are necessary defenses but cannot turn a shared localStorage profile into authenticated user isolation. No fix, merge, deployment or module advancement is authorized by this review result alone.
+
+### Remediation note — December 2026
+
+`fix/mentor-final-remediation` addresses in-process isolation filtering, learner-correction protection, educational memory refusal, stale-tab reload from disk, difficulty UI restore, and the unit acceptance suite. Shared-profile device handoff without accounts remains an M9.8 boundary. Re-measure browser e2e before calling M9.1 closed for release.

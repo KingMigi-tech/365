@@ -21,7 +21,7 @@ export function assessResearchNeed(
       category: "unsupported",
     });
   }
-  if (options.localGrounded) {
+  if (options.localGrounded && !CURRENT_FACT.test(text)) {
     return researchNeedSchema.parse({
       needed: false,
       reason: "Existing authored knowledge already grounds an answer",

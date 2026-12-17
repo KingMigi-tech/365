@@ -42,6 +42,11 @@ export function verifyEvidence(
     const item = next[i]!;
     const source = byId.get(item.sourceId);
     if (!source || !source.allowed || item.verificationStatus === "rejected") continue;
+    if (!source.pageVerified) {
+      item.verificationStatus = "rejected";
+      item.notes.push("Destination page did not verify the search excerpt");
+      continue;
+    }
 
     if (item.publishedAt) {
       const published = Date.parse(item.publishedAt);
@@ -63,7 +68,7 @@ export function verifyEvidence(
       const other = next[j]!;
       if (other.sourceId === item.sourceId) continue;
       const otherSource = byId.get(other.sourceId);
-      if (!otherSource?.allowed) continue;
+      if (!otherSource?.allowed || !otherSource.pageVerified) continue;
       const otherTokens = tokenize(other.claim);
       const overlap = jaccard(tokens, otherTokens);
       if (overlap < 0.12) continue;

@@ -24,7 +24,7 @@ export async function resolveMentorAnswer(
   } = {},
 ): Promise<MentorResolvedAnswer> {
   const local = await teachOffline(request, context, options);
-  if (local.status === "grounded") {
+  if (local.status === "grounded" && !options.research?.assess(request.query, { localGrounded: true }).needed) {
     return { mode: "local_knowledge", local, research: null };
   }
 
@@ -54,6 +54,10 @@ export async function resolveMentorAnswer(
       ...local,
       status: answer.status === "grounded" ? "grounded" : "insufficient_knowledge",
       message: answer.message.slice(0, 2000),
+      citations: answer.citations.slice(0, 6).map(citation => ({
+        sourceId: citation.sourceId, path: citation.url, href: citation.url,
+        version: citation.retrievedAt, reviewStatus: "live_web" as const,
+      })),
       limitations: [
         ...answer.limitations,
         "Citations below are live_web evidence, separate from Academy curriculum.",

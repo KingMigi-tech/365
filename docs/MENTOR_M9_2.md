@@ -69,7 +69,7 @@ The skipped M9.0 review cases are **enabled and passing** on this branch: stock 
 - Live web search and YouTube research
 - Paid embedding providers or Vectorize bindings
 - Account-backed knowledge sync (M9.3)
-- M9.1 acceptance remediations (still open; their red suites remain skipped)
+- Historical M9.1 remediations (addressed on `fix/mentor-final-remediation`; re-measure before calling closed)
 
 ## Verification
 
@@ -77,17 +77,17 @@ The skipped M9.0 review cases are **enabled and passing** on this branch: stock 
 | --- | --- |
 | `npm run typecheck` | Pass |
 | `npm run lint` | Pass |
-| Unit tests | 199 passed, 39 skipped (open M9.1 acceptance remediations) |
+| Unit tests | See remediation branch verification |
 | `npm run build` | Pass |
 | Mentor browser tests (`e2e/mentor-m1.spec.ts`) | 16 passed (desktop + mobile) |
 
 Founder approval is required before merge or deploy.
 
-## Independent review — 8 December 2026
+## Independent review — 8 December 2026 (baseline)
 
-Reviewed `ef889ec` without changing application code. [Acceptance tests](../src/lib/mentor/rag/independent-review.test.ts) and [machine-readable results](m9-2-review-test-results.json) provide 42 labeled Academy queries plus withdrawal, deletion, approval, duplicate, unsupported-answer and instruction-in-document probes. **Verdict: not ready for approval.**
+Reviewed `ef889ec` without changing application code. [Acceptance tests](../src/lib/mentor/rag/independent-review.test.ts) and [machine-readable results](m9-2-review-test-results.json) provide 42 labeled Academy queries plus withdrawal, deletion, approval, duplicate, unsupported-answer and instruction-in-document probes. **Baseline verdict: not ready for approval.**
 
-The 42 queries cover six questions for each of Days 1–7, with a mix of direct wording and paraphrases. The expected lesson was marked before execution. `knowledge.search()` returns at most three lessons, so recall@5 here means presence in all returned results; it is **30/42 = 71.4%**, below the required 85% (36/42). Twelve supported questions abstained. Of 30 grounded answers, **30/30 citations (100%)** pointed to an existing passage with exact excerpt text, source link and version. One of those answers used the wrong lesson (Day 3 for the Day 1 share-price question), making relevant cited answers **29/42 = 69.0%**. The citation result measures technical support of the selected excerpt, not expert review of the underlying financial claim. Authored Academy lessons are not independently reviewed.
+The 42 queries cover six questions for each of Days 1–7. At baseline, recall@5 was **30/42 = 71.4%**, below the required 85%. Remediations on `fix/mentor-final-remediation` lower the coverage floor and expand curriculum aliases; re-run the independent suite on that branch before changing status. Citation support of selected excerpts remains a technical check, not expert review of financial claims.
 
 | Severity | Finding and evidence | Location |
 | --- | --- | --- |

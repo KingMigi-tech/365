@@ -28,7 +28,7 @@ export const tutorResponseSchema = z.object({
   excerpts: z.array(z.object({ sourceId: z.string(), text: z.string().max(8000) }).strict()).max(6),
   citations: z.array(z.object({
     sourceId: z.string(), path: z.string(), href: z.string(), version: z.string(),
-    reviewStatus: z.enum(["authored", "reviewed"]),
+    reviewStatus: z.enum(["authored", "reviewed", "live_web"]),
   }).strict()).max(6),
   question: z.object({ id: z.string(), prompt: z.string(), choices: z.array(z.object({ id: z.string(), text: z.string() }).strict()) }).strict().nullable(),
   feedback: z.object({ correct: z.boolean(), explanation: z.string() }).strict().nullable(),
