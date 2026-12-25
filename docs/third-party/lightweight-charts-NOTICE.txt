@@ -1,0 +1,9 @@
+TradingView Lightweight Charts™
+Copyright © TradingView, Inc.
+https://www.tradingview.com/
+
+Licensed under the Apache License, Version 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+
+Market Lab uses this library only to draw fictional educational charts.
+No TradingView market data, brokerage, or real-money trading is connected.

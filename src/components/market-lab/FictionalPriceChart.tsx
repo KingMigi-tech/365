@@ -1,6 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type {
+  IChartApi,
+  ISeriesApi,
+  MouseEventParams,
+  Time,
+  UTCTimestamp,
+} from "lightweight-charts";
 import type { Candle, TimeframeId } from "@/lib/market-lab/types";
 import {
   aggregateCandles,
@@ -8,16 +15,35 @@ import {
   formingCandleFromPath,
   structureForSession,
 } from "@/lib/market-lab/engine";
+import { labelForTime, toChartPoints, type ChartCandlePoint } from "@/lib/market-lab/chart-data";
+import {
+  defaultIndicatorState,
+  INDICATOR_DEFS,
+  indicatorSeries,
+  type IndicatorId,
+} from "@/lib/market-lab/indicators";
+import "./market-lab-chart.css";
 
 type ChartMode = "candles" | "line";
+type PlaybackSpeed = 0.5 | 1 | 2;
 
-/** ~5s per session path — readable motion, not a flash. */
+/** ~5s per session path at 1× — readable motion, not a flash. */
 const TICK_MS = 220;
-const LOOP_PAUSE_MS = 500;
+const SPEEDS: PlaybackSpeed[] = [0.5, 1, 2];
+
+const OVERLAY_COLORS: Record<Exclude<IndicatorId, "rsi14">, string> = {
+  ma9: "#c8ef3a",
+  sma20: "#3ec4d4",
+  ema12: "#f5a623",
+};
 
 function pctChange(from: number, to: number) {
   if (from <= 0) return 0;
   return ((to - from) / from) * 100;
+}
+
+function asTime(sec: number): UTCTimestamp {
+  return sec as UTCTimestamp;
 }
 
 export function FictionalPriceChart({
@@ -28,52 +54,80 @@ export function FictionalPriceChart({
   onPlayheadChange,
   onLivePrice,
   onTapeComplete,
-  /** When true, restarts the path after a short pause so the tape never freezes. */
-  loopTape = true,
+  canAdvance = false,
+  onNextSession,
 }: {
   candles: Candle[];
   symbol?: string;
   onSelect?: (candle: Candle) => void;
-  /** Controlled scrub index into session candles (0..n-1). */
   playheadIndex?: number;
   onPlayheadChange?: (index: number) => void;
-  /** Last printed price while the forming session animates. */
   onLivePrice?: (priceCents: number, live: boolean) => void;
-  /** Fires once when the current session path finishes printing. */
   onTapeComplete?: () => void;
-  loopTape?: boolean;
+  canAdvance?: boolean;
+  /** Gated reveal — parent must enforce the learner decision gate. */
+  onNextSession?: () => void;
 }) {
   const [mode, setMode] = useState<ChartMode>("candles");
   const [tf, setTf] = useState<TimeframeId>("1S");
-  const [showMa, setShowMa] = useState(true);
+  const [indicators, setIndicators] = useState(defaultIndicatorState);
   const [localIndex, setLocalIndex] = useState<number | null>(null);
-  const [liveOn, setLiveOn] = useState(true);
+  const [playing, setPlaying] = useState(true);
   const [tick, setTick] = useState(0);
   const [replayKey, setReplayKey] = useState(0);
+  const [speed, setSpeed] = useState<PlaybackSpeed>(1);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [hoverTime, setHoverTime] = useState<number | null>(null);
+  const [chartReady, setChartReady] = useState(false);
+
+  const wrapRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<IChartApi | null>(null);
+  const candleSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
+  const lineSeriesRef = useRef<ISeriesApi<"Line"> | null>(null);
+  const volumeSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null);
+  const overlaySeriesRef = useRef<Partial<Record<IndicatorId, ISeriesApi<"Line">>>>({});
+  const rsiSeriesRef = useRef<ISeriesApi<"Line"> | null>(null);
+  const pointsRef = useRef<ChartCandlePoint[]>([]);
+  const fittedKeyRef = useRef<string>("");
   const onTapeCompleteRef = useRef(onTapeComplete);
+  const onSelectRef = useRef(onSelect);
+  const onPlayheadChangeRef = useRef(onPlayheadChange);
+  const playingRef = useRef(playing);
+  const tickRef = useRef(tick);
 
   const sessionCandles = candles;
   const lastSession = sessionCandles[sessionCandles.length - 1] ?? null;
   const lastSessionId = lastSession?.session ?? -1;
   const pathLen = lastSession?.path.length ?? 0;
-  const forming = liveOn && tf === "1S" && lastSession != null && pathLen > 1;
-  const livePrinting = Boolean(forming && tick < pathLen - 1);
+  const forming = playing && tf === "1S" && lastSession != null && pathLen > 1 && tick < pathLen - 1;
   const pathEnd = Math.max(0, pathLen - 1);
-  const tapeSyncKey = `${lastSessionId}|${forming ? 1 : 0}|${replayKey}`;
+  const tapeSyncKey = `${lastSessionId}|${replayKey}|${tf}`;
   const [prevTapeSyncKey, setPrevTapeSyncKey] = useState(tapeSyncKey);
 
   useEffect(() => {
     onTapeCompleteRef.current = onTapeComplete;
-  }, [onTapeComplete]);
+    onSelectRef.current = onSelect;
+    onPlayheadChangeRef.current = onPlayheadChange;
+  }, [onTapeComplete, onSelect, onPlayheadChange]);
 
-  // Reset the playhead when the session / forming / replay key changes.
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
+
+  useEffect(() => {
+    tickRef.current = tick;
+  }, [tick]);
+
   if (prevTapeSyncKey !== tapeSyncKey) {
     setPrevTapeSyncKey(tapeSyncKey);
-    setTick(forming && pathLen > 1 ? 0 : pathEnd);
+    setTick(tf === "1S" && pathLen > 1 ? 0 : pathEnd);
+    setPlaying(tf === "1S" && pathLen > 1);
   }
 
   useEffect(() => {
-    if (!forming || !lastSession || pathLen <= 1) return;
+    if (tf !== "1S" || !lastSession || pathLen <= 1) return;
+    if (!playing) return;
 
     const reduce =
       typeof window !== "undefined" &&
@@ -81,123 +135,56 @@ export function FictionalPriceChart({
     if (reduce) {
       const t = window.setTimeout(() => {
         setTick(lastSession.path.length - 1);
+        setPlaying(false);
         onTapeCompleteRef.current?.();
       }, 0);
       return () => window.clearTimeout(t);
     }
 
-    let step = 0;
-    let finished = false;
-    let loopTimer: number | undefined;
+    const delay = Math.max(60, Math.round(TICK_MS / speed));
     const id = window.setInterval(() => {
-      step += 1;
-      if (step >= lastSession.path.length - 1) {
+      if (!playingRef.current) return;
+      const next = tickRef.current + 1;
+      if (next >= lastSession.path.length - 1) {
         setTick(lastSession.path.length - 1);
+        setPlaying(false);
         window.clearInterval(id);
-        if (!finished) {
-          finished = true;
-          // Stream mode (loopTape=false) advances the scenario; loop mode just replays.
-          if (!loopTape) onTapeCompleteRef.current?.();
-        }
-        if (loopTape) {
-          loopTimer = window.setTimeout(() => {
-            setReplayKey((k) => k + 1);
-          }, LOOP_PAUSE_MS);
-        }
+        onTapeCompleteRef.current?.();
         return;
       }
-      setTick(step);
-    }, TICK_MS);
+      setTick(next);
+    }, delay);
 
-    return () => {
-      window.clearInterval(id);
-      if (loopTimer != null) window.clearTimeout(loopTimer);
-    };
-  }, [forming, lastSessionId, pathLen, replayKey, loopTape, lastSession]);
+    return () => window.clearInterval(id);
+  }, [playing, lastSessionId, pathLen, replayKey, speed, tf, lastSession]);
 
   const displayCandles = useMemo(() => {
     if (tf === "1W") return aggregateCandles(sessionCandles, 5);
     if (!sessionCandles.length) return [];
-    if (!forming || !lastSession) return sessionCandles;
-    return [
-      ...sessionCandles.slice(0, -1),
-      formingCandleFromPath(lastSession, tick),
-    ];
-  }, [sessionCandles, tf, forming, lastSession, tick]);
+    if (!lastSession || pathLen <= 1 || tick >= pathEnd) return sessionCandles;
+    return [...sessionCandles.slice(0, -1), formingCandleFromPath(lastSession, tick)];
+  }, [sessionCandles, tf, lastSession, pathLen, tick, pathEnd]);
 
-  /** Simple MA(9) on closes — educational overlay, not a signal. */
-  const ma9 = useMemo(() => {
-    const period = 9;
-    return displayCandles.map((_, i) => {
-      if (i + 1 < period) return null;
-      let sum = 0;
-      for (let j = i - period + 1; j <= i; j++) sum += displayCandles[j]!.closeCents;
-      return sum / period;
-    });
-  }, [displayCandles]);
+  const points = useMemo(() => toChartPoints(displayCandles), [displayCandles]);
+
+  useEffect(() => {
+    pointsRef.current = points;
+  }, [points]);
+
+  const closes = useMemo(() => displayCandles.map((c) => c.closeCents), [displayCandles]);
 
   const active = useMemo(() => {
     if (!displayCandles.length) return null;
+    if (hoverTime != null) {
+      const idx = points.findIndex((p) => p.time === hoverTime);
+      if (idx >= 0) return idx;
+    }
     if (tf === "1S" && playheadIndex != null) {
       return Math.min(Math.max(0, playheadIndex), displayCandles.length - 1);
     }
     if (localIndex != null && localIndex < displayCandles.length) return localIndex;
     return displayCandles.length - 1;
-  }, [displayCandles, localIndex, playheadIndex, tf]);
-
-  const layout = useMemo(() => {
-    const width = 920;
-    const height = 500;
-    const padL = 8;
-    const padR = 62;
-    const padT = 8;
-    const volH = 64;
-    const gap = 6;
-    const priceBottom = height - volH - gap - 26;
-    const priceTop = padT;
-    const priceH = priceBottom - priceTop;
-    const plotL = padL;
-    const plotR = width - padR;
-    const plotW = plotR - plotL;
-
-    const highs = displayCandles.map((c) => c.highCents);
-    const lows = displayCandles.map((c) => c.lowCents);
-    const minP = Math.min(...lows, ...displayCandles.map((c) => c.closeCents)) - 40;
-    const maxP = Math.max(...highs, ...displayCandles.map((c) => c.closeCents)) + 40;
-    const range = Math.max(1, maxP - minP);
-    const maxVol = Math.max(1, ...displayCandles.map((c) => c.volume));
-
-    const n = Math.max(1, displayCandles.length);
-    const slot = plotW / n;
-    const bodyW = Math.max(2.5, Math.min(12, slot * 0.62));
-
-    const yPrice = (cents: number) => priceTop + ((maxP - cents) / range) * priceH;
-    const xCenter = (i: number) => plotL + slot * i + slot / 2;
-    const volBottom = height - 26;
-    const volTop = volBottom - volH;
-    const gridYs = [0, 0.25, 0.5, 0.75, 1].map((t) => ({
-      y: priceTop + t * priceH,
-      cents: Math.round(maxP - t * range),
-    }));
-
-    return {
-      width,
-      height,
-      plotL,
-      plotR,
-      priceTop,
-      priceBottom,
-      priceH,
-      volTop,
-      volBottom,
-      maxVol,
-      slot,
-      bodyW,
-      yPrice,
-      xCenter,
-      gridYs,
-    };
-  }, [displayCandles]);
+  }, [displayCandles, hoverTime, localIndex, playheadIndex, points, tf]);
 
   const selected = active != null ? displayCandles[active] : null;
   const last = displayCandles[displayCandles.length - 1];
@@ -205,10 +192,11 @@ export function FictionalPriceChart({
   const lastChange = last && prev ? last.closeCents - prev.closeCents : 0;
   const lastPct = last && prev ? pctChange(prev.closeCents, last.closeCents) : 0;
   const lastUp = lastChange >= 0;
-
   const selChange = selected ? selected.closeCents - selected.openCents : 0;
   const selPct = selected ? pctChange(selected.openCents, selected.closeCents) : 0;
   const selUp = selChange >= 0;
+  const livePrinting = Boolean(forming);
+  const replayState = !livePrinting;
 
   const structure =
     selected && tf === "1S"
@@ -223,6 +211,246 @@ export function FictionalPriceChart({
     onLivePrice?.(last.closeCents, livePrinting);
   }, [last, livePrinting, onLivePrice]);
 
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    let cancelled = false;
+    let chart: IChartApi | null = null;
+
+    void import("lightweight-charts").then((lw) => {
+      if (cancelled || !canvasRef.current) return;
+      chart = lw.createChart(canvasRef.current, {
+        autoSize: true,
+        layout: {
+          background: { type: lw.ColorType.Solid, color: "#07111f" },
+          textColor: "#9aabc0",
+          fontSize: 11,
+          fontFamily: "ui-sans-serif, system-ui, sans-serif",
+          attributionLogo: true,
+        },
+        grid: {
+          vertLines: { color: "#152033" },
+          horzLines: { color: "#152033" },
+        },
+        crosshair: {
+          mode: lw.CrosshairMode.Normal,
+          vertLine: { color: "#3ec4d4", labelBackgroundColor: "#0b3a42" },
+          horzLine: { color: "#3ec4d4", labelBackgroundColor: "#0b3a42" },
+        },
+        rightPriceScale: { borderColor: "#1c2a3d" },
+        timeScale: {
+          borderColor: "#1c2a3d",
+          timeVisible: false,
+          secondsVisible: false,
+          rightOffset: 4,
+          barSpacing: 9,
+          minBarSpacing: 3,
+          tickMarkFormatter: (time: Time) =>
+            labelForTime(pointsRef.current, Number(time)),
+        },
+        localization: {
+          timeFormatter: (time: Time) => labelForTime(pointsRef.current, Number(time)),
+        },
+        handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true },
+        handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
+      });
+
+      const priceFormat = {
+        type: "custom" as const,
+        minMove: 0.01,
+        formatter: (price: number) => `$${price.toFixed(2)}`,
+      };
+      const candlesSeries = chart.addSeries(lw.CandlestickSeries, {
+        upColor: "#26a69a",
+        downColor: "#ef5350",
+        wickUpColor: "#26a69a",
+        wickDownColor: "#ef5350",
+        borderVisible: false,
+        lastValueVisible: true,
+        priceLineVisible: true,
+        priceLineColor: "#3ec4d4",
+        priceFormat,
+      });
+      const lineSeries = chart.addSeries(lw.LineSeries, {
+        color: "#3ec4d4",
+        lineWidth: 2,
+        lastValueVisible: true,
+        priceLineVisible: true,
+        visible: false,
+        priceFormat,
+      });
+      const volumePane = chart.addPane();
+      volumePane.setStretchFactor(0.22);
+      chart.panes()[0]?.setStretchFactor(1);
+      const volumeSeries = volumePane.addSeries(lw.HistogramSeries, {
+        priceFormat: {
+          type: "custom",
+          minMove: 1,
+          formatter: (price: number) => {
+            if (price >= 1_000_000) return `${(price / 1_000_000).toFixed(1)}M`;
+            if (price >= 1_000) return `${Math.round(price / 1_000)}K`;
+            return String(Math.round(price));
+          },
+        },
+        lastValueVisible: false,
+        priceLineVisible: false,
+      });
+      volumePane.priceScale("right").applyOptions({
+        scaleMargins: { top: 0.12, bottom: 0 },
+      });
+      chart.priceScale("right").applyOptions({
+        scaleMargins: { top: 0.08, bottom: 0.08 },
+      });
+
+      const onMove = (param: MouseEventParams<Time>) => {
+        if (param.time == null) {
+          setHoverTime(null);
+          return;
+        }
+        setHoverTime(Number(param.time));
+      };
+      const onClick = (param: MouseEventParams<Time>) => {
+        if (param.time == null) return;
+        const idx = pointsRef.current.findIndex((p) => p.time === Number(param.time));
+        if (idx < 0) return;
+        setLocalIndex(idx);
+        onPlayheadChangeRef.current?.(idx);
+      };
+
+      chart.subscribeCrosshairMove(onMove);
+      chart.subscribeClick(onClick);
+
+      chartRef.current = chart;
+      candleSeriesRef.current = candlesSeries;
+      lineSeriesRef.current = lineSeries;
+      volumeSeriesRef.current = volumeSeries;
+      setChartReady(true);
+    });
+
+    return () => {
+      cancelled = true;
+      setChartReady(false);
+      overlaySeriesRef.current = {};
+      rsiSeriesRef.current = null;
+      candleSeriesRef.current = null;
+      lineSeriesRef.current = null;
+      volumeSeriesRef.current = null;
+      chartRef.current = null;
+      chart?.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const chart = chartRef.current;
+    const candleSeries = candleSeriesRef.current;
+    const lineSeries = lineSeriesRef.current;
+    const volumeSeries = volumeSeriesRef.current;
+    if (!chartReady || !chart || !candleSeries || !lineSeries || !volumeSeries) return;
+
+    const candleData = points.map((p) => ({
+      time: asTime(p.time),
+      open: p.open,
+      high: p.high,
+      low: p.low,
+      close: p.close,
+    }));
+    const lineData = points.map((p) => ({ time: asTime(p.time), value: p.close }));
+    const volumeData = points.map((p) => ({
+      time: asTime(p.time),
+      value: p.volume,
+      color: p.close >= p.open ? "rgba(38,166,154,0.55)" : "rgba(239,83,80,0.55)",
+    }));
+
+    candleSeries.setData(candleData);
+    lineSeries.setData(lineData);
+    volumeSeries.setData(volumeData);
+    candleSeries.applyOptions({ visible: mode === "candles" });
+    lineSeries.applyOptions({ visible: mode === "line" });
+
+    void import("lightweight-charts").then((lw) => {
+      if (chartRef.current !== chart) return;
+      for (const def of INDICATOR_DEFS) {
+        if (def.kind !== "overlay") continue;
+        const enabled = indicators[def.id];
+        let series = overlaySeriesRef.current[def.id];
+        if (enabled && !series) {
+          series = chart.addSeries(lw.LineSeries, {
+            color: OVERLAY_COLORS[def.id as Exclude<IndicatorId, "rsi14">],
+            lineWidth: 2,
+            lastValueVisible: false,
+            priceLineVisible: false,
+            crosshairMarkerVisible: false,
+            priceFormat: {
+              type: "custom",
+              minMove: 0.01,
+              formatter: (price: number) => `$${price.toFixed(2)}`,
+            },
+          });
+          overlaySeriesRef.current[def.id] = series;
+        }
+        if (!enabled && series) {
+          chart.removeSeries(series);
+          delete overlaySeriesRef.current[def.id];
+          continue;
+        }
+        if (enabled && series) {
+          const values = indicatorSeries(closes, def);
+          series.setData(
+            values.flatMap((v, i) =>
+              v == null ? [] : [{ time: asTime(points[i]!.time), value: v / 100 }],
+            ),
+          );
+        }
+      }
+
+      if (indicators.rsi14) {
+        if (!rsiSeriesRef.current) {
+          const pane = chart.addPane();
+          pane.setStretchFactor(0.28);
+          chart.panes()[0]?.setStretchFactor(1);
+          chart.panes()[1]?.setStretchFactor(0.22);
+          rsiSeriesRef.current = pane.addSeries(lw.LineSeries, {
+            color: "#c8ef3a",
+            lineWidth: 2,
+            lastValueVisible: true,
+            priceLineVisible: false,
+            priceFormat: {
+              type: "custom",
+              minMove: 0.01,
+              formatter: (price: number) => price.toFixed(2),
+            },
+          });
+        }
+        const rsiDef = INDICATOR_DEFS.find((d) => d.id === "rsi14")!;
+        const values = indicatorSeries(closes, rsiDef);
+        rsiSeriesRef.current.setData(
+          values.flatMap((v, i) =>
+            v == null ? [] : [{ time: asTime(points[i]!.time), value: v }],
+          ),
+        );
+      } else if (rsiSeriesRef.current) {
+        chart.removeSeries(rsiSeriesRef.current);
+        rsiSeriesRef.current = null;
+        if (chart.panes().length > 2) chart.removePane(chart.panes().length - 1);
+      }
+    });
+
+    const fitKey = `${tf}|${sessionCandles.length}|${mode}`;
+    if (fittedKeyRef.current !== fitKey) {
+      fittedKeyRef.current = fitKey;
+      chart.timeScale().fitContent();
+    }
+  }, [chartReady, points, closes, mode, indicators, tf, sessionCandles.length]);
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFullscreen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fullscreen]);
+
   function selectIndex(i: number) {
     setLocalIndex(i);
     const c = displayCandles[i];
@@ -230,47 +458,61 @@ export function FictionalPriceChart({
     if (tf === "1S") onPlayheadChange?.(i);
   }
 
-  const trail =
-    forming && lastSession && last
-      ? last.path
-          .map((p, i) => {
-            const lastI = displayCandles.length - 1;
-            const denom = Math.max(1, pathLen - 1);
-            const x =
-              layout.xCenter(lastI) - layout.slot * 0.42 + (layout.slot * 0.84 * i) / denom;
-            const y = layout.yPrice(p.priceCents);
-            return `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
-          })
-          .join(" ")
-      : null;
+  function replayTape() {
+    setPlaying(true);
+    setReplayKey((k) => k + 1);
+  }
+
+  async function toggleFullscreen() {
+    const node = wrapRef.current;
+    if (!fullscreen) {
+      setFullscreen(true);
+      try {
+        await node?.requestFullscreen?.();
+      } catch {
+        /* CSS fullscreen still applies */
+      }
+      return;
+    }
+    setFullscreen(false);
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  const selectedTimeLabel =
+    selected && points[active ?? -1] ? labelForTime(points, points[active ?? 0]!.time) : "";
 
   return (
-    <figure className="flex h-full min-h-[320px] flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0b121b] text-[#d1d4dc] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-      <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-white/10 px-3 py-1.5 text-[11px] sm:text-xs">
+    <figure
+      ref={wrapRef}
+      className={`lab-chart${fullscreen ? " lab-chart--fullscreen" : ""}`}
+      data-testid="lab-chart"
+    >
+      <figcaption className="lab-chart__toolbar">
         <span className="font-semibold tracking-wide text-white">
           {symbol}
-          <span className="ml-1.5 font-normal text-[#787b86]">· Fictional · {tf}</span>
+          <span className="ml-1.5 font-normal text-[#7f8da3]">· Fictional · {tf}</span>
         </span>
-        <span className="rounded bg-[#26a69a]/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#26a69a]">
+        <span className="lab-chart__badge bg-[#26a69a]/15 text-[#26a69a]">
           Fictional · Virtual · No real money
         </span>
-        {forming ? (
-          <span
-            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-              livePrinting || loopTape
-                ? "animate-pulse bg-[#2962ff]/25 text-[#5b9cff]"
-                : "bg-white/10 text-[#b2b5be]"
-            }`}
-          >
-            {livePrinting
-              ? `Live tape · tick ${tick + 1}/${pathLen}`
-              : loopTape
-                ? "Looping tape…"
-                : `Session closed · ${pathLen} ticks`}
-          </span>
-        ) : null}
+        <span
+          className={`lab-chart__badge ${
+            livePrinting ? "animate-pulse bg-[#3ec4d4]/20 text-[#8ee7f2]" : "bg-white/10 text-[#c5d0de]"
+          }`}
+        >
+          {livePrinting ? "Simulated Live" : "Replay"}
+        </span>
         {selected ? (
-          <span className="flex flex-wrap items-center gap-x-2 font-mono tabular-nums">
+          <span className="lab-chart__ohlc">
+            <span>
+              {selectedTimeLabel || selected.label}
+            </span>
             <span>
               O <span className="text-white">{formatMoney(selected.openCents)}</span>
             </span>
@@ -286,316 +528,126 @@ export function FictionalPriceChart({
             <span className={selUp ? "text-[#26a69a]" : "text-[#ef5350]"}>
               {selUp ? "+" : "−"}
               {formatMoney(Math.abs(selChange)).replace("$", "")} ({selUp ? "+" : ""}
-              {selPct.toFixed(2)}%) · {selUp ? "Up" : "Down"}
+              {selPct.toFixed(2)}%)
             </span>
           </span>
         ) : null}
-        <span className="ml-auto flex items-center gap-1">
-          {(["1S", "1W"] as TimeframeId[]).map((id) => (
-            <button
-              key={id}
-              type="button"
-              className={`rounded px-2 py-0.5 text-[10px] uppercase tracking-wider ${
-                tf === id ? "bg-white/15 text-white" : "text-[#787b86] hover:text-white"
-              }`}
-              aria-pressed={tf === id}
-              onClick={() => setTf(id)}
-            >
-              {id}
-            </button>
-          ))}
-          <button
-            type="button"
-            className={`rounded px-2 py-0.5 text-[10px] uppercase tracking-wider ${
-              mode === "candles" ? "bg-white/15 text-white" : "text-[#787b86] hover:text-white"
-            }`}
-            aria-pressed={mode === "candles"}
-            onClick={() => setMode("candles")}
-          >
-            Candles
-          </button>
-          <button
-            type="button"
-            className={`rounded px-2 py-0.5 text-[10px] uppercase tracking-wider ${
-              mode === "line" ? "bg-white/15 text-white" : "text-[#787b86] hover:text-white"
-            }`}
-            aria-pressed={mode === "line"}
-            onClick={() => setMode("line")}
-          >
-            Line
-          </button>
-          <button
-            type="button"
-            className={`rounded px-2 py-0.5 text-[10px] uppercase tracking-wider ${
-              showMa ? "bg-white/15 text-[#f5a623]" : "text-[#787b86] hover:text-white"
-            }`}
-            aria-pressed={showMa}
-            onClick={() => setShowMa((v) => !v)}
-            title="Moving average of closes — illustrative, not a trade signal"
-          >
-            MA9
-          </button>
-          <button
-            type="button"
-            className={`rounded px-2 py-0.5 text-[10px] uppercase tracking-wider ${
-              liveOn ? "bg-[#2962ff]/30 text-[#8ab4ff]" : "text-[#787b86] hover:text-white"
-            }`}
-            aria-pressed={liveOn}
-            onClick={() => setLiveOn((v) => !v)}
-            title="Replay the seeded intraday path as a forming candle"
-          >
-            Live
-          </button>
-          <button
-            type="button"
-            className="rounded px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#787b86] hover:text-white"
-            onClick={() => {
-              setLiveOn(true);
-              setReplayKey((k) => k + 1);
-            }}
-            title="Replay this session’s ticks from the open"
-          >
-            Replay
-          </button>
-        </span>
       </figcaption>
 
-      <div className="relative min-h-0 flex-1">
+      <div className="lab-chart__controls" role="toolbar" aria-label="Chart controls">
+        {(["1S", "1W"] as TimeframeId[]).map((id) => (
+          <button
+            key={id}
+            type="button"
+            className="lab-chart__btn"
+            aria-pressed={tf === id}
+            onClick={() => setTf(id)}
+          >
+            {id}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="lab-chart__btn"
+          aria-pressed={mode === "candles"}
+          onClick={() => setMode("candles")}
+        >
+          Candles
+        </button>
+        <button
+          type="button"
+          className="lab-chart__btn"
+          aria-pressed={mode === "line"}
+          onClick={() => setMode("line")}
+        >
+          Line
+        </button>
+        {INDICATOR_DEFS.map((def) => (
+          <button
+            key={def.id}
+            type="button"
+            className="lab-chart__btn"
+            aria-pressed={indicators[def.id]}
+            title={def.hint}
+            onClick={() =>
+              setIndicators((prev) => ({ ...prev, [def.id]: !prev[def.id] }))
+            }
+          >
+            {def.label}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="lab-chart__btn lab-chart__btn--live"
+          aria-pressed={playing}
+          onClick={() => {
+            if (tick >= pathEnd) replayTape();
+            else setPlaying(true);
+          }}
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          className="lab-chart__btn"
+          aria-pressed={!playing}
+          onClick={() => setPlaying(false)}
+        >
+          Pause
+        </button>
+        <button type="button" className="lab-chart__btn" onClick={replayTape}>
+          Replay tape
+        </button>
+        {SPEEDS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            className="lab-chart__btn"
+            aria-pressed={speed === s}
+            onClick={() => setSpeed(s)}
+          >
+            {s}×
+          </button>
+        ))}
+        <button
+          type="button"
+          className="lab-chart__btn"
+          disabled={!canAdvance}
+          onClick={() => onNextSession?.()}
+          title="Advance only after a recorded plan — future sessions stay hidden until you decide"
+        >
+          Next session
+        </button>
+        <button
+          type="button"
+          className="lab-chart__btn"
+          aria-pressed={fullscreen}
+          onClick={() => void toggleFullscreen()}
+        >
+          {fullscreen ? "Exit full screen" : "Full screen"}
+        </button>
+      </div>
+
+      <div className="lab-chart__canvas-wrap">
         {last ? (
           <div
-            className={`pointer-events-none absolute right-16 top-2 z-10 rounded px-2 py-0.5 font-mono text-xs font-semibold tabular-nums transition-colors ${
-              lastUp ? "bg-[#26a69a] text-[#0b121b]" : "bg-[#ef5350] text-white"
-            } ${livePrinting ? "ring-2 ring-[#2962ff]/50" : ""}`}
+            className={`pointer-events-none absolute right-16 top-2 z-10 rounded px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
+              lastUp ? "bg-[#26a69a] text-[#07111f]" : "bg-[#ef5350] text-white"
+            } ${livePrinting ? "ring-2 ring-[#3ec4d4]/50" : ""}`}
           >
             {formatMoney(last.closeCents)}
           </div>
         ) : null}
-
-        <div className="h-full overflow-x-auto touch-pan-x">
-          <svg
-            viewBox={`0 0 ${layout.width} ${layout.height}`}
-            width="100%"
-            height="100%"
-            role="img"
-            aria-label={`${symbol} fictional ${mode} chart at ${tf}. ${
-              livePrinting ? "Live tape printing the current session." : ""
-            } Use the scrubber or arrow keys to move the playhead.`}
-            className="min-h-[280px] min-w-[320px] select-none"
-          >
-            <rect x={0} y={0} width={layout.width} height={layout.priceBottom + 4} fill="#0b121b" />
-            {layout.gridYs.map((g) => (
-              <g key={g.y}>
-                <line
-                  x1={layout.plotL}
-                  y1={g.y}
-                  x2={layout.plotR}
-                  y2={g.y}
-                  stroke="#1e222d"
-                  strokeWidth={1}
-                />
-                <text
-                  x={layout.plotR + 6}
-                  y={g.y + 3}
-                  fill="#787b86"
-                  style={{ fontSize: 10, fontFamily: "ui-monospace, monospace" }}
-                >
-                  {formatMoney(g.cents)}
-                </text>
-              </g>
-            ))}
-
-            <text x={layout.plotL} y={layout.volTop + 10} fill="#4c525e" style={{ fontSize: 9 }}>
-              Volume (illustrative)
-            </text>
-            {displayCandles.map((c, i) => {
-              const up = c.closeCents >= c.openCents;
-              const fill = up ? "#26a69a" : "#ef5350";
-              const x = layout.xCenter(i);
-              const volH =
-                (c.volume / layout.maxVol) * (layout.volBottom - layout.volTop - 8);
-              return (
-                <rect
-                  key={`v-${c.session}-${c.label}`}
-                  x={x - layout.bodyW / 2}
-                  y={layout.volBottom - volH}
-                  width={layout.bodyW}
-                  height={Math.max(1, volH)}
-                  fill={fill}
-                  opacity={active === i ? 0.85 : 0.35}
-                  pointerEvents="none"
-                />
-              );
-            })}
-
-            {trail ? (
-              <path
-                d={trail}
-                fill="none"
-                stroke="#2962ff"
-                strokeWidth={1.25}
-                opacity={0.85}
-                pointerEvents="none"
-              />
-            ) : null}
-
-            {mode === "line" ? (
-              <path
-                d={displayCandles
-                  .map((c, i) => {
-                    const cmd = i === 0 ? "M" : "L";
-                    return `${cmd} ${layout.xCenter(i).toFixed(1)} ${layout.yPrice(c.closeCents).toFixed(1)}`;
-                  })
-                  .join(" ")}
-                fill="none"
-                stroke="#2962ff"
-                strokeWidth={2}
-              />
-            ) : (
-              displayCandles.map((c, i) => {
-                const up = c.closeCents >= c.openCents;
-                const stroke = up ? "#26a69a" : "#ef5350";
-                const x = layout.xCenter(i);
-                const yOpen = layout.yPrice(c.openCents);
-                const yClose = layout.yPrice(c.closeCents);
-                const yHigh = layout.yPrice(c.highCents);
-                const yLow = layout.yPrice(c.lowCents);
-                const bodyTop = Math.min(yOpen, yClose);
-                const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
-                const isForming = forming && i === displayCandles.length - 1 && livePrinting;
-                return (
-                  <g key={`${c.session}-${c.label}`}>
-                    <line x1={x} y1={yHigh} x2={x} y2={yLow} stroke={stroke} strokeWidth={1.4} />
-                    <rect
-                      x={x - layout.bodyW / 2}
-                      y={bodyTop}
-                      width={layout.bodyW}
-                      height={bodyH}
-                      fill={up ? stroke : "#0b121b"}
-                      stroke={stroke}
-                      strokeWidth={isForming ? 1.75 : 1.25}
-                      opacity={isForming ? 0.95 : 1}
-                    />
-                    {isForming ? (
-                      <circle
-                        cx={x}
-                        cy={yClose}
-                        r={3.2}
-                        fill="#2962ff"
-                        stroke="#fff"
-                        strokeWidth={1}
-                      />
-                    ) : null}
-                  </g>
-                );
-              })
-            )}
-
-            {showMa ? (
-              <path
-                d={ma9
-                  .map((v, i) => {
-                    if (v == null) return null;
-                    const cmd = i === 8 || ma9[i - 1] == null ? "M" : "L";
-                    return `${cmd} ${layout.xCenter(i).toFixed(1)} ${layout.yPrice(v).toFixed(1)}`;
-                  })
-                  .filter(Boolean)
-                  .join(" ")}
-                fill="none"
-                stroke="#f5a623"
-                strokeWidth={1.5}
-                opacity={0.9}
-                pointerEvents="none"
-              />
-            ) : null}
-
-            {displayCandles.map((c, i) => (
-              <rect
-                key={`hit-${c.session}-${c.label}`}
-                x={layout.xCenter(i) - layout.slot / 2}
-                y={layout.priceTop}
-                width={layout.slot}
-                height={layout.priceH}
-                fill={active === i ? "rgba(41,98,255,0.1)" : "transparent"}
-                tabIndex={-1}
-                role="presentation"
-                aria-hidden
-                className="cursor-crosshair"
-                onMouseEnter={() => selectIndex(i)}
-                onClick={() => selectIndex(i)}
-              />
-            ))}
-
-            {active != null ? (
-              <>
-                <line
-                  x1={layout.xCenter(active)}
-                  y1={layout.priceTop}
-                  x2={layout.xCenter(active)}
-                  y2={layout.volBottom}
-                  stroke="#2962ff"
-                  strokeWidth={1}
-                  strokeDasharray="3 3"
-                  opacity={0.75}
-                  pointerEvents="none"
-                />
-                <line
-                  x1={layout.plotL}
-                  y1={layout.yPrice(displayCandles[active]!.closeCents)}
-                  x2={layout.plotR}
-                  y2={layout.yPrice(displayCandles[active]!.closeCents)}
-                  stroke="#2962ff"
-                  strokeWidth={1}
-                  strokeDasharray="3 3"
-                  opacity={0.4}
-                  pointerEvents="none"
-                />
-              </>
-            ) : null}
-
-            {last ? (
-              <g pointerEvents="none">
-                <rect
-                  x={layout.plotR + 2}
-                  y={layout.yPrice(last.closeCents) - 9}
-                  width={56}
-                  height={18}
-                  rx={2}
-                  fill={lastUp ? "#26a69a" : "#ef5350"}
-                />
-                <text
-                  x={layout.plotR + 30}
-                  y={layout.yPrice(last.closeCents) + 4}
-                  textAnchor="middle"
-                  fill={lastUp ? "#0b121b" : "#fff"}
-                  style={{ fontSize: 10, fontFamily: "ui-monospace, monospace", fontWeight: 600 }}
-                >
-                  {formatMoney(last.closeCents).replace("$", "")}
-                </text>
-              </g>
-            ) : null}
-
-            {displayCandles.map((c, i) => {
-              const show =
-                displayCandles.length <= 10 ||
-                i === 0 ||
-                i === displayCandles.length - 1 ||
-                i % Math.ceil(displayCandles.length / 6) === 0;
-              if (!show) return null;
-              return (
-                <text
-                  key={`t-${c.label}`}
-                  x={layout.xCenter(i)}
-                  y={layout.height - 8}
-                  textAnchor="middle"
-                  fill="#787b86"
-                  style={{ fontSize: 10, fontFamily: "ui-monospace, monospace" }}
-                >
-                  {c.label}
-                </text>
-              );
-            })}
-          </svg>
-        </div>
+        <div
+          ref={canvasRef}
+          className="lab-chart__canvas"
+          role="img"
+          aria-label={`${symbol} fictional ${mode} chart at ${tf}. ${
+            livePrinting
+              ? "Simulated live tape printing the current session."
+              : "Replay view of revealed sessions. Future sessions stay hidden."
+          } Drag to pan, scroll or pinch to zoom.`}
+        />
       </div>
 
       {tf === "1S" && sessionCandles.length > 1 ? (
@@ -607,29 +659,34 @@ export function FictionalPriceChart({
             max={sessionCandles.length - 1}
             value={active ?? sessionCandles.length - 1}
             onChange={(e) => selectIndex(Number(e.target.value))}
-            className="h-2 w-full accent-[#2962ff]"
+            className="h-2 w-full accent-[#3ec4d4]"
             aria-label="Session playhead"
             aria-valuetext={`Session ${(active ?? 0) + 1} of ${sessionCandles.length}`}
           />
-          <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#787b86]">
+          <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#7f8da3]">
             {(active ?? 0) + 1}/{sessionCandles.length}
           </span>
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-3 py-1.5 text-[11px] text-[#787b86]">
+      <div className="lab-chart__footer">
         <p>
-          {livePrinting || (forming && loopTape)
-            ? loopTape
-              ? "Continuous tape: this path keeps looping so the chart never freezes. Turn Stream on to auto-advance into new bars."
-              : "Streaming: printing this bar, then auto-advancing to the next session — market keeps moving."
+          {livePrinting
+            ? `Simulated live: printing this revealed session (${tick + 1}/${pathLen}). The next session stays hidden until you decide.`
             : structure
               ? structure.summary
               : tf === "1W"
                 ? "Weekly bars aggregate five sessions from the same seeded path."
-                : showMa
+                : indicators.ma9
                   ? "MA9 follows closes only — a teaching overlay, not a buy/sell signal."
-                  : "Scrub history · future sessions stay hidden until Reveal."}
+                  : "Scrub history · future sessions stay hidden until you reveal them."}
+        </p>
+        <p>
+          Charts by{" "}
+          <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">
+            TradingView Lightweight Charts™
+          </a>
+          . Copyright © TradingView, Inc.
         </p>
         {last ? (
           <p className="font-mono tabular-nums">
@@ -638,6 +695,7 @@ export function FictionalPriceChart({
               {lastUp ? "+" : ""}
               {lastPct.toFixed(2)}%
             </span>
+            {replayState ? " · Replay" : ""}
           </p>
         ) : null}
       </div>

@@ -6,6 +6,19 @@ test.describe("Miguel Market Lab Explorer", () => {
     await expect(page.getByRole("heading", { name: /MGL/i })).toBeVisible();
     await expect(page.getByText(/Fictional/i).first()).toBeVisible();
     await expect(page.getByRole("slider", { name: /Session playhead/i })).toBeVisible();
+    await expect(page.getByTestId("lab-chart")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Play$/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Pause$/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Replay tape/i })).toBeVisible();
+    await expect(page.getByTestId("lab-chart").getByRole("button", { name: "Next session" })).toBeVisible();
+    await expect(page.getByText(/Simulated Live|Replay/).first()).toBeVisible();
+
+    const sessionLabel = page.getByText(/Session \d+ visible/);
+    await expect(sessionLabel).toBeVisible();
+    const sessionBefore = await sessionLabel.textContent();
+    await page.getByRole("button", { name: /^2×$/ }).click();
+    await page.waitForTimeout(8_000);
+    await expect(sessionLabel).toHaveText(sessionBefore ?? "");
 
     await page.getByRole("button", { name: "Price", exact: true }).click();
     const reason = page.locator('textarea:visible[placeholder*="waiting" i]');
@@ -32,5 +45,7 @@ test.describe("Miguel Market Lab Explorer", () => {
     await expect(page.getByRole("button", { name: /New random seed/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /Wait · then reveal/i }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /^Coach$/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Pause$/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Full screen/i })).toBeVisible();
   });
 });

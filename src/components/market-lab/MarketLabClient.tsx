@@ -39,8 +39,6 @@ export function MarketLabClient() {
   const [newsReaction, setNewsReaction] = useState<"confirm" | "ignore" | "reverse" | null>(null);
   const [livePriceCents, setLivePriceCents] = useState<number | null>(null);
   const [tapeLive, setTapeLive] = useState(false);
-  /** Auto-advance to the next session when the live tape finishes printing. */
-  const [streamOn, setStreamOn] = useState(true);
 
   const maxDay = useMemo(() => {
     const completed = Object.values(progress.dayProgress).filter((p) => p.status === "completed");
@@ -110,17 +108,7 @@ export function MarketLabClient() {
     }
   }
 
-  function streamAdvance() {
-    try {
-      updateLabState((s) => revealNextSession(s));
-      setError(null);
-      setPlayhead(null);
-    } catch {
-      /* at end of scenario — chart will loop the last path */
-    }
-  }
-
-  const canStreamMore = lab.revealedSession < lab.candles.length - 1;
+  const canAdvance = lab.revealedSession < lab.candles.length - 1;
 
   return (
     <div className="relative pb-28 lg:pb-6">
@@ -163,19 +151,6 @@ export function MarketLabClient() {
           </button>
           <button
             type="button"
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-              streamOn
-                ? "on-lime bg-[var(--lime)] text-[var(--lime-ink)]"
-                : "border border-[var(--border)]"
-            }`}
-            aria-pressed={streamOn}
-            onClick={() => setStreamOn((v) => !v)}
-            title="When on, each finished bar auto-reveals the next session so the market keeps moving"
-          >
-            {streamOn ? "Stream on" : "Stream off"}
-          </button>
-          <button
-            type="button"
             className="rounded-full border border-[var(--border)] px-3 py-1.5 text-xs lg:hidden"
             onClick={() => setCoachOpen(true)}
           >
@@ -186,19 +161,20 @@ export function MarketLabClient() {
 
       {/* Chart-first workspace ~70% */}
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.85fr)] lg:items-start">
-        <div className="min-h-[360px] lg:min-h-[520px]">
+        <div className="min-h-[560px] lg:min-h-[680px]">
           <FictionalPriceChart
             candles={visible.candles}
             symbol={lab.meta.symbol}
-            playheadIndex={playhead ?? visible.candles.length - 1}
+            playheadIndex={playhead ?? undefined}
             onPlayheadChange={setPlayhead}
-            loopTape={!streamOn || !canStreamMore}
+            canAdvance={canAdvance}
+            onNextSession={commitPlanAndReveal}
             onLivePrice={(cents, live) => {
               setLivePriceCents(cents);
               setTapeLive(live);
             }}
             onTapeComplete={() => {
-              if (streamOn && canStreamMore) streamAdvance();
+              /* Tape completion never reveals the next session. */
             }}
           />
         </div>
