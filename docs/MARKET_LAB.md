@@ -4,7 +4,8 @@
 - Deterministic seeded market engine with regimes, news, OHLC-from-path
 - Multi-TF weekly aggregation from the same path + structure tags (HH/HL/gap/inside)
 - Trade plan (bias / invalidation / max risk %) + process scoring; Wait remains full credit
-- Chart-first TV-style workspace, playhead scrubber, sticky Wait/Reveal, mobile coach sheet
+- Chart-first learning terminal (Lightweight Charts candles, volume, crosshair, zoom/pan), playhead scrubber, sticky Wait/Reveal, mobile coach sheet
+- Chart V2: Simulated Live / Replay tape, Play·Pause·Speed, gated Next session (tape completion no longer auto-reveals)
 - News-vs-price reaction prompt after reveal
 - Virtual long-only orders (gated), skill coaching (not P&L)
 - Persistence `miguel365.marketlab.v1` · Vitest + Playwright
